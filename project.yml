@@ -20,6 +20,8 @@ targets:
     platform: iOS
     sources:
       - NuvioOne
+    resources:
+      - NuvioOne/Resources
     info:
       path: NuvioOne/Info.plist
       properties:
