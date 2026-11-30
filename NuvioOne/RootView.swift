@@ -6,8 +6,13 @@ struct RootView: View {
     @EnvironmentObject private var auth: AuthService
     @State private var continuedWithoutAccount = false
 
+    private var isSignedIn: Bool {
+        if case .signedIn = auth.state { return true }
+        return false
+    }
+
     var body: some View {
-        if auth.state == .signedIn || continuedWithoutAccount {
+        if isSignedIn || continuedWithoutAccount {
             TabView {
                 PlaceholderSectionView(section: .home)
                     .tabItem { Label("Home", systemImage: "house") }
