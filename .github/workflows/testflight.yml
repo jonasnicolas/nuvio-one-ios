@@ -9,14 +9,15 @@ on:
 
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - name: Check out
         uses: actions/checkout@v4
 
       # Apple requires uploads built with the iOS 26 SDK (Xcode 26+).
-      # macos-26 defaults to Xcode 26; this step makes the choice explicit
-      # and fails loudly in the log if no Xcode 26 is present.
+      # The macos-15 image carries Xcode 26 alongside Xcode 16; this step
+      # selects it explicitly. (The macos-26 runner pool repeatedly failed
+      # to acquire jobs on 2026-11-30, so the job stays on macos-15.)
       - name: Select Xcode 26
         run: |
           ls /Applications | grep -i '^Xcode' || true
