@@ -9,10 +9,20 @@ on:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     steps:
       - name: Check out
         uses: actions/checkout@v4
+
+      # Apple requires uploads built with the iOS 26 SDK (Xcode 26+).
+      # macos-26 defaults to Xcode 26; this step makes the choice explicit
+      # and fails loudly in the log if no Xcode 26 is present.
+      - name: Select Xcode 26
+        run: |
+          ls /Applications | grep -i '^Xcode' || true
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE_APP" ]; then sudo xcode-select -s "$XCODE_APP"; fi
+          xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
