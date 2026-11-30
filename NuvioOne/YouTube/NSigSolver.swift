@@ -29,14 +29,32 @@ final class NSigSolver {
             self?.loadError = exception?.toString()
         }
         for name in ["polyfill", "meriyah-6.1.4.min", "astring-1.9.0.min", "yt.solver.core"] {
-            guard let url = Bundle.main.url(forResource: name, withExtension: "js"),
-                  let source = try? String(contentsOf: url, encoding: .utf8) else {
+            guard let source = Self.scriptSource(named: name) else {
                 loadError = "Missing solver asset: \(name).js"
                 continue
             }
             ctx?.evaluateScript(source)
         }
         context = ctx
+    }
+
+    /// Loads a bundled script by base name. Large scripts ship split into
+    /// `<name>.js.part1`, `.part2`, ... (the GitHub contents API cannot
+    /// take a 141 KB file in one call); parts are joined before evaluation,
+    /// so the split point does not need to respect token boundaries.
+    private static func scriptSource(named name: String) -> String? {
+        if let url = Bundle.main.url(forResource: name, withExtension: "js"),
+           let source = try? String(contentsOf: url, encoding: .utf8) {
+            return source
+        }
+        var combined = ""
+        var index = 1
+        while let url = Bundle.main.url(forResource: "\(name).js", withExtension: "part\(index)"),
+              let part = try? String(contentsOf: url, encoding: .utf8) {
+            combined += part
+            index += 1
+        }
+        return combined.isEmpty ? nil : combined
     }
 
     /// Names of solver entry points the loaded core actually exposes.
