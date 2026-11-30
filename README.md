@@ -1,5 +1,7 @@
 # Nuvio One for iOS
 
+[![build](https://github.com/jonasnicolas/nuvio-one-ios/actions/workflows/build.yml/badge.svg)](https://github.com/jonasnicolas/nuvio-one-ios/actions/workflows/build.yml)
+
 A full native iOS port of [Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One),
 the open-source Android TV app by zoga2o3-ops. The Kotlin source is the
 specification; this repo is the Swift/SwiftUI implementation.
