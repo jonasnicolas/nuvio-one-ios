@@ -28,17 +28,33 @@ final class InnerTubeClient {
 
     /// OneTube home: the signed-out "what to watch" browse feed.
     func homeFeed() async throws -> [VideoItem] {
-        let json = try await post(path: "browse", client: InnerTubeConstants.ios,
-                                  body: ["browseId": "FEwhat_to_watch"])
-        captureVisitorData(from: json)
-        return Self.extractVideos(from: json)
+        try await firstVideos(path: "browse", body: ["browseId": "FEwhat_to_watch"])
     }
 
     func search(query: String) async throws -> [VideoItem] {
-        let json = try await post(path: "search", client: InnerTubeConstants.ios,
-                                  body: ["query": query])
-        captureVisitorData(from: json)
-        return Self.extractVideos(from: json)
+        try await firstVideos(path: "search", body: ["query": query])
+    }
+
+    /// Browse and search rotate over the clients that answer with classic
+    /// video renderers. The iOS client is NOT usable here: verified live
+    /// 2026-11-30, its browse/search responses carry only elementRenderer
+    /// payloads (the native iOS app's Litho format), which contain no
+    /// videoRenderer objects at all. The iOS client remains the player
+    /// client (HLS manifest), mirroring the source's split.
+    private func firstVideos(path: String, body: [String: Any]) async throws -> [VideoItem] {
+        var lastError: Error?
+        for client in [InnerTubeConstants.tvhtml5, .mweb, .web] {
+            do {
+                let json = try await post(path: path, client: client, body: body)
+                captureVisitorData(from: json)
+                let videos = Self.extractVideos(from: json)
+                if !videos.isEmpty { return videos }
+            } catch {
+                lastError = error
+            }
+        }
+        if let lastError { throw lastError }
+        return []
     }
 
     /// Player info for one video. The iOS client is tried first because it
@@ -136,7 +152,7 @@ final class InnerTubeClient {
         var seen = Set<String>()
         func walk(_ node: Any) {
             if let dict = node as? [String: Any] {
-                for key in ["videoRenderer", "compactVideoRenderer", "gridVideoRenderer"] {
+                for key in ["videoRenderer", "compactVideoRenderer", "gridVideoRenderer", "videoWithContextRenderer"] {
                     if let renderer = dict[key] as? [String: Any],
                        let item = mapRenderer(renderer), !seen.contains(item.id) {
                         seen.insert(item.id)
@@ -154,7 +170,8 @@ final class InnerTubeClient {
 
     private static func mapRenderer(_ renderer: [String: Any]) -> VideoItem? {
         guard let videoId = renderer["videoId"] as? String else { return nil }
-        let title = text(from: renderer["title"])
+        // videoWithContextRenderer carries its title in "headline".
+        let title = text(from: renderer["title"]) ?? text(from: renderer["headline"])
         let channel = (renderer["longBylineText"] as? [String: Any])
             .flatMap { text(from: $0) }
             ?? (renderer["shortBylineText"] as? [String: Any]).flatMap { text(from: $0) }
