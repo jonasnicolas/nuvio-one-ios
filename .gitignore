@@ -1,0 +1,15 @@
+# Xcode
+*.xcodeproj
+xcuserdata/
+*.xcworkspace
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+
+# Swift / macOS
+.DS_Store
+.build/
+
+# Local configuration (never commit real backend values)
+Config.local.xcconfig
