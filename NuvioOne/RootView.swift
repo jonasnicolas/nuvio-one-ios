@@ -20,7 +20,7 @@ struct RootView: View {
                     .tabItem { Label("Search", systemImage: "magnifyingglass") }
                 PlaceholderSectionView(section: .liveTV)
                     .tabItem { Label("Live TV", systemImage: "tv") }
-                PlaceholderSectionView(section: .oneTube)
+                OneTubeView()
                     .tabItem { Label("OneTube", systemImage: "play.rectangle") }
                 PlaceholderSectionView(section: .music)
                     .tabItem { Label("Music", systemImage: "music.note") }
