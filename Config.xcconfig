@@ -1,0 +1,14 @@
+// Build configuration for the Nuvio One iOS port.
+// Mirrors the Android source's local.properties pattern: the public repo
+// carries empty defaults; real values live in Config.local.xcconfig,
+// which is gitignored and never committed.
+//
+// The Supabase anon key is a publishable client key (it ships inside every
+// Android build), but we keep it out of the repo the same way upstream does.
+
+// Optional local overrides (Supabase URL + anon key for your build):
+#include? "Config.local.xcconfig"
+
+SUPABASE_URL =
+SUPABASE_ANON_KEY =
+SUPABASE_FALLBACK_URL =
