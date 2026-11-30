@@ -24,6 +24,11 @@ jobs:
           if [ -n "$XCODE_APP" ]; then sudo xcode-select -s "$XCODE_APP"; fi
           xcodebuild -version
 
+      # The icon PNG is stored as base64 (the GitHub connector cannot
+      # commit binary files); decode it into the asset catalog here.
+      - name: Decode app icon
+        run: base64 -D -i ci/AppIcon1024.b64.txt -o NuvioOne/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
