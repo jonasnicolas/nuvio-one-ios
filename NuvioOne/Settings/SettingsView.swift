@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Settings, restyled with the app theme: Background canvas, Surface rows.
 struct SettingsView: View {
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var settings: SettingsStore
@@ -16,7 +17,7 @@ struct SettingsView: View {
                         }
                     case .signedOut, .loading:
                         Text("Not signed in")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(NuvioTheme.textSecondary)
                     }
                     LabeledContent("Profile", value: settings.profileName)
                 }
@@ -32,7 +33,13 @@ struct SettingsView: View {
                     LabeledContent("Backend configured", value: NuvioConfig.isConfigured ? "Yes" : "No")
                 }
             }
+            .foregroundStyle(NuvioTheme.textPrimary)
+            .scrollContentBackground(.hidden)
+            .background(NuvioTheme.background)
+            .tint(NuvioTheme.accent)
             .navigationTitle("Settings")
+            .toolbarBackground(NuvioTheme.background, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
         }
     }
 }
