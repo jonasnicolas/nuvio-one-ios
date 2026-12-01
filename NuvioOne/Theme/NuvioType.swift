@@ -32,7 +32,10 @@ struct NuvioTextStyle {
     }
 
     init(size: CGFloat, weight: Font.Weight, lineHeight: CGFloat) {
-        self.init(size: size, weight: weight, lineHeight: lineHeight, tracking: 0)
+        self.size = size
+        self.weight = weight
+        self.lineHeight = lineHeight
+        self.tracking = 0
     }
 
     // Material TV scale (Type.kt)
