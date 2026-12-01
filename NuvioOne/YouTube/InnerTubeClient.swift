@@ -43,7 +43,7 @@ final class InnerTubeClient {
     /// client (HLS manifest), mirroring the source's split.
     private func firstVideos(path: String, body: [String: Any]) async throws -> [VideoItem] {
         var lastError: Error?
-        for client in [InnerTubeConstants.tvhtml5, .mweb, .web] {
+        for client in [InnerTubeConstants.tvhtml5, InnerTubeConstants.mweb, InnerTubeConstants.web] {
             do {
                 let json = try await post(path: path, client: client, body: body)
                 captureVisitorData(from: json)
