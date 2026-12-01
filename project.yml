@@ -1,4 +1,5 @@
 name: NuvioOne
+# Build 3: UI rebuilt from DESIGN-SPEC.md (theme layer, Inter, Legacy shell, Modern Home, OneTube chrome).
 options:
   bundleIdPrefix: com.jonasnicolas
   deploymentTarget:
