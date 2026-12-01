@@ -1,6 +1,59 @@
 import Combine
 import SwiftUI
 
+/// OneTube's own hard-coded palette (DESIGN-SPEC.md section 8, from
+/// youtube/YouTubeScreen.kt): OneTube does NOT use the app theme. The whole
+/// page also runs at 0.90x density, so every size below is written in the
+/// source's units and scaled through `d(_:)`.
+enum YTStyle {
+    static let density: CGFloat = 0.90
+    static func d(_ value: CGFloat) -> CGFloat { value * density }
+
+    static let red = Color(hex: 0xFF0033)
+    /// The player LIVE badge red — a different red in the source, kept as-is.
+    static let playerLiveRed = Color(hex: 0xE50914)
+    static let cardBackground = Color(hex: 0x1C1C1E)
+    static let cardFocusedBackground = Color(hex: 0x2E2E34)
+    static let gray = Color(hex: 0x9A9AA5)
+    static let detailGray = Color(hex: 0x7E7E8A)
+    static let chipFocusedBackground = Color(hex: 0x303036)
+    static let avatarSignedOut = Color(hex: 0x34343A)
+
+    static func font(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        NuvioFont.inter(size: d(size), weight: weight)
+    }
+}
+
+/// Tabs mirroring the source's YtTab order, limited to the ones the port
+/// can feed without a YouTube account (Subscriptions / History / Playlists /
+/// Shorts / Channels need sign-in in the source). Non-Home tabs are fed by
+/// InnerTube search, the only other live endpoint in P1.
+enum OneTubeTab: String, CaseIterable {
+    case home, live, music, gaming, news, sports
+
+    var title: String {
+        switch self {
+        case .home: return "Home"
+        case .live: return "Live"
+        case .music: return "Music"
+        case .gaming: return "Gaming"
+        case .news: return "News"
+        case .sports: return "Sports"
+        }
+    }
+
+    var searchQuery: String? {
+        switch self {
+        case .home: return nil
+        case .live: return "live streams"
+        case .music: return "music videos"
+        case .gaming: return "gaming"
+        case .news: return "news"
+        case .sports: return "sports"
+        }
+    }
+}
+
 @MainActor
 final class OneTubeViewModel: ObservableObject {
     @Published var items: [VideoItem] = []
@@ -11,6 +64,10 @@ final class OneTubeViewModel: ObservableObject {
 
     func loadHome() async {
         guard items.isEmpty else { return }
+        await run { try await self.client.homeFeed() }
+    }
+
+    func showHome() async {
         await run { try await self.client.homeFeed() }
     }
 
@@ -36,99 +93,366 @@ final class OneTubeViewModel: ObservableObject {
 }
 
 struct OneTubeView: View {
+    var onOpenSettings: (() -> Void)? = nil
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @StateObject private var model = OneTubeViewModel()
+    @State private var selectedTab: OneTubeTab = .home
+    @State private var searchOpen = false
+    @State private var isSearching = false
     @State private var query = ""
 
     var body: some View {
         NavigationStack {
-            content
-                .navigationTitle("OneTube")
-                .searchable(text: $query, prompt: "Search YouTube")
-                .onSubmit(of: .search) {
-                    Task { await model.search(query) }
+            VStack(spacing: 0) {
+                header
+                tabStrip
+                content
+            }
+            .padding(.horizontal, YTStyle.d(28))
+            .padding(.top, YTStyle.d(16))
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(NuvioTheme.background)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: VideoItem.self) { item in
+                WatchView(videoId: item.id, isLive: item.isLive)
+            }
+            .task { await model.loadHome() }
+        }
+    }
+
+    // MARK: - Header (64 dp band, DESIGN-SPEC 8b)
+
+    private var header: some View {
+        HStack(spacing: YTStyle.d(12)) {
+            if horizontalSizeClass == .regular {
+                Text(Date.now, style: .time)
+                    .font(YTStyle.font(15, .medium))
+                    .foregroundStyle(YTStyle.gray)
+            }
+
+            Spacer()
+
+            HStack(spacing: YTStyle.d(10)) {
+                mark
+                Text("OneTube")
+                    .font(YTStyle.font(26, .heavy))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: YTStyle.d(searchOpen ? 220 : 320))
+
+            Spacer()
+
+            HStack(spacing: YTStyle.d(12)) {
+                if searchOpen {
+                    searchField
                 }
-                .task { await model.loadHome() }
-                .navigationDestination(for: VideoItem.self) { item in
-                    WatchView(videoId: item.id)
+                iconChip("magnifyingglass") {
+                    withAnimation(.easeInOut(duration: 0.2)) { searchOpen.toggle() }
+                }
+                iconChip("gearshape") {
+                    onOpenSettings?()
+                }
+                accountChip
+            }
+        }
+        .frame(height: YTStyle.d(64))
+    }
+
+    @ViewBuilder
+    private var mark: some View {
+        if let image = BundledImage.oneTubeMark {
+            Image(uiImage: image)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .frame(width: YTStyle.d(36), height: YTStyle.d(36))
+        } else {
+            RoundedRectangle(cornerRadius: YTStyle.d(8))
+                .fill(YTStyle.red)
+                .frame(width: YTStyle.d(36), height: YTStyle.d(36))
+                .overlay {
+                    Image(systemName: "play.fill")
+                        .font(.system(size: YTStyle.d(16)))
+                        .foregroundStyle(.white)
                 }
         }
     }
+
+    private func iconChip(_ systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: YTStyle.d(22)))
+                .foregroundStyle(.white)
+                .frame(width: YTStyle.d(46), height: YTStyle.d(46))
+                .background(YTStyle.cardBackground, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var searchField: some View {
+        HStack(spacing: YTStyle.d(8)) {
+            TextField("", text: $query, prompt: Text("Search").foregroundStyle(YTStyle.gray))
+                .font(YTStyle.font(18))
+                .foregroundStyle(.white)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+                .onSubmit { submitSearch() }
+            if !query.isEmpty {
+                Button {
+                    query = ""
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: YTStyle.d(24)))
+                        .foregroundStyle(YTStyle.gray)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, YTStyle.d(20))
+        .padding(.vertical, YTStyle.d(10))
+        .frame(width: YTStyle.d(280))
+        .background(YTStyle.cardBackground, in: RoundedRectangle(cornerRadius: YTStyle.d(24)))
+        .overlay {
+            RoundedRectangle(cornerRadius: YTStyle.d(24))
+                .stroke(Color.white, lineWidth: 2)
+        }
+    }
+
+    private var accountChip: some View {
+        HStack(spacing: YTStyle.d(9)) {
+            Circle()
+                .fill(YTStyle.avatarSignedOut)
+                .frame(width: YTStyle.d(28), height: YTStyle.d(28))
+                .overlay {
+                    Text("?")
+                        .font(YTStyle.font(12, .bold))
+                        .foregroundStyle(.white)
+                }
+            if horizontalSizeClass == .regular {
+                Text("Sign in")
+                    .font(YTStyle.font(14, .semibold))
+                    .foregroundStyle(.white)
+            }
+        }
+        .padding(.leading, YTStyle.d(6))
+        .padding(.trailing, YTStyle.d(14))
+        .padding(.vertical, YTStyle.d(6))
+        .background(YTStyle.cardBackground, in: RoundedRectangle(cornerRadius: YTStyle.d(24)))
+    }
+
+    // MARK: - Tab strip (DESIGN-SPEC 8c)
+
+    private var tabStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: YTStyle.d(6)) {
+                ForEach(OneTubeTab.allCases, id: \.self) { tab in
+                    tabChip(tab)
+                }
+            }
+            .padding(.top, YTStyle.d(8))
+            .padding(.bottom, YTStyle.d(10))
+            .frame(maxWidth: .infinity, alignment: .center)
+        }
+    }
+
+    private func tabChip(_ tab: OneTubeTab) -> some View {
+        let isSelected = selectedTab == tab && !isSearching
+        return Button {
+            select(tab)
+        } label: {
+            Text(tab.title)
+                .font(YTStyle.font(16, isSelected ? .bold : .regular))
+                .foregroundStyle(.white)
+                .padding(.horizontal, YTStyle.d(14))
+                .padding(.vertical, YTStyle.d(9))
+                .background(isSelected ? YTStyle.red : YTStyle.cardBackground,
+                            in: RoundedRectangle(cornerRadius: YTStyle.d(20)))
+                .contentShape(RoundedRectangle(cornerRadius: YTStyle.d(20)))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func select(_ tab: OneTubeTab) {
+        selectedTab = tab
+        isSearching = false
+        Task {
+            if let query = tab.searchQuery {
+                await model.search(query)
+            } else {
+                await model.showHome()
+            }
+        }
+    }
+
+    private func submitSearch() {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+        isSearching = true
+        Task { await model.search(trimmed) }
+    }
+
+    // MARK: - Content (grid mode, DESIGN-SPEC 8e/8g)
 
     @ViewBuilder
     private var content: some View {
         if model.isLoading && model.items.isEmpty {
-            ProgressView("Loading OneTube")
-        } else if let error = model.errorMessage, model.items.isEmpty {
-            ContentUnavailableView {
-                Label("OneTube unavailable", systemImage: "exclamationmark.triangle")
-            } description: {
-                Text(error)
-            } actions: {
-                Button("Retry") { Task { await model.loadHome() } }
+            VStack {
+                Spacer()
+                ProgressView()
+                    .tint(YTStyle.red)
+                    .controlSize(.large)
+                Spacer()
             }
+            .frame(maxWidth: .infinity)
+        } else if let error = model.errorMessage, model.items.isEmpty {
+            messageState(error: error)
         } else {
+            grid
+        }
+    }
+
+    private var grid: some View {
+        GeometryReader { geo in
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 160), spacing: 12)], spacing: 16) {
+                LazyVGrid(
+                    columns: Array(
+                        repeating: GridItem(.flexible(), spacing: YTStyle.d(14)),
+                        count: columnCount(for: geo.size.width)
+                    ),
+                    spacing: YTStyle.d(16)
+                ) {
                     ForEach(model.items) { item in
                         NavigationLink(value: item) {
-                            VideoCard(item: item)
+                            OneTubeCard(item: item)
                         }
                         .buttonStyle(.plain)
                     }
                 }
-                .padding()
+                .padding(.top, YTStyle.d(4))
+                .padding(.bottom, YTStyle.d(36))
             }
         }
     }
+
+    /// The source's posters-per-row setting (default 5) is a TV width
+    /// assumption; on iOS the count steps down with the available width.
+    private func columnCount(for width: CGFloat) -> Int {
+        if width >= 1000 { return 5 }
+        if width >= 700 { return 4 }
+        if width >= 480 { return 3 }
+        return 2
+    }
+
+    private func messageState(error: String) -> some View {
+        VStack(spacing: YTStyle.d(12)) {
+            Spacer()
+            Text("OneTube unavailable")
+                .font(YTStyle.font(22, .semibold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+            Text(error)
+                .font(YTStyle.font(16))
+                .foregroundStyle(YTStyle.gray)
+                .multilineTextAlignment(.center)
+            Button {
+                if isSearching {
+                    submitSearch()
+                } else {
+                    select(selectedTab)
+                }
+            } label: {
+                Text("Retry")
+                    .font(YTStyle.font(16, .bold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, YTStyle.d(14))
+                    .padding(.vertical, YTStyle.d(9))
+                    .background(YTStyle.red, in: RoundedRectangle(cornerRadius: YTStyle.d(20)))
+            }
+            .buttonStyle(.plain)
+            Spacer()
+        }
+        .frame(maxWidth: .infinity)
+    }
 }
 
-private struct VideoCard: View {
+/// Video card anatomy (ItemCard, DESIGN-SPEC 8f): radius 14, CardBg fill,
+/// 16:9 thumbnail on black, duration/LIVE badge bottom-end offset 6, text
+/// block h11/v10 with a fixed-height 2-line title (14.5/19 Medium), channel
+/// line #9A9AA5, detail line #7E7E8A. All units pass through the 0.90
+/// density scale. Focus chrome (3 pt white border, marquee title, inline
+/// preview) is D-pad behavior with no touch equivalent.
+private struct OneTubeCard: View {
     let item: VideoItem
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .bottomTrailing) {
+                Rectangle()
+                    .fill(Color.black)
                 AsyncImage(url: item.thumbnailURL) { image in
                     image.resizable().aspectRatio(contentMode: .fill)
                 } placeholder: {
-                    Rectangle().fill(.quaternary)
+                    Color.clear
                 }
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .clipped()
+                badge
+                    .padding(YTStyle.d(6))
+            }
+            .aspectRatio(16 / 9, contentMode: .fit)
+            .clipped()
 
-                if item.isLive {
-                    Text("LIVE")
-                        .font(.caption2.bold())
-                        .padding(.horizontal, 5).padding(.vertical, 2)
-                        .background(.red, in: RoundedRectangle(cornerRadius: 4))
-                        .foregroundStyle(.white)
-                        .padding(6)
-                } else if let duration = item.durationText {
-                    Text(duration)
-                        .font(.caption2.monospacedDigit())
-                        .padding(.horizontal, 5).padding(.vertical, 2)
-                        .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 4))
-                        .foregroundStyle(.white)
-                        .padding(6)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(item.title)
+                    .font(YTStyle.font(14.5, .medium))
+                    .lineSpacing(YTStyle.d(19 - 14.5))
+                    .foregroundStyle(.white)
+                    .lineLimit(2)
+                    .frame(height: YTStyle.d(40), alignment: .topLeading)
+
+                if let channel = item.channel {
+                    Text(channel)
+                        .font(YTStyle.font(12))
+                        .foregroundStyle(YTStyle.gray)
+                        .lineLimit(1)
+                } else {
+                    Spacer()
+                        .frame(height: YTStyle.d(16))
+                }
+
+                if let views = item.viewCountText {
+                    Text(views)
+                        .font(YTStyle.font(11.5))
+                        .foregroundStyle(YTStyle.detailGray)
+                        .lineLimit(1)
+                } else {
+                    Spacer()
+                        .frame(height: YTStyle.d(16))
                 }
             }
+            .padding(.horizontal, YTStyle.d(11))
+            .padding(.vertical, YTStyle.d(10))
+        }
+        .background(YTStyle.cardBackground)
+        .clipShape(RoundedRectangle(cornerRadius: YTStyle.d(14)))
+    }
 
-            Text(item.title)
-                .font(.subheadline.weight(.medium))
-                .lineLimit(2)
-                .multilineTextAlignment(.leading)
-            if let channel = item.channel {
-                Text(channel)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
-            if let views = item.viewCountText {
-                Text(views)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
+    @ViewBuilder
+    private var badge: some View {
+        if item.isLive {
+            Text("LIVE")
+                .font(YTStyle.font(12))
+                .foregroundStyle(.white)
+                .padding(.horizontal, YTStyle.d(6))
+                .padding(.vertical, YTStyle.d(2))
+                .background(YTStyle.red, in: RoundedRectangle(cornerRadius: YTStyle.d(4)))
+        } else if let duration = item.durationText {
+            Text(duration)
+                .font(YTStyle.font(12))
+                .foregroundStyle(.white)
+                .padding(.horizontal, YTStyle.d(6))
+                .padding(.vertical, YTStyle.d(2))
+                .background(Color.black.opacity(0.8), in: RoundedRectangle(cornerRadius: YTStyle.d(4)))
         }
     }
 }
