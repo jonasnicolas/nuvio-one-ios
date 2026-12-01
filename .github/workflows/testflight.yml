@@ -26,9 +26,16 @@ jobs:
           xcodebuild -version
 
       # The icon PNG is stored as base64 (the GitHub connector cannot
-      # commit binary files); decode it into the asset catalog here.
+      # commit binary files); decode it into the asset catalog here and
+      # point Contents.json at it. The committed Contents.json stays
+      # empty on purpose: a committed reference to a not-yet-decoded PNG
+      # fails the unsigned CI build in the asset-catalog compiler.
       - name: Decode app icon
-        run: base64 -D -i ci/AppIcon1024.b64.txt -o NuvioOne/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png
+        run: |
+          base64 -D -i ci/AppIcon1024.b64.txt -o NuvioOne/Assets.xcassets/AppIcon.appiconset/AppIcon1024.png
+          cat > NuvioOne/Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
+          {"images":[{"filename":"AppIcon1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+          JSON
 
       - name: Install XcodeGen
         run: brew install xcodegen
