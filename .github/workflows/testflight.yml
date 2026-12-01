@@ -36,6 +36,9 @@ jobs:
           cat > NuvioOne/Assets.xcassets/AppIcon.appiconset/Contents.json <<'JSON'
           {"images":[{"filename":"AppIcon1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
           JSON
+          i=1; : > /tmp/inter.b64
+          while [ -f "NuvioOne/Resources/Fonts/inter_variable.ttf.b64.part$i" ]; do cat "NuvioOne/Resources/Fonts/inter_variable.ttf.b64.part$i" >> /tmp/inter.b64; i=$((i+1)); done
+          base64 -D -i /tmp/inter.b64 -o NuvioOne/Resources/Fonts/inter_variable.ttf
 
       - name: Install XcodeGen
         run: brew install xcodegen
