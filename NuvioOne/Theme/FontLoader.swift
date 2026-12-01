@@ -83,13 +83,16 @@ enum BundledImage {
 /// Registers the bundled Inter variable font (res/font/inter_variable.ttf
 /// in the source) with CoreText so Font.custom("Inter") works app-wide.
 /// The font is the app default per ThemeDataStore/AppFont.INTER.
+/// Registration is NOT done in code: the iOS 26 SDK no longer exposes
+/// CTFontManagerRegisterFontWithData to Swift (compile error, TestFlight
+/// run 2026-12-01). Instead the TestFlight workflow assembles
+/// inter_variable.ttf from the base64 parts before xcodegen runs, and the
+/// font loads through the UIAppFonts entry in the generated Info.plist.
+/// This function stays as a documented no-op so the launch call site and
+/// the explanation live in one place; in builds without the assembled
+/// font (unsigned CI), Font.custom("Inter") falls back to the system font.
 enum BundledFont {
     static func registerInter() {
-        guard let data = BundledAsset.data(baseName: "inter_variable.ttf.b64", subdirectory: "Fonts") else {
-            return
-        }
-        // A false return (for example "already registered") is benign: the
-        // app falls back to the system font if Inter stays unavailable.
-        _ = CTFontManagerRegisterFontWithData(data as CFData, CTFontManagerScope.process, nil)
+        // Intentionally empty: see the note above.
     }
 }
