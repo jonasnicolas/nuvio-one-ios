@@ -27,6 +27,8 @@ targets:
       path: NuvioOne/Info.plist
       properties:
         CFBundleDisplayName: Nuvio One
+        UIAppFonts:
+          - inter_variable.ttf
         UILaunchScreen: {}
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:
