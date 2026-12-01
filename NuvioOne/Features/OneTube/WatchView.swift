@@ -1,7 +1,11 @@
 import SwiftUI
 
+/// Video detail page in OneTube's own chrome (DESIGN-SPEC.md section 8
+/// palette and 0.90 density; the source's watch page reuses the same
+/// hard-coded colors). Error/status text is YtRed, as in the source.
 struct WatchView: View {
     let videoId: String
+    var isLive: Bool = false
 
     @State private var details: PlayerResponse.VideoDetails?
     @State private var stream: ResolvedStream?
@@ -13,33 +17,40 @@ struct WatchView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                AsyncImage(url: URL(string: "https://i.ytimg.com/vi/\(videoId)/hqdefault.jpg")) { image in
-                    image.resizable().aspectRatio(contentMode: .fill)
-                } placeholder: {
-                    Rectangle().fill(.quaternary)
+            VStack(alignment: .leading, spacing: YTStyle.d(12)) {
+                ZStack {
+                    Rectangle()
+                        .fill(Color.black)
+                    AsyncImage(url: URL(string: "https://i.ytimg.com/vi/\(videoId)/hqdefault.jpg")) { image in
+                        image.resizable().aspectRatio(contentMode: .fill)
+                    } placeholder: {
+                        Color.clear
+                    }
                 }
                 .aspectRatio(16 / 9, contentMode: .fit)
                 .clipped()
 
                 if let details {
                     Text(details.title)
-                        .font(.title3.weight(.semibold))
+                        .font(YTStyle.font(20, .semibold))
+                        .foregroundStyle(.white)
                     if let author = details.author {
-                        Text(author).foregroundStyle(.secondary)
+                        Text(author)
+                            .font(YTStyle.font(14))
+                            .foregroundStyle(YTStyle.gray)
                     }
                     if let description = details.shortDescription {
                         Text(description)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
+                            .font(YTStyle.font(14))
+                            .foregroundStyle(YTStyle.detailGray)
                             .lineLimit(6)
                     }
                 }
 
                 if let statusText {
                     Text(statusText)
-                        .font(.callout)
-                        .foregroundStyle(.orange)
+                        .font(YTStyle.font(14))
+                        .foregroundStyle(YTStyle.red)
                 }
 
                 Button {
@@ -47,19 +58,27 @@ struct WatchView: View {
                 } label: {
                     Label(stream.map { "Play (\($0.label))" } ?? "Play",
                           systemImage: "play.fill")
+                        .font(YTStyle.font(16, .semibold))
+                        .foregroundStyle(stream == nil ? YTStyle.detailGray : .white)
                         .frame(maxWidth: .infinity)
+                        .frame(height: YTStyle.d(52))
+                        .background(stream == nil ? YTStyle.cardBackground : YTStyle.red,
+                                    in: RoundedRectangle(cornerRadius: YTStyle.d(24)))
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.plain)
                 .disabled(stream == nil)
             }
-            .padding()
+            .padding(YTStyle.d(16))
         }
+        .background(NuvioTheme.background)
         .navigationTitle("Watch")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(NuvioTheme.background, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await load() }
         .fullScreenCover(isPresented: $showPlayer) {
             if let stream {
-                PlayerView(url: stream.url)
+                PlayerView(url: stream.url, isLive: isLive)
             }
         }
     }
