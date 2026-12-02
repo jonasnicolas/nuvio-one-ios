@@ -5,6 +5,15 @@ struct SettingsView: View {
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var settings: SettingsStore
 
+    /// The real bundle version + build number, so a tester can always
+    /// say exactly which build is installed.
+    static var versionText: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(short) (\(build))"
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -29,7 +38,7 @@ struct SettingsView: View {
                 }
 
                 Section("About") {
-                    LabeledContent("Version", value: "0.1.0 (P0 scaffold)")
+                    LabeledContent("Version", value: Self.versionText)
                     LabeledContent("Backend configured", value: NuvioConfig.isConfigured ? "Yes" : "No")
                 }
             }
