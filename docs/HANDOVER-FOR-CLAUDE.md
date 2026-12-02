@@ -1,0 +1,290 @@
+# Nuvio One for iOS — Build Handover
+
+Written 2026-12-02 for the Claude instance taking over this build. Read this
+whole document before touching code; the traps section will save you days.
+
+## 1. Mission
+
+Port **Nuvio One** (an Android TV streaming app, Kotlin + Jetpack Compose)
+to **native iOS (Swift / SwiftUI)** as a feature-complete clone whose UI
+mirrors the Android app **byte for byte**: same layout, colors, type scale,
+spacing, and behavior, driven from the Android source, not from memory or
+screenshots. Full scope, in the owner's priority order:
+
+1. **OneTube** — the built-in YouTube client (InnerTube API, no Google sign-in)
+2. **Movies / Shows** — Stremio-style addon streaming (Torrentio, MediaFusion, etc.)
+3. **Live TV** — addon channels + Xtream Codes providers
+4. **Music**, 5. **Sports**, 6. **WireGuard VPN**, downloads, settings parity
+
+Distribution is **TestFlight / sideloading only**. App Store review is not
+viable (ad-free YouTube client + addon streamer) and is not a goal.
+License is GPL-3.0 (upstream is GPL); the port stays public, attribution kept.
+
+The owner, Jonas, directs AI tools and ships; he does not hand-write code.
+His part of every cycle: paste workflow changes when asked, tap "Run
+workflow", approve push cards, install TestFlight builds on the household
+iPad, and send photos of the device. **His screenshots are ground truth** —
+the GitHub mobile app shows stale run states; do not trust its badges.
+
+## 2. Sources
+
+- **iOS port repo (the work):** https://github.com/jonasnicolas/nuvio-one-ios
+  (public; local copy `~/workspace/nuvio-one-ios`)
+- **Android source (the spec):** https://github.com/zoga2o3-ops/Nuvio-One
+  (GPL v3; local clone `~/workspace/nuvio-one`, 470 MB, 3,702 files)
+  Key areas: `:app` (UI + features), `:mediaservicecore` (InnerTube/YouTube
+  engine, 412 files of liskovsoft-derived code + a modern `innertube/`
+  package), `:vpn-core` / `:vpn-android` (WireGuard), `app/nsigsolver/`,
+  `app/potoken/` + `app/potokennp2/`, `release_test_cases.csv` (the parity
+  checklist for the final phase).
+- **PORT-PLAN.md** — phase plan P0–P6 (in this folder).
+- **DESIGN-SPEC.md** (~42 KB, in this folder) — the UI source of truth.
+  Every value is cited to its Android source file. Headlines: default theme
+  "White" is a dark UI (bg #0D0D0D, card #222222, surface #1E1E1E, accent
+  #F5F5F5, text #FFFFFF/#B3B3B3/#808080, border #333333); font is Inter
+  (variable); Home default layout is "Modern" (hero media 0.72× width, text
+  0.42×); shell sidebar is "Legacy" (72 pt closed / 196 pt open). **OneTube
+  ignores the app theme**: accent red #FF0033, card bg #1C1C1E, page at
+  0.90× density, player LIVE badge #E50914.
+
+## 3. Accounts, signing, and how a build ships
+
+- Apple Developer account: Jonas's, entity **SUPREME HOST LLC**.
+  Team ID **VB6ABYSFQ3**. App Store Connect Issuer ID
+  **41470835-ef6b-448b-87ab-f58eb2929660**.
+- CI uses ASC API key **"Nuvio CI Admin" (key ID VZ584Y52TR, Admin role)**.
+  An earlier App-Manager key could not create distribution certs — Admin is
+  required. The .p8 private key lives only in the repo secret `ASC_KEY_P8`;
+  it never passes through chat. Repo secrets: `ASC_KEY_ID`, `ASC_KEY_P8`,
+  `ASC_ISSUER_ID`, `APPLE_TEAM_ID`.
+- App record: "Nuvio One", bundle ID `com.jonasnicolas.nuvioone`, SKU
+  `nuvioone`, version train 1.0.
+- Pipeline: `.github/workflows/build.yml` = unsigned compile check
+  (macos-15, XcodeGen, `CODE_SIGNING_ALLOWED=NO`). Green there means
+  "compiles", nothing more.
+  `.github/workflows/testflight.yml` = signed archive + upload. **The
+  assistant's GitHub integration cannot write workflow files (403)**, so the
+  editable source is `ci/testflight.yml` in the repo and Jonas pastes it
+  over `.github/workflows/testflight.yml` in the web UI whenever it changes.
+  Workflow runs are **manual dispatch by Jonas** (the integration cannot
+  dispatch either).
+- The TestFlight workflow is now self-maintaining on build numbers: the
+  archive step passes `CURRENT_PROJECT_VERSION=${{ github.run_number }}`,
+  and the upload step **fails the run unless altool prints
+  `UPLOAD SUCCEEDED`**. Do not remove either behavior (see §6, trap 1).
+- **A build is not "shipped" until it appears in App Store Connect →
+  TestFlight → Build Uploads** and Jonas has installed it. Processing after
+  upload takes ~30–50 minutes.
+
+## 4. What is built and verified (as of build 1.0 (18), 2026-12-02)
+
+- **P0 scaffold**: XcodeGen project (`project.yml`), Supabase auth REST +
+  Keychain (`Auth/`), settings store, AltStore `apps.json`, GPL LICENSE.
+- **P1 OneTube engine** (`NuvioOne/YouTube/`):
+  - `InnerTubeConstants.swift` — GENERATED from the source's Constants.kt;
+    never hand-edit. Only WEB-family clients carry API keys; the iOS client
+    (id 5, v21.26.4) has none. Clients: iOS 5, WEB 1, MWEB 2, ANDROID 3,
+    ANDROID_VR 28, TVHTML5 7.
+  - `InnerTubeClient.swift` — browse/search/player over youtubei v1,
+    visitor-data capture/reuse, recursive renderer-walking parser.
+  - `StreamResolver.swift` — HLS first, else best progressive format with
+    an NSigSolver n-param rewrite; nil for adaptive-only responses.
+  - `NSigSolver.swift` — JavaScriptCore harness; solver assets ship as
+    base64 parts under `NuvioOne/Resources/` and are joined at runtime.
+  - `POTokenProvider.swift` — WKWebView PO-token harness. **It is built
+    but never called anywhere** (see defect 2).
+- **UI rebuild to the Android look** (builds 3/17): theme tokens
+  (`Theme/NuvioTheme.swift`, `NuvioType.swift`), Inter via
+  `UIAppFonts` (see trap 3), Legacy sidebar shell in `RootView.swift`,
+  Modern Home (`Features/Home/HomeView.swift`), OneTube in its own palette
+  (`Features/OneTube/OneTubeView.swift`), Watch/Player with red chrome.
+  Recorded deviations: bottom bar instead of sidebar on compact widths;
+  Home scrolls as one page; hero has no description/clearlogo (the feed
+  carries neither); rail cards crop 16:9 thumbnails into poster boxes
+  until P2; no D-pad focus chrome/marquee/shimmer; sidebar icons are SF
+  Symbol stand-ins for the Android drawables.
+- **Device-verified on the household iPad (build 17)**: app installs and
+  launches; new UI renders as spec'd; sign-in screen shows the expected
+  "not configured" notice (see defect 3); **OneTube feed works** — the
+  Live tab fills with real videos (thumbnails, channels, view/watching
+  counts, LIVE badges); Settings renders in theme and (from build 18)
+  shows the real bundle version/build.
+
+## 5. Open defects (build 18, device-verified failures)
+
+### Defect 1 — Home tab feed is empty on device
+`HomeViewModel` calls `InnerTubeClient.homeFeed()` (browse
+`FEwhat_to_watch`, rotating tvhtml5 → mweb → web, first non-empty wins).
+On device it returns zero videos ("Couldn't load the feed — No videos came
+back") while the OneTube tab, seconds later, loads fine. A cold-start
+retry (0.7 s, once) shipped in build 18 and did **not** fix it.
+Ranked hypotheses:
+1. **Renderer shape**: TVHTML5 browse responses use `tileRenderer`,
+   which `extractVideos` does not parse (it handles videoRenderer,
+   compactVideoRenderer, gridVideoRenderer, videoWithContextRenderer).
+   If mweb/web also return a shape the walker misses for this browseId,
+   all three rotations come back empty. Debug by logging the top-level
+   renderer keys per client for `FEwhat_to_watch` from a real residential
+   connection. Note: sandbox egress to YouTube is unreliable and earlier
+   "verified from the sandbox" results did not match device behavior.
+2. `FEwhat_to_watch` signed-out may need a params token or a different
+   browseId per client (the source's YouTubeServiceManager feeds come
+   from the liskovsoft layer, not this browse call — compare against
+   `:mediaservicecore` to see what the Android app actually requests).
+
+### Defect 2 — Nothing plays (all feeds)
+Tapping any video ends at "No directly playable stream in this response."
+`WatchView` → `client.player()` → `StreamResolver.resolve()`. Build 18
+made `player()` rotate iOS → TVHTML5 → Android VR → WEB until a response
+has `hlsManifestUrl` or a progressive format with a direct `url`. On
+device, **no client produced either**. Ranked hypotheses:
+1. **PO token is never sent.** `POTokenProvider` exists but is not wired
+   into the player path. YouTube increasingly serves playback-grade
+   streaming data (direct URLs, HLS manifests) only with a valid PO token.
+   The Android source has two provider implementations (`app/potoken/`,
+   `app/potokennp2/`) — mirror whichever the source's player path uses,
+   and pass the token the way the source does.
+2. **Ciphered formats**: responses may carry only `signatureCipher`
+   formats (no `url`). The resolver ignores those entirely. The source
+   deciphers via its nsig/sig pipeline; `NSigSolver` here only rewrites
+   the `n` parameter of already-direct URLs, and its solver entry points
+   were never verified against the current player JS (contract check
+   still owed).
+3. `signatureTimestamp: 20000` in the player body is stale; extractors
+   use the sts from the current player response/JS.
+4. **DASH strategy**: adaptive-only is YouTube's normal answer for much
+   content. Android builds a DASH manifest (`YouTubeMpdServer`) and plays
+   it in mpv/ExoPlayer. **AVPlayer cannot play DASH at all**, so a
+   complete iOS solution needs either an HLS-or-progressive guarantee
+   from the right client+token combo, or a DASH-capable player component
+   (VLCKit / libmpv) — decide deliberately; this is the biggest open
+   architecture call in P1.
+
+### Defect 3 — Account sign-in cannot work yet
+Upstream injects `SUPABASE_URL` / `SUPABASE_ANON_KEY` /
+`SUPABASE_FALLBACK_URL` from an uncommitted `local.properties`. The values
+are **not in the upstream repo and not in the Br0ck25 launcher APK** —
+exhaustively checked. Until Jonas supplies the real values (they belong
+in the gitignored `Config.local.xcconfig`), the app shows "This build is
+not configured yet" and runs account-free via "Continue without an
+account". Do not invent values and do not go hunting for them again.
+
+### Defect 4 — Certificate churn in CI
+Automatic signing mints a fresh Development certificate on nearly every
+CI run; the account hit Apple's cap once (2026-12-01) and Jonas revoked
+9 API-created Development certificates (the Distribution Managed cert
+stays). Durable fix still owed: pin CI signing (fixed cert + profile) or
+schedule cleanup. It will bite again without one.
+
+## 6. Setbacks and traps — do not repeat these
+
+1. **The silent upload failure (cost ~2 days).** Builds 2, 3, and 16 all
+   showed green in GitHub while Apple discarded them. Cause chain:
+   XcodeGen's *default generated Info.plist hardcodes `CFBundleVersion`
+   "1" and short version "1.0"* — project.yml settings and even
+   command-line `CURRENT_PROJECT_VERSION` overrides cannot change a
+   literal already in the plist. Every upload after build 1 was therefore
+   version "1", Apple rejected it with a 409 duplicate error, and
+   **altool exits 0 anyway**, so the step stayed green and App Store
+   Connect had no record at all. Tells: upload step durations (real
+   delivery ≈ 24–32 s; instant rejection ≈ 4–5 s). Fixes now in place —
+   keep all three: (a) `project.yml` info properties pin
+   `CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"` and
+   `CFBundleShortVersionString: "1.0"`; (b) the workflow passes the run
+   number on the archive command line; (c) the upload step greps for
+   `UPLOAD SUCCEEDED`. Lesson: **never report a build as delivered from a
+   green run; confirm in Build Uploads.**
+2. **iOS client cannot feed.** The iOS InnerTube client's browse/search
+   responses contain only `elementRenderer` (Litho) payloads — zero
+   classic video renderers. Feeds must rotate tvhtml5/mweb/web. The iOS
+   client is still the first player client tried.
+3. **iOS 26 SDK removed a font API.** `CTFontManagerRegisterFontWithData`
+   is not exposed to Swift in the iOS 26 SDK; `FontLoader.registerInter()`
+   is a documented no-op and Inter loads via `UIAppFonts` in project.yml
+   info properties. The font file itself is assembled from numbered
+   base64 parts by the workflow's Decode step (a while loop over part$i —
+   glob order scrambles part10 before part2).
+4. **Binary files cannot be committed through the assistant's GitHub
+   integration** (base64 is stored as literal text), and a single CLI
+   argument caps at ~128 KB. Pattern used everywhere: split binaries into
+   numbered base64 part files in the repo, join/decode at build or
+   runtime (app icon, Inter font, brand wordmark, solver JS).
+   `push_files` hangs — commit with `create_or_update_file` per file,
+   with the file's full current blob SHA, and verify by reading the tree
+   back. Push calls raise approval cards for Jonas; batch pushes into
+   one burst while he is at his phone.
+5. **Do not conflate the two version numbers.** Marketing version is
+   pinned to "1.0" to match the App Store Connect version train; the
+   build number is the workflow run number and climbs on its own.
+6. **The workflow file itself** (`.github/workflows/testflight.yml`) can
+   only be edited by Jonas in the web UI. Keep `ci/testflight.yml` as
+   the source, tell him exactly when a re-paste is needed, and verify the
+   pasted file at the run's head commit before diagnosing a run.
+
+## 7. Remaining work to full parity
+
+- **P1 finish**: fix defects 1 and 2 (feed shape on Home; playable
+  streams incl. PO token wiring, cipher handling, sts, and the DASH
+  player decision). Then captions, SponsorBlock, Up Next parity with the
+  source. Verify against the source's OneTube behavior on Android.
+- **P2 Movies/Shows**: addon manifest fetch + stream resolution
+  (Torrentio/MediaFusion class addons), debrid links (TorBox is linked
+  per device in Jonas's setup), catalogs, details screens, mpv-grade
+  playback requirements (formats the addon ecosystem serves).
+- **P3 Live TV**: addon channel lists + EPG, Xtream Codes login flow
+  (the Android path is Settings → Live TV → Add Xtream Codes Login),
+  guide UI per DESIGN-SPEC.
+- **P4 Music**, **P5 Sports**: per PORT-PLAN and the source modules.
+- **P6**: WireGuard VPN (`:vpn-core` behavior), downloads, and the final
+  parity pass against the source's `release_test_cases.csv`.
+- **Cert pinning** (defect 4) and **Supabase values** (defect 3) whenever
+  Jonas is ready.
+
+## 8. Rename: "Nuvio One" → "Homeyo"
+
+Jonas wants the app renamed from Nuvio to **Homeyo** (his home-hub app
+was renamed "Homey" on 2026-11-25; Homeyo is the matching name he chose
+for this one). It was requested during the port and never landed — treat
+it as a standing requirement, not a nice-to-have. Scope:
+
+- `CFBundleDisplayName` → Homeyo (currently set in project.yml info
+  properties as "Nuvio One").
+- The wordmark/logo assets: **the artwork already exists — Jonas
+  provided the Homeyo logo** (colorful cloud + house mark with a
+  blue-to-orange gradient "Homeyo" wordmark; copy saved as
+  `homeyo-logo.jpg` in the goal workspace files, and Jonas can attach it
+  to the session). The same cloud+house mark is **already the app's
+  icon** (wordmark dropped, decoded from `ci/AppIcon1024.b64.txt` by the
+  workflow), so reuse that mark in-app. The sign-in screen and sidebar
+  currently render the assembled "nuvio one" wordmark from
+  `NuvioOne/Resources/Images/` base64 parts; replace with the Homeyo
+  mark in the same part-file pattern. One constraint: the provided
+  lockup sits on a **white background** while the app UI is dark — use
+  the mark with a text treatment on dark, not the white-box lockup.
+- In-app strings that say "Nuvio" (sign-in subtitle "The same account as
+  the Android and TV apps", Settings labels, export filenames).
+- **Decision to surface, not make silently**: the bundle ID
+  `com.jonasnicolas.nuvioone`. Changing it means a brand-new App Store
+  Connect app record (new TestFlight history, new signing identities);
+  keeping it changes nothing user-visible. Recommendation: keep the
+  bundle ID, change display name + branding only.
+- The upstream Android app stays "Nuvio One" — the rename is iOS-only
+  branding; feature parity is unaffected. GPL attribution to the upstream
+  project must remain in the license/about text regardless of the name.
+
+## 9. Working rules with Jonas
+
+- Direct, practical, concise. No em dashes. Technical steps as exact,
+  one-at-a-time instructions naming the screen/button; multi-item
+  checklists confuse — give him one action per message when guiding on
+  the phone.
+- When he says "identical" or "byte for byte", he means reproduced from
+  source (DESIGN-SPEC.md / the Kotlin files), never recreated from
+  memory.
+- Confirm completion plainly and explicitly ("Build X delivered, check
+  Build Uploads for 1.0 (N)"); long silences read as a stall to him.
+- Credentials never go through chat: Jonas enters secrets himself
+  (GitHub secret fields, Secure Vault cards). Never ask him to paste a
+  password or the .p8.
+- Anything that changes `.github/workflows/` or needs a Run-workflow tap
+  is his step; everything else, do yourself.
