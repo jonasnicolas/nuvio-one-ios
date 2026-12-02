@@ -75,6 +75,7 @@ jobs:
             -authenticationKeyID ${ASC_KEY_ID} \
             -authenticationKeyIssuerID ${ASC_ISSUER_ID} \
             DEVELOPMENT_TEAM=${APPLE_TEAM_ID} \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
             CODE_SIGNING_STYLE=Automatic
 
       - name: Export IPA
