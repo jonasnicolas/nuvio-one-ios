@@ -94,3 +94,14 @@ device-verified.
 - [ ] Long-press a channel > "Show schedule" lists the coming programmes with times, LIVE on the current one
 - [ ] The player banner shows "Now" (with progress) and "Next"
 - [ ] The refresh button (top right of Live TV) reloads channels and the guide
+
+### Build 32: Music (slice A: YouTube Music, player, background audio)
+- [ ] Music (sidebar note icon) opens a dark purple "Aurora" page with Home / Search / Library
+- [ ] Home shows rows (Trending, New music videos, Top artists, ...) of square cards
+- [ ] Tapping a song plays it; a mini player appears at the bottom (play/pause, next)
+- [ ] Tapping the mini player opens Now Playing: big artwork, title, artist, seek bar, previous / play / next, Up next list
+- [ ] Shuffle, Repeat (all / one), Like and Radio chips work; Radio fills Up next with similar songs
+- [ ] Lock the iPad or leave the app: music keeps playing, and the lock screen shows the song with working controls
+- [ ] Search finds songs, artists, playlists; an artist / playlist opens its page with Play and Shuffle
+- [ ] When the queue ends, radio continues with similar songs
+- [ ] Library shows Liked songs and Recently played

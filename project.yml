@@ -32,6 +32,9 @@ targets:
         UIAppFonts:
           - inter_variable.ttf
         UILaunchScreen: {}
+        # Music keeps playing in the background / on the lock screen.
+        UIBackgroundModes:
+          - audio
         ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
