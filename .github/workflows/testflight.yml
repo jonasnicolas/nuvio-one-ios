@@ -12,7 +12,7 @@ jobs:
     runs-on: macos-15
     steps:
       - name: Check out
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # Apple requires uploads built with the iOS 26 SDK (Xcode 26+).
       # The macos-15 image carries Xcode 26 alongside Xcode 16; this step
@@ -58,6 +58,45 @@ jobs:
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: sed "s/__TEAM_ID__/${APPLE_TEAM_ID}/" ExportOptions.plist > ExportOptions.final.plist
+
+      # Defect 4 fix (owner-approved 2026-12-02): automatic signing on a
+      # fresh runner mints a new Development certificate every run, and the
+      # account hits Apple's certificate cap (2026-12-01 and run 23).
+      # Revoke the leftover CI-made ones first. Only DEVELOPMENT
+      # certificates whose name says "Created via API" are touched; the
+      # owner's own certificates and the Distribution Managed certificate
+      # are never revoked.
+      - name: Revoke old CI development certificates
+        continue-on-error: true
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          python3 -m pip install --quiet --user --break-system-packages pyjwt cryptography || python3 -m pip install --quiet --user pyjwt cryptography
+          python3 - <<'PY'
+          import json, os, time, urllib.request
+          import jwt
+          kid, iss = os.environ["ASC_KEY_ID"], os.environ["ASC_ISSUER_ID"]
+          key = open(os.path.expanduser(f"~/private_keys/AuthKey_{kid}.p8")).read()
+          now = int(time.time())
+          token = jwt.encode({"iss": iss, "iat": now, "exp": now + 600, "aud": "appstoreconnect-v1"},
+                             key, algorithm="ES256", headers={"kid": kid, "typ": "JWT"})
+          def call(method, url):
+              req = urllib.request.Request(url, method=method, headers={"Authorization": f"Bearer {token}"})
+              with urllib.request.urlopen(req) as r:
+                  body = r.read()
+                  return json.loads(body) if body else None
+          base = "https://api.appstoreconnect.apple.com/v1/certificates"
+          certs = call("GET", base + "?limit=200")["data"]
+          for c in certs:
+              a = c["attributes"]
+              kind = a.get("certificateType", "")
+              label = f'{a.get("name", "")} {a.get("displayName", "")}'.strip()
+              print(f'{c["id"]}  {kind}  {label}  expires {a.get("expirationDate")}')
+              if "DEVELOPMENT" in kind and "Created via API" in label:
+                  call("DELETE", f'{base}/{c["id"]}')
+                  print(f'  revoked {c["id"]}')
+          PY
 
       - name: Archive (signed, automatic signing)
         env:
