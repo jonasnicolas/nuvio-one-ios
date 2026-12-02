@@ -13,3 +13,6 @@ DerivedData/
 
 # Local configuration (never commit real backend values)
 Config.local.xcconfig
+
+# Third-party binaries fetched by CI (MobileVLCKit)
+Vendor/

@@ -48,3 +48,12 @@ device-verified.
 - [ ] With Torrentio added, Play on a movie lists streams grouped by addon
 - [ ] Tapping a stream with a direct link plays it, or shows a clear "format isn't supported" message (MKV needs the VLC engine, next)
 - [ ] Tapping a torrent stream explains that TorBox support is coming
+
+### Build 26: VLC player for Movies & Shows (slice B)
+- [ ] A direct-link stream (for example from Torrentio set up with TorBox) plays, including MKV files
+- [ ] Surround-audio files (AC3 / DTS) have sound
+- [ ] Tapping the video shows / hides the controls; they hide by themselves after a few seconds
+- [ ] Play/pause, -10 s / +10 s and dragging the scrubber all work; times show under the bar
+- [ ] Speaker menu lists the file's audio tracks and switches between them
+- [ ] Captions menu lists the file's embedded subtitles and "From addons" (OpenSubtitles) entries; picking one shows it
+- [ ] With the silent switch on, there is still sound

@@ -1,4 +1,3 @@
-import AVKit
 import Combine
 import SwiftUI
 
@@ -183,7 +182,8 @@ struct StreamsView: View {
 
     private func open(_ stream: AddonStream) {
         if let url = stream.url {
-            playing = PlayableStream(url: url, headers: stream.requestHeaders, title: title)
+            playing = PlayableStream(url: url, headers: stream.requestHeaders, title: title,
+                                     contentType: type, videoId: videoId)
         } else if stream.infoHash != nil {
             notice = "This is a torrent stream. Torrent streams play through a debrid service (TorBox), which is the next part being built. Streams with a direct link play now."
         } else if let external = stream.externalUrl {
@@ -197,68 +197,6 @@ struct PlayableStream: Identifiable {
     let url: URL
     let headers: [String: String]
     let title: String
-}
-
-/// AVPlayer playback for addon streams. AVPlayer handles MP4/MOV/HLS with
-/// H.264/HEVC and AAC; many addon files are MKV or carry AC3/DTS audio,
-/// which need the VLC engine planned next. When AVPlayer fails, the screen
-/// says so instead of sitting on a black frame.
-struct StreamPlayerView: View {
-    let stream: PlayableStream
-
-    @State private var player: AVPlayer?
-    @State private var failure: String?
-    @State private var statusCancellable: AnyCancellable?
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        ZStack(alignment: .topTrailing) {
-            Color.black.ignoresSafeArea()
-            if let failure {
-                VStack(spacing: 12) {
-                    Text(stream.title)
-                        .font(NuvioFont.inter(size: 18, weight: .semibold))
-                        .foregroundStyle(.white)
-                    Text(failure)
-                        .font(NuvioFont.inter(size: 14))
-                        .foregroundStyle(NuvioTheme.textSecondary)
-                        .multilineTextAlignment(.center)
-                }
-                .padding(32)
-                .frame(maxWidth: 560)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                VideoPlayer(player: player).ignoresSafeArea()
-            }
-            Button { dismiss() } label: {
-                Image(systemName: "xmark.circle.fill")
-                    .font(.title)
-                    .symbolRenderingMode(.hierarchical)
-                    .foregroundStyle(.white)
-                    .padding()
-            }
-        }
-        .onAppear(perform: start)
-        .onDisappear {
-            player?.pause()
-            player = nil
-            statusCancellable = nil
-        }
-    }
-
-    private func start() {
-        var options: [String: Any] = [:]
-        if !stream.headers.isEmpty { options["AVURLAssetHTTPHeaderFieldsKey"] = stream.headers }
-        let item = AVPlayerItem(asset: AVURLAsset(url: stream.url, options: options))
-        statusCancellable = item.publisher(for: \.status)
-            .receive(on: DispatchQueue.main)
-            .sink { status in
-                if status == .failed {
-                    failure = "This file's format isn't supported by the built-in player (often MKV, or AC3/DTS audio). Support comes with the VLC player engine, the next part being built."
-                }
-            }
-        let player = AVPlayer(playerItem: item)
-        self.player = player
-        player.play()
-    }
+    var contentType: String? = nil
+    var videoId: String? = nil
 }

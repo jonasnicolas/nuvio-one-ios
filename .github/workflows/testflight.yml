@@ -40,6 +40,31 @@ jobs:
           while [ -f "NuvioOne/Resources/Fonts/inter_variable.ttf.b64.part$i" ]; do cat "NuvioOne/Resources/Fonts/inter_variable.ttf.b64.part$i" >> /tmp/inter.b64; i=$((i+1)); done
           base64 -D -i /tmp/inter.b64 -o NuvioOne/Resources/Fonts/inter_variable.ttf
 
+      # libVLC for addon streams: VideoLAN's official MobileVLCKit build
+      # (CocoaPods source URL and SHA-256 from MobileVLCKit 3.7.5's podspec),
+      # verified before use and cached between runs. Not committed.
+      - name: Cache MobileVLCKit
+        uses: actions/cache@v4
+        with:
+          path: Vendor/MobileVLCKit.xcframework
+          key: mobilevlckit-3.7.5
+
+      - name: Fetch MobileVLCKit (VideoLAN, SHA-256 pinned)
+        run: |
+          set -e
+          URL=https://download.videolan.org/pub/cocoapods/prod/MobileVLCKit-3.7.5-a213fd11-6de05adc.tar.xz
+          SHA=a76f7a6cfcde4209b56f943e6e18400659d8a7a93ff482f8b1d059468d11e6be
+          if [ ! -d Vendor/MobileVLCKit.xcframework ]; then
+            curl -fL --retry 3 -o /tmp/vlc.tar.xz "$URL"
+            echo "$SHA  /tmp/vlc.tar.xz" | shasum -a 256 -c -
+            mkdir -p /tmp/vlc Vendor
+            tar -xJf /tmp/vlc.tar.xz -C /tmp/vlc
+            FW=$(find /tmp/vlc -maxdepth 4 -name MobileVLCKit.xcframework -type d | head -1)
+            cp -R "$FW" Vendor/
+          fi
+          ls Vendor/MobileVLCKit.xcframework
+          file Vendor/MobileVLCKit.xcframework/ios-arm64*/MobileVLCKit.framework/MobileVLCKit || true
+
       - name: Install XcodeGen
         run: brew install xcodegen
 
