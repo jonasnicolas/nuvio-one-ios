@@ -105,3 +105,11 @@ device-verified.
 - [ ] Search finds songs, artists, playlists; an artist / playlist opens its page with Play and Shuffle
 - [ ] When the queue ends, radio continues with similar songs
 - [ ] Library shows Liked songs and Recently played
+
+### Build 33: Sports (slice A: scores, schedule, watch on your channels)
+- [ ] Sports (sidebar trophy) shows today's games: NFL, NBA, NHL, college, soccer, ... with team logos, records and times
+- [ ] Day tabs: Yesterday shows FINAL scores (winner bright, loser dimmed); Tomorrow shows the schedule
+- [ ] During a game, it appears under "● LIVE NOW" with the clock (e.g. "3rd · 4:12") and the score updates within ~30 s
+- [ ] League chips (NFL, NBA, ...) filter the list; "All Events · N live" counts live games
+- [ ] Tapping a game opens it with the network ("On ESPN, ...") and "WATCH ON YOUR CHANNELS" listing your Live TV channels that carry it (best match marked)
+- [ ] Tapping a listed channel plays it in the Live TV player

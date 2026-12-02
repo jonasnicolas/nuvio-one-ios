@@ -91,7 +91,7 @@ struct RootView: View {
         case .music:
             MusicView()
         case .sports:
-            PlaceholderSectionView(section: selection)
+            SportsView()
         case .oneTube:
             OneTubeView(onOpenSettings: { selection = .settings })
         case .settings:
