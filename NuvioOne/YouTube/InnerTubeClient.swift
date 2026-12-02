@@ -42,6 +42,9 @@ final class InnerTubeClient {
         case gaming = "FEtopics_gaming"
         case news = "FEtopics_news"
         case sports = "FEtopics_sports"
+        /// Signed-in only (the source's grid tabs).
+        case subscriptions = "FEsubscriptions"
+        case history = "FEhistory"
     }
 
     /// Home as rows. The source's BrowseService2.getHome() browses the TV
@@ -96,9 +99,9 @@ final class InnerTubeClient {
     /// One OneTube topic tab (Live, Music, Gaming, News, Sports), as the
     /// source loads it. FEtopics_music is nearly empty signed out (one
     /// avatar lockup, no videos), so an empty topic falls back to search.
-    func topicFeed(_ topic: Topic, fallbackQuery: String) async throws -> [VideoItem] {
+    func topicFeed(_ topic: Topic, fallbackQuery: String?) async throws -> [VideoItem] {
         let videos = Self.flatten((try? await tvBrowse(browseId: topic.rawValue)) ?? [])
-        if !videos.isEmpty { return videos }
+        guard videos.isEmpty, let fallbackQuery else { return videos }
         return try await search(query: fallbackQuery)
     }
 
@@ -170,8 +173,47 @@ final class InnerTubeClient {
             "contentCheckOk": true,
         ]
         body.merge(fields) { _, new in new }
+        // Signed in (youtube.com/activate): TV requests carry the OAuth
+        // token, which personalises Home and unlocks Subscriptions/History.
+        let authorization = await YouTubeAuth.shared.authorizationHeader()
         return try await send(path: path, client: client, payload: body,
-                              userAgent: ua, referer: "https://www.youtube.com/tv")
+                              userAgent: ua, referer: "https://www.youtube.com/tv",
+                              authorization: authorization)
+    }
+
+    /// Display name of the signed-in account (POST account/accounts_list,
+    /// TV client, accountReadMask as in the source's AuthApiHelper).
+    func accountName(authorization: String) async -> String? {
+        guard let json = try? await tvRequestRaw(path: "account/accounts_list", fields: [
+            "accountReadMask": ["returnOwner": true, "returnBrandAccounts": true, "returnPersonaAccounts": false],
+        ], authorization: authorization) else { return nil }
+        func find(_ node: Any) -> String? {
+            if let dict = node as? [String: Any] {
+                if let name = Self.text(from: dict["accountName"]) { return name }
+                for value in dict.values { if let found = find(value) { return found } }
+            } else if let array = node as? [Any] {
+                for value in array { if let found = find(value) { return found } }
+            }
+            return nil
+        }
+        return find(json)
+    }
+
+    private func tvRequestRaw(path: String, fields: [String: Any], authorization: String) async throws -> [String: Any] {
+        let client = InnerTubeConstants.tvhtml5
+        let ua = InnerTubeConstants.tvBrowseUserAgent
+        var context: [String: Any] = [
+            "clientName": client.name,
+            "clientVersion": client.version,
+            "clientScreen": "WATCH",
+            "userAgent": ua,
+        ]
+        context.merge(regionContext()) { _, new in new }
+        var body: [String: Any] = ["context": ["client": context, "user": Self.userContext]]
+        body.merge(fields) { _, new in new }
+        return try await send(path: path, client: client, payload: body,
+                              userAgent: ua, referer: "https://www.youtube.com/tv",
+                              authorization: authorization)
     }
 
     /// nextVideoRenderer: maybeHistoryEndpointRenderer { endpoint.watchEndpoint.videoId,
@@ -304,7 +346,8 @@ final class InnerTubeClient {
     }
 
     private func send(path: String, client: InnerTubeClientInfo, payload: [String: Any],
-                      userAgent: String?, referer: String?) async throws -> [String: Any] {
+                      userAgent: String?, referer: String?,
+                      authorization: String? = nil) async throws -> [String: Any] {
         var components = URLComponents(string: "\(InnerTubeConstants.apiBase)/youtubei/v1/\(path)")!
         var query = [URLQueryItem(name: "prettyPrint", value: "false")]
         if let key = client.apiKey {
@@ -321,6 +364,9 @@ final class InnerTubeClient {
         }
         if let referer {
             request.setValue(referer, forHTTPHeaderField: "Referer")
+        }
+        if let authorization {
+            request.setValue(authorization, forHTTPHeaderField: "Authorization")
         }
         if let id = client.clientId {
             request.setValue(id, forHTTPHeaderField: "X-YouTube-Client-Name")
@@ -519,6 +565,8 @@ extension InnerTubeClient.Topic {
         case .gaming: return "Gaming"
         case .news: return "News"
         case .sports: return "Sports"
+        case .subscriptions: return "Subscriptions"
+        case .history: return "History"
         }
     }
 }

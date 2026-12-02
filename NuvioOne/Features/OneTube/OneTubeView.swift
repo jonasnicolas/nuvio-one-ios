@@ -30,11 +30,21 @@ enum YTStyle {
 /// source's TV topic pages (FEtopics_*), falling back to search when a
 /// topic answers empty signed out.
 enum OneTubeTab: String, CaseIterable {
-    case home, live, music, gaming, news, sports
+    case home, subscriptions, history, live, music, gaming, news, sports
+
+    /// The source's needsSignIn tabs (YtTab): shown only when signed in.
+    var needsSignIn: Bool { self == .subscriptions || self == .history }
+
+    static var visible: [OneTubeTab] {
+        let signedIn = YouTubeAuth.shared.isSignedIn
+        return allCases.filter { !$0.needsSignIn || signedIn }
+    }
 
     var title: String {
         switch self {
         case .home: return "Home"
+        case .subscriptions: return "Subscriptions"
+        case .history: return "History"
         case .live: return "Live"
         case .music: return "Music"
         case .gaming: return "Gaming"
@@ -46,6 +56,8 @@ enum OneTubeTab: String, CaseIterable {
     var topic: InnerTubeClient.Topic? {
         switch self {
         case .home: return nil
+        case .subscriptions: return .subscriptions
+        case .history: return .history
         case .live: return .live
         case .music: return .music
         case .gaming: return .gaming
@@ -56,7 +68,7 @@ enum OneTubeTab: String, CaseIterable {
 
     var searchQuery: String? {
         switch self {
-        case .home: return nil
+        case .home, .subscriptions, .history: return nil
         case .live: return "live streams"
         case .music: return "music videos"
         case .gaming: return "gaming"
@@ -83,7 +95,7 @@ final class OneTubeViewModel: ObservableObject {
         await run { try await self.client.homeFeed() }
     }
 
-    func showTopic(_ topic: InnerTubeClient.Topic, fallbackQuery: String) async {
+    func showTopic(_ topic: InnerTubeClient.Topic, fallbackQuery: String?) async {
         await run { try await self.client.topicFeed(topic, fallbackQuery: fallbackQuery) }
     }
 
@@ -264,7 +276,7 @@ struct OneTubeView: View {
     private var tabStrip: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: YTStyle.d(6)) {
-                ForEach(OneTubeTab.allCases, id: \.self) { tab in
+                ForEach(OneTubeTab.visible, id: \.self) { tab in
                     tabChip(tab)
                 }
             }
@@ -295,8 +307,8 @@ struct OneTubeView: View {
         selectedTab = tab
         isSearching = false
         Task {
-            if let topic = tab.topic, let query = tab.searchQuery {
-                await model.showTopic(topic, fallbackQuery: query)
+            if let topic = tab.topic {
+                await model.showTopic(topic, fallbackQuery: tab.searchQuery)
             } else if let query = tab.searchQuery {
                 await model.search(query)
             } else {

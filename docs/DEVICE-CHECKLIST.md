@@ -65,3 +65,10 @@ device-verified.
 - [ ] Tapping a Cached torrent stream shows "Getting the link from TorBox…" then plays in the VLC player
 - [ ] For a show episode from a season pack, the right episode plays
 - [ ] Tapping a Not cached stream explains it isn't cached
+
+### Build 28: YouTube sign-in (youtube.com/activate)
+- [ ] Settings > OneTube > Account > "Sign in" shows a code and a youtube.com/activate link
+- [ ] Entering the code at youtube.com/activate (phone or computer) signs in by itself; it then shows "Signed in" with your account name
+- [ ] OneTube now has Subscriptions and History tabs after Home, filled with your videos
+- [ ] OneTube Home and the OneTube rows show your personal recommendations
+- [ ] "Sign out" removes the account and the Subscriptions / History tabs
