@@ -138,7 +138,8 @@ struct MetaDetailsView: View {
             if let detail, let video = defaultEpisode(detail) {
                 NavigationLink {
                     StreamsView(type: "series", videoId: video.id,
-                                title: "\(item.name) S\(video.season) E\(video.episode ?? 0)")
+                                title: "\(item.name) S\(video.season) E\(video.episode ?? 0)",
+                                context: context(for: video))
                 } label: {
                     playLabel("Play S\(video.season) E\(video.episode ?? 0)")
                 }
@@ -146,12 +147,19 @@ struct MetaDetailsView: View {
             }
         } else {
             NavigationLink {
-                StreamsView(type: item.type, videoId: item.id, title: item.name)
+                StreamsView(type: item.type, videoId: item.id, title: item.name,
+                            context: context(for: nil))
             } label: {
                 playLabel("Play")
             }
             .buttonStyle(.plain)
         }
+    }
+
+    private func context(for video: MetaVideo?) -> ProgressContext {
+        ProgressContext(contentId: item.id, contentType: isSeries ? "series" : item.type, name: item.name,
+                        poster: item.poster, background: item.background, logo: item.logo,
+                        videoId: video?.id ?? item.id, season: video?.season, episode: video?.episode)
     }
 
     private func defaultEpisode(_ detail: MetaDetail) -> MetaVideo? {
@@ -195,7 +203,8 @@ struct MetaDetailsView: View {
             ForEach(detail.episodes(in: season ?? detail.defaultSeason ?? 1)) { video in
                 NavigationLink {
                     StreamsView(type: "series", videoId: video.id,
-                                title: "\(item.name) S\(video.season) E\(video.episode ?? 0)")
+                                title: "\(item.name) S\(video.season) E\(video.episode ?? 0)",
+                                context: context(for: video))
                 } label: {
                     episodeRow(video)
                 }

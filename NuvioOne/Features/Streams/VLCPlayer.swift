@@ -33,10 +33,16 @@ final class VLCPlayerController: NSObject, ObservableObject {
 
     let player = VLCMediaPlayer()
     private var timer: AnyCancellable?
+    private var progress: ProgressContext?
+    private var pendingResumeMs: Int64?
+    private var lastSave = Date()
     private var loadedExternal = Set<String>()
     private var sawPlayback = false
 
-    func start(url: URL, headers: [String: String], drawable: UIView) {
+    func start(url: URL, headers: [String: String], drawable: UIView,
+               progress: ProgressContext? = nil, resumeMs: Int64? = nil) {
+        self.progress = progress
+        pendingResumeMs = resumeMs
         let media = VLCMedia(url: url)
         if let userAgent = headers.first(where: { $0.key.lowercased() == "user-agent" })?.value {
             media.addOption(":http-user-agent=\(userAgent)")
@@ -53,8 +59,16 @@ final class VLCPlayerController: NSObject, ObservableObject {
     }
 
     func stop() {
+        saveProgress()
         timer = nil
         player.stop()
+    }
+
+    /// Saved every 90 s while playing and on stop (the source's cadence).
+    private func saveProgress() {
+        guard let progress, lengthMs > 0, timeMs > 0 else { return }
+        WatchProgressStore.shared.record(progress, positionMs: Int64(timeMs), durationMs: Int64(lengthMs))
+        lastSave = Date()
     }
 
     func togglePlay() {
@@ -109,6 +123,17 @@ final class VLCPlayerController: NSObject, ObservableObject {
             .filter { $0.id >= 0 }
         currentAudio = player.currentAudioTrackIndex
         currentSubtitle = player.currentVideoSubTitleIndex
+
+        // Resume once the length is known and playback has started.
+        if let resume = pendingResumeMs, lengthMs > 0, player.isPlaying {
+            pendingResumeMs = nil
+            if resume < Int64(lengthMs) - 10_000 {
+                player.time = VLCTime(int: Int32(clamping: resume))
+            }
+        }
+        if player.isPlaying, Date().timeIntervalSince(lastSave) >= 90 {
+            saveProgress()
+        }
     }
 
     private static func tracks(names: [Any]?, indexes: [Any]?) -> [Track] {
@@ -196,7 +221,8 @@ struct StreamPlayerView: View {
         }
         .statusBarHidden(!controlsVisible)
         .onAppear {
-            controller.start(url: stream.url, headers: stream.headers, drawable: surface)
+            controller.start(url: stream.url, headers: stream.headers, drawable: surface,
+                             progress: stream.progress, resumeMs: stream.resumeMs)
             scheduleHide()
             if let type = stream.contentType, let videoId = stream.videoId {
                 Task { await controller.loadExternalSubtitles(type: type, videoId: videoId) }

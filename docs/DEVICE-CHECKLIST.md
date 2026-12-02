@@ -72,3 +72,10 @@ device-verified.
 - [ ] OneTube now has Subscriptions and History tabs after Home, filled with your videos
 - [ ] OneTube Home and the OneTube rows show your personal recommendations
 - [ ] "Sign out" removes the account and the Subscriptions / History tabs
+
+### Build 29: watch progress + Continue Watching
+- [ ] Play a movie (VLC player) for a minute or two, close it: Home now starts with a "Continue Watching" row showing it with a progress bar
+- [ ] Tapping it opens the stream list with "Resume from mm:ss"; playing a stream resumes near that spot
+- [ ] For a show, the card shows "S1 E3" and resumes that episode
+- [ ] Watching past 90% removes it from Continue Watching
+- [ ] Long-press a Continue Watching card > "Remove from Continue Watching" removes it

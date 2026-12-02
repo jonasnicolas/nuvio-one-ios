@@ -76,6 +76,7 @@ struct StreamsView: View {
     let type: String
     let videoId: String
     let title: String
+    var context: ProgressContext? = nil
 
     @StateObject private var model = StreamsViewModel()
     @State private var playing: PlayableStream?
@@ -86,6 +87,11 @@ struct StreamsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: NuvioSpacing.md) {
+                if let resume = WatchProgressStore.shared.resumePosition(videoId: videoId) {
+                    Label("Resume from \(WatchProgressStore.format(resume))", systemImage: "clock.arrow.circlepath")
+                        .nuvioText(.bodyCompact)
+                        .foregroundStyle(NuvioTheme.textSecondary)
+                }
                 chips
                 if model.groups.isEmpty {
                     if model.pending > 0 {
@@ -225,7 +231,8 @@ struct StreamsView: View {
     private func open(_ stream: AddonStream) {
         if let url = stream.url {
             playing = PlayableStream(url: url, headers: stream.requestHeaders, title: title,
-                                     contentType: type, videoId: videoId)
+                                     contentType: type, videoId: videoId, progress: context,
+                                     resumeMs: WatchProgressStore.shared.resumePosition(videoId: videoId))
         } else if stream.infoHash != nil {
             guard TorBox.isLinked else {
                 notice = "Torrent streams play through TorBox. Link your TorBox account in Settings > TorBox, then try again."
@@ -239,7 +246,8 @@ struct StreamsView: View {
                 do {
                     let url = try await TorBox.resolve(stream, season: season, episode: episode)
                     playing = PlayableStream(url: url, headers: [:], title: title,
-                                             contentType: type, videoId: videoId)
+                                             contentType: type, videoId: videoId, progress: context,
+                                             resumeMs: WatchProgressStore.shared.resumePosition(videoId: videoId))
                 } catch {
                     notice = error.localizedDescription
                 }
@@ -258,4 +266,6 @@ struct PlayableStream: Identifiable {
     let title: String
     var contentType: String? = nil
     var videoId: String? = nil
+    var progress: ProgressContext? = nil
+    var resumeMs: Int64? = nil
 }

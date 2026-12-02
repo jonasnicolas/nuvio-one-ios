@@ -108,6 +108,7 @@ final class HomeViewModel: ObservableObject {
 /// viewport; on touch the page scrolls as one.
 struct HomeView: View {
     @StateObject private var model = HomeViewModel()
+    @ObservedObject private var progress = WatchProgressStore.shared
     @State private var path: [MetaPreview] = []
 
     var body: some View {
@@ -268,6 +269,7 @@ struct HomeView: View {
     private func rails(width: CGFloat) -> some View {
         let railPadding: CGFloat = width < 700 ? 20 : 52
         return VStack(alignment: .leading, spacing: 0) {
+            continueWatching(padding: railPadding)
             if let error = model.errorMessage, model.rows.isEmpty {
                 errorState(error, padding: railPadding)
             } else if model.rows.isEmpty {
@@ -305,6 +307,92 @@ struct HomeView: View {
             }
         }
         .padding(.top, NuvioSpacing.xl)
+    }
+
+    // MARK: - Continue Watching (first rail; CARD style 209.4 x 118.3)
+
+    @ViewBuilder
+    private func continueWatching(padding: CGFloat) -> some View {
+        let entries = progress.continueWatching
+        if !entries.isEmpty {
+            railHeader("Continue Watching", padding: padding)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: NuvioSpacing.md) {
+                    ForEach(entries) { entry in
+                        NavigationLink {
+                            StreamsView(type: entry.contentType, videoId: entry.videoId,
+                                        title: entry.episodeLabel.map { "\(entry.name) \($0)" } ?? entry.name,
+                                        context: ProgressContext(
+                                            contentId: entry.contentId, contentType: entry.contentType,
+                                            name: entry.name, poster: entry.poster, background: entry.background,
+                                            logo: entry.logo, videoId: entry.videoId,
+                                            season: entry.season, episode: entry.episode))
+                        } label: {
+                            continueCard(entry)
+                        }
+                        .buttonStyle(.plain)
+                        .contextMenu {
+                            Button("Remove from Continue Watching", role: .destructive) {
+                                progress.remove(entry)
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, padding)
+            }
+            .padding(.bottom, NuvioSpacing.Rail.rowGap)
+        }
+    }
+
+    private func continueCard(_ entry: WatchProgress) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .bottomLeading) {
+                NuvioTheme.backgroundCard
+                AsyncImage(url: entry.background ?? entry.poster) { image in
+                    image.resizable().aspectRatio(contentMode: .fill)
+                } placeholder: {
+                    Color.clear
+                }
+                LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
+                if let logo = entry.logo {
+                    AsyncImage(url: logo) { image in
+                        image.resizable().aspectRatio(contentMode: .fit)
+                    } placeholder: {
+                        Color.clear
+                    }
+                    .frame(maxWidth: 209.4 * 0.62, maxHeight: 118.3 * 0.34, alignment: .leading)
+                    .padding(.leading, 10)
+                    .padding(.bottom, 12)
+                }
+                GeometryReader { geo in
+                    VStack {
+                        Spacer()
+                        ZStack(alignment: .leading) {
+                            Rectangle().fill(Color.white.opacity(0.25))
+                            Rectangle().fill(NuvioTheme.accent)
+                                .frame(width: geo.size.width * entry.fraction)
+                        }
+                        .frame(height: 3)
+                    }
+                }
+            }
+            .frame(width: 209.4, height: 118.3)
+            .clipShape(RoundedRectangle(cornerRadius: NuvioRadius.posterCard))
+
+            Text(entry.name)
+                .nuvioText(.cardTitle)
+                .foregroundStyle(NuvioTheme.textPrimary)
+                .lineLimit(1)
+                .padding(.horizontal, NuvioSpacing.xs)
+                .padding(.top, NuvioSpacing.sm)
+            Text(entry.episodeLabel ?? "Resume from \(WatchProgressStore.format(entry.positionMs))")
+                .nuvioText(.metadata)
+                .foregroundStyle(NuvioTheme.textSecondary)
+                .lineLimit(1)
+                .padding(.horizontal, NuvioSpacing.xs)
+                .padding(.top, NuvioSpacing.xxs)
+        }
+        .frame(width: 209.4)
     }
 
     private func railHeader(_ title: String, padding: CGFloat) -> some View {
