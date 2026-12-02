@@ -27,6 +27,8 @@ targets:
       path: NuvioOne/Info.plist
       properties:
         CFBundleDisplayName: Nuvio One
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UIAppFonts:
           - inter_variable.ttf
         UILaunchScreen: {}
