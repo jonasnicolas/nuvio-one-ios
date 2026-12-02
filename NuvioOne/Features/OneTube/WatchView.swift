@@ -6,11 +6,18 @@ import SwiftUI
 struct WatchView: View {
     let videoId: String
     var isLive: Bool = false
+    /// Tapping a card plays at once, like the source (YouTubeScreen ItemCard
+    /// -> viewModel.activate -> onPlay): the player opens as soon as the
+    /// stream resolves, and closing it returns to the feed. This page only
+    /// stays up while loading or when the video cannot play.
+    var autoPlay: Bool = true
 
     @State private var details: PlayerResponse.VideoDetails?
     @State private var stream: ResolvedStream?
     @State private var statusText: String?
     @State private var showPlayer = false
+    @State private var didAutoPlay = false
+    @Environment(\.dismiss) private var dismiss
 
     private let client = InnerTubeClient.shared
     private let resolver = StreamResolver()
@@ -76,7 +83,9 @@ struct WatchView: View {
         .toolbarBackground(NuvioTheme.background, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await load() }
-        .fullScreenCover(isPresented: $showPlayer) {
+        .fullScreenCover(isPresented: $showPlayer, onDismiss: {
+            if didAutoPlay { dismiss() }
+        }) {
             if let stream {
                 PlayerView(url: stream.url, userAgent: stream.userAgent, isLive: isLive)
             }
@@ -92,6 +101,10 @@ struct WatchView: View {
                 return
             }
             stream = await resolver.resolve(response)
+            if stream != nil, autoPlay, !didAutoPlay {
+                didAutoPlay = true
+                showPlayer = true
+            }
             if stream == nil {
                 statusText = "No client returned an HLS or direct stream for this video. Adaptive-only playback needs the DASH-capable player (VLCKit), the planned follow-up."
             }
