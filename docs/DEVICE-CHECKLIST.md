@@ -88,3 +88,9 @@ device-verified.
 - [ ] Swiping up / down (or the chevrons) changes channel within the group, wrapping around
 - [ ] Long-press a channel > Add to Favorites: a Favorites group appears; Recently watched fills as you watch
 - [ ] Search channels filters by name
+
+### Build 31: Live TV (slice B: TV guide)
+- [ ] After adding a provider, channel rows show "start–end · programme title" with a progress bar (give the guide a minute to download the first time)
+- [ ] Long-press a channel > "Show schedule" lists the coming programmes with times, LIVE on the current one
+- [ ] The player banner shows "Now" (with progress) and "Next"
+- [ ] The refresh button (top right of Live TV) reloads channels and the guide

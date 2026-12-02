@@ -7,6 +7,8 @@ import SwiftUI
 /// toggles Favorite. On compact widths the groups become a menu.
 struct LiveTVView: View {
     @ObservedObject private var store = LiveTVStore.shared
+    @ObservedObject private var epg = EPGStore.shared
+    @State private var scheduleFor: LiveChannel?
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var group = LiveTVStore.shared.lastGroup
     @State private var query = ""
@@ -38,14 +40,23 @@ struct LiveTVView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        Task { await store.refresh(force: true) }
+                        Task {
+                            await store.refresh(force: true)
+                            await epg.refreshIfNeeded(channels: store.channels, sources: store.sources, force: true)
+                        }
                     } label: {
                         Image(systemName: "arrow.clockwise")
                     }
                     .disabled(store.isLoading)
                 }
             }
-            .task { await store.loadIfNeeded() }
+            .task {
+                await store.loadIfNeeded()
+                await epg.refreshIfNeeded(channels: store.channels, sources: store.sources)
+            }
+            .sheet(item: $scheduleFor) { channel in
+                ScheduleSheet(channel: channel)
+            }
             .fullScreenCover(item: $playing) { playback in
                 LiveTVPlayerView(channels: playback.channels, index: playback.index)
             }
@@ -154,6 +165,7 @@ struct LiveTVView: View {
                             Button(store.isFavorite(channel) ? "Remove from Favorites" : "Add to Favorites") {
                                 store.toggleFavorite(channel)
                             }
+                            Button("Show schedule") { scheduleFor = channel }
                         }
                     }
                 }
@@ -175,11 +187,22 @@ struct LiveTVView: View {
                 RoundedRectangle(cornerRadius: 4).fill(NuvioTheme.backgroundCard)
             }
             .frame(width: 56, height: 32)
-            Text(channel.name)
-                .nuvioText(.bodyCompact)
-                .foregroundStyle(NuvioTheme.textPrimary)
-                .fontWeight(channel.key == store.lastChannelKey ? .bold : .regular)
-                .lineLimit(1)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(channel.name)
+                    .nuvioText(.bodyCompact)
+                    .foregroundStyle(NuvioTheme.textPrimary)
+                    .fontWeight(channel.key == store.lastChannelKey ? .bold : .regular)
+                    .lineLimit(1)
+                if let now = epg.now(for: channel) {
+                    Text("\(LiveTime.range(now)) · \(now.title)")
+                        .nuvioText(.metadata)
+                        .foregroundStyle(NuvioTheme.textSecondary)
+                        .lineLimit(1)
+                    ProgressView(value: now.progress)
+                        .tint(NuvioTheme.accent)
+                        .frame(maxWidth: 220)
+                }
+            }
             Spacer()
             if store.isFavorite(channel) {
                 Image(systemName: "star.fill").foregroundStyle(NuvioTheme.textSecondary)
@@ -204,6 +227,53 @@ struct LiveTVView: View {
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// Clock formatting for guide times (use24HourClock = false by default;
+/// follows the device setting here).
+enum LiveTime {
+    static func time(_ date: Date) -> String { date.formatted(date: .omitted, time: .shortened) }
+    static func range(_ program: EPGProgram) -> String { "\(time(program.start))–\(time(program.stop))" }
+}
+
+/// The rest of today's and the coming listings for one channel.
+struct ScheduleSheet: View {
+    let channel: LiveChannel
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                let schedule = EPGStore.shared.schedule(for: channel)
+                if schedule.isEmpty {
+                    Text("No information").foregroundStyle(NuvioTheme.textSecondary)
+                }
+                ForEach(schedule) { program in
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(LiveTime.range(program)).font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
+                            if program.isLive {
+                                Text("LIVE").font(.caption2.bold()).foregroundStyle(.white)
+                                    .padding(.horizontal, 6).padding(.vertical, 1)
+                                    .background(YTStyle.playerLiveRed, in: RoundedRectangle(cornerRadius: 3))
+                            }
+                        }
+                        Text(program.title).font(.headline)
+                        if let description = program.description {
+                            Text(description).font(.footnote).foregroundStyle(NuvioTheme.textSecondary).lineLimit(3)
+                        }
+                    }
+                    .listRowBackground(NuvioTheme.backgroundCard)
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(NuvioTheme.background)
+            .foregroundStyle(NuvioTheme.textPrimary)
+            .navigationTitle(channel.name)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { Button("Done") { dismiss() } }
+        }
     }
 }
 
@@ -297,9 +367,23 @@ struct LiveTVPlayerView: View {
                 Text(channel.number > 0 ? "\(channel.number)  \(channel.name)" : channel.name)
                     .font(NuvioFont.inter(size: 18, weight: .semibold))
                     .foregroundStyle(.white)
-                Text(channel.group)
-                    .font(NuvioFont.inter(size: 13))
-                    .foregroundStyle(.white.opacity(0.7))
+                if let now = EPGStore.shared.now(for: channel) {
+                    Text("Now  \(LiveTime.range(now))  \(now.title)")
+                        .font(NuvioFont.inter(size: 14, weight: .medium))
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
+                    ProgressView(value: now.progress).tint(.white).frame(maxWidth: 320)
+                    if let next = EPGStore.shared.next(for: channel) {
+                        Text("Next  \(LiveTime.time(next.start))  \(next.title)")
+                            .font(NuvioFont.inter(size: 13))
+                            .foregroundStyle(.white.opacity(0.7))
+                            .lineLimit(1)
+                    }
+                } else {
+                    Text(channel.group)
+                        .font(NuvioFont.inter(size: 13))
+                        .foregroundStyle(.white.opacity(0.7))
+                }
             }
             Spacer()
         }
