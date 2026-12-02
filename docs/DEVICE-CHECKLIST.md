@@ -31,7 +31,20 @@ device-verified.
 - [ ] Up Next: the next video starts by itself when the first one ends
 - [ ] SponsorBlock: on a creator video with a sponsor read, it jumps past it and shows "Skipped: Sponsor"
 
-### Build 23: OneTube settings
+### Build 24: OneTube settings (build 23 failed on Apple's certificate limit; fixed in CI)
 - [ ] Settings > OneTube opens, with Playback and SponsorBlock sections
 - [ ] Turning off "Autoplay next video" stops the Up Next card
 - [ ] Changing "Default quality" is reflected in the player's gear menu
+
+### Build 25: Movies & Shows (slice A)
+- [ ] Home now shows movie and show rows ("Popular - Movie", "Popular - Series", "Featured - Movie", ...) with posters
+- [ ] The hero at the top shows a backdrop, the title's logo, year, IMDb rating and a description
+- [ ] Scrolling a row to the end loads more posters
+- [ ] Tapping a poster opens its details page (backdrop, Play button, description, cast)
+- [ ] A show's details page has Season tabs and an episode list
+- [ ] Search (sidebar magnifier) finds movies and shows after typing 2+ letters
+- [ ] Settings > Addons lists Cinemeta and OpenSubtitles v3, with switches
+- [ ] Settings > Addons: pasting your Torrentio (TorBox) manifest URL and tapping "Add addon" installs it
+- [ ] With Torrentio added, Play on a movie lists streams grouped by addon
+- [ ] Tapping a stream with a direct link plays it, or shows a clear "format isn't supported" message (MKV needs the VLC engine, next)
+- [ ] Tapping a torrent stream explains that TorBox support is coming

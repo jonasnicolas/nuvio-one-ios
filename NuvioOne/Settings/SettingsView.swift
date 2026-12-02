@@ -32,6 +32,7 @@ struct SettingsView: View {
                 }
 
                 Section("Sections") {
+                    NavigationLink("Addons") { AddonsSettingsView() }
                     NavigationLink("OneTube") { OneTubeSettingsView() }
                 }
 

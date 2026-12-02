@@ -1,45 +1,117 @@
 import Combine
 import SwiftUI
 
+/// One Home rail: a catalog from an installed addon (the source's
+/// HomeViewModelCatalogPipeline rows).
+struct CatalogRow: Identifiable {
+    let catalog: AddonCatalog
+    let title: String
+    var items: [MetaPreview] = []
+    var isLoading = true
+    var nextSkip = 0
+    var hasMore = false
+
+    var id: String { catalog.key }
+}
+
 @MainActor
 final class HomeViewModel: ObservableObject {
-    @Published var shelves: [VideoShelf] = []
+    @Published var rows: [CatalogRow] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
 
-    private let client = InnerTubeClient.shared
+    private let store = AddonStore.shared
 
-    /// The hero item: the first video of the first row.
-    var heroItem: VideoItem? { shelves.first?.items.first }
+    /// Hero: without a hero-catalog selection the source falls back to the
+    /// Home rows; first item that has a backdrop.
+    var heroItem: MetaPreview? {
+        for row in rows {
+            if let item = row.items.first(where: { $0.background != nil }) { return item }
+        }
+        return rows.first?.items.first
+    }
 
     func load() async {
         guard !isLoading else { return }
         isLoading = true
         errorMessage = nil
-        do {
-            shelves = try await client.homeShelves()
-            if shelves.isEmpty { errorMessage = "No videos came back." }
-        } catch let error as InnerTubeError {
-            errorMessage = error.message
-        } catch {
-            errorMessage = error.localizedDescription
+        await store.load()
+        let addons = store.enabledAddons
+        let catalogs = addons.flatMap { addon in
+            (addon.manifest?.catalogs ?? []).filter(\.showsOnHome)
         }
+        if catalogs.isEmpty {
+            errorMessage = "No catalog addons are installed. Add one in Settings > Addons."
+            rows = []
+            isLoading = false
+            return
+        }
+        rows = catalogs.map { CatalogRow(catalog: $0, title: Self.title(for: $0)) }
+        // MAX_CATALOG_LOAD_CONCURRENCY = 3: load in batches of three, in order.
+        var index = 0
+        while index < catalogs.count {
+            let batch = Array(catalogs[index..<min(index + 3, catalogs.count)])
+            await withTaskGroup(of: (String, [MetaPreview]).self) { group in
+                for catalog in batch {
+                    guard let addon = store.addon(withID: catalog.addonURL) else { continue }
+                    group.addTask { (catalog.key, await AddonClient.catalog(catalog, addon: addon)) }
+                }
+                for await (key, items) in group { apply(key: key, items: items, append: false) }
+            }
+            index += 3
+        }
+        rows.removeAll { !$0.isLoading && $0.items.isEmpty }
+        if rows.isEmpty { errorMessage = "The installed addons returned no titles." }
         isLoading = false
+    }
+
+    /// Loads the next page when a row scrolls to its end (skip paging).
+    func loadMore(_ row: CatalogRow) async {
+        guard row.hasMore, !row.isLoading, let addon = store.addon(withID: row.catalog.addonURL),
+              let index = rows.firstIndex(where: { $0.id == row.id }) else { return }
+        rows[index].isLoading = true
+        let items = await AddonClient.catalog(row.catalog, addon: addon, skip: row.nextSkip)
+        apply(key: row.id, items: items, append: true)
+    }
+
+    private func apply(key: String, items: [MetaPreview], append: Bool) {
+        guard let index = rows.firstIndex(where: { $0.id == key }) else { return }
+        var row = rows[index]
+        let known = Set(row.items.map(\.id))
+        let fresh = items.filter { !known.contains($0.id) }
+        row.items = append ? row.items + fresh : items
+        row.isLoading = false
+        // hasMore = supportsSkip && rawCount > 0; nextSkip = skip + rawCount.
+        row.hasMore = row.catalog.supportsSkip && !items.isEmpty && (!append || !fresh.isEmpty)
+        row.nextSkip += items.count
+        rows[index] = row
+    }
+
+    /// Catalog name, first letter capitalised, with the type suffix
+    /// (catalogTypeSuffixEnabled defaults to true).
+    static func title(for catalog: AddonCatalog) -> String {
+        let name = catalog.name.prefix(1).uppercased() + catalog.name.dropFirst()
+        let type: String
+        switch catalog.type.lowercased() {
+        case "movie": type = "Movie"
+        case "series": type = "Series"
+        default: type = catalog.type.prefix(1).uppercased() + catalog.type.dropFirst()
+        }
+        return "\(name) - \(type)"
     }
 }
 
 /// Home in the source's default Modern layout (DESIGN-SPEC.md section 7):
 /// a hero backdrop (media 0.72x width, text block 0.42x, the spec's exact
-/// gradient stops) over catalog rails with Modern card geometry. Until P2
-/// lands a catalog backend, the hero and the first rail are fed by the only
-/// live data source, the OneTube home feed. The source keeps the hero fixed
-/// behind a scrolling rows viewport; on touch the page scrolls as one.
+/// gradient stops) over one rail per addon catalog with Modern card
+/// geometry. The source keeps the hero fixed behind a scrolling rows
+/// viewport; on touch the page scrolls as one.
 struct HomeView: View {
     @StateObject private var model = HomeViewModel()
-    @State private var playing: VideoItem?
+    @State private var path: [MetaPreview] = []
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             GeometryReader { geo in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -52,8 +124,8 @@ struct HomeView: View {
             }
             .background(NuvioTheme.background)
             .toolbar(.hidden, for: .navigationBar)
-            .fullScreenCover(item: $playing) { item in
-                PlaybackScreen(item: item)
+            .navigationDestination(for: MetaPreview.self) { item in
+                MetaDetailsView(preview: item)
             }
             .task { await model.load() }
         }
@@ -75,8 +147,8 @@ struct HomeView: View {
             // Backdrop media, top-end aligned, bleeding 56 pt off the
             // right edge on regular widths.
             Group {
-                if let item {
-                    AsyncImage(url: URL(string: "https://i.ytimg.com/vi/\(item.id)/hqdefault.jpg")) { image in
+                if let item, let backdrop = item.background ?? item.poster {
+                    AsyncImage(url: backdrop) { image in
                         image.resizable().aspectRatio(contentMode: .fill)
                     } placeholder: {
                         NuvioTheme.backgroundCard
@@ -120,15 +192,24 @@ struct HomeView: View {
             // Text block: bottom-start, 0.42x width, start 52, bottom 16
             // above the rows region.
             if let item {
-                VStack(alignment: .leading, spacing: NuvioSpacing.sm) {
-                    Text(item.title)
-                        // headlineLarge x 0.92 (portrait-poster mode scale).
-                        .font(NuvioFont.inter(size: 28 * 0.92, weight: .semibold))
-                        .foregroundStyle(NuvioTheme.textPrimary)
-                        .lineLimit(2)
-                    metaRow(for: item)
+                Button {
+                    path.append(item)
+                } label: {
+                    VStack(alignment: .leading, spacing: NuvioSpacing.sm * 0.92) {
+                        heroTitle(item)
+                        metaRow(for: item)
+                        if let description = item.description {
+                            // bodyMedium x 0.90 (portrait-poster mode), max 4 lines.
+                            Text(description)
+                                .font(NuvioFont.inter(size: 14 * 0.90))
+                                .foregroundStyle(NuvioTheme.textPrimary)
+                                .lineLimit(4)
+                                .multilineTextAlignment(.leading)
+                        }
+                    }
+                    .frame(width: textWidth, alignment: .leading)
                 }
-                .frame(width: textWidth, alignment: .leading)
+                .buttonStyle(.plain)
                 .padding(.leading, startPadding)
                 .padding(.bottom, NuvioSpacing.lg)
             }
@@ -137,17 +218,35 @@ struct HomeView: View {
         .clipped()
     }
 
-    private func metaRow(for item: VideoItem) -> some View {
+    /// Clearlogo: height 100, width 100...220, fit, start-aligned; falls
+    /// back to the title (headlineLarge x 0.92, 2 lines).
+    @ViewBuilder
+    private func heroTitle(_ item: MetaPreview) -> some View {
+        let fallback = Text(item.name)
+            .font(NuvioFont.inter(size: 28 * 0.92, weight: .semibold))
+            .foregroundStyle(NuvioTheme.textPrimary)
+            .lineLimit(2)
+        if let logo = item.logo {
+            AsyncImage(url: logo) { phase in
+                if let image = phase.image {
+                    image.resizable().aspectRatio(contentMode: .fit)
+                        .frame(minWidth: 100, maxWidth: 220, maxHeight: 100, alignment: .leading)
+                } else if phase.error != nil {
+                    fallback
+                } else {
+                    Color.clear.frame(width: 220, height: 100)
+                }
+            }
+        } else {
+            fallback
+        }
+    }
+
+    private func metaRow(for item: MetaPreview) -> some View {
         HStack(spacing: NuvioSpacing.sm) {
-            if item.isLive {
-                metaChip("LIVE")
-            }
-            if let channel = item.channel {
-                metaChip(channel)
-            }
-            if let views = item.viewCountText {
-                metaChip(views)
-            }
+            if let year = item.releaseInfo { metaChip(year) }
+            if let rating = item.imdbRating { metaChip("IMDb \(rating)") }
+            ForEach(item.genres.prefix(2), id: \.self) { metaChip($0) }
         }
     }
 
@@ -169,32 +268,39 @@ struct HomeView: View {
     private func rails(width: CGFloat) -> some View {
         let railPadding: CGFloat = width < 700 ? 20 : 52
         return VStack(alignment: .leading, spacing: 0) {
-            if model.isLoading && model.shelves.isEmpty {
-                railHeader("OneTube", padding: railPadding)
-                skeletonRow(padding: railPadding)
-            } else if let error = model.errorMessage, model.shelves.isEmpty {
+            if let error = model.errorMessage, model.rows.isEmpty {
                 errorState(error, padding: railPadding)
+            } else if model.rows.isEmpty {
+                railHeader("Loading", padding: railPadding)
+                skeletonRow(padding: railPadding)
             } else {
-                // One rail per YouTube shelf, titled as YouTube titles it
-                // (the source's ShelfSectionMediaGroup rows).
-                ForEach(model.shelves) { shelf in
-                    railHeader(shelf.title.isEmpty ? "OneTube" : shelf.title, padding: railPadding)
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(alignment: .top, spacing: NuvioSpacing.md) {
-                            ForEach(shelf.items) { item in
-                                Button {
-                                    playing = item
-                                } label: {
-                                    ModernPosterCard(item: item,
-                                                     isHeroItem: item.id == model.heroItem?.id)
-                                        .contentShape(Rectangle())
+                ForEach(model.rows) { row in
+                    railHeader(row.title, padding: railPadding)
+                    if row.items.isEmpty {
+                        skeletonRow(padding: railPadding)
+                            .padding(.bottom, NuvioSpacing.Rail.rowGap)
+                    } else {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            LazyHStack(alignment: .top, spacing: NuvioSpacing.md) {
+                                ForEach(row.items) { item in
+                                    NavigationLink(value: item) {
+                                        ModernPosterCard(title: item.name,
+                                                         subtitle: item.releaseInfo ?? item.type.capitalized,
+                                                         imageURL: item.poster,
+                                                         isHeroItem: item.id == model.heroItem?.id)
+                                    }
+                                    .buttonStyle(.plain)
+                                    .onAppear {
+                                        if item.id == row.items.last?.id {
+                                            Task { await model.loadMore(row) }
+                                        }
+                                    }
                                 }
-                                .buttonStyle(.plain)
                             }
+                            .padding(.horizontal, railPadding)
                         }
-                        .padding(.horizontal, railPadding)
+                        .padding(.bottom, NuvioSpacing.Rail.rowGap)
                     }
-                    .padding(.bottom, NuvioSpacing.Rail.rowGap)
                 }
             }
         }
@@ -252,15 +358,17 @@ struct HomeView: View {
 /// gap and 4 pt horizontal padding, subtitle (labelMedium) under it.
 /// Focus chrome on touch = the hero-linked card carries the 2 pt white
 /// ring; Modern cards never scale.
-private struct ModernPosterCard: View {
-    let item: VideoItem
-    let isHeroItem: Bool
+struct ModernPosterCard: View {
+    let title: String
+    let subtitle: String?
+    let imageURL: URL?
+    var isHeroItem: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ZStack {
                 NuvioTheme.backgroundCard
-                AsyncImage(url: item.thumbnailURL) { image in
+                AsyncImage(url: imageURL) { image in
                     image.resizable().aspectRatio(contentMode: .fill)
                 } placeholder: {
                     Color.clear
@@ -275,14 +383,14 @@ private struct ModernPosterCard: View {
                 }
             }
 
-            Text(item.title)
+            Text(title)
                 .nuvioText(.cardTitle)
                 .foregroundStyle(NuvioTheme.textPrimary)
                 .lineLimit(1)
                 .padding(.horizontal, NuvioSpacing.xs)
                 .padding(.top, NuvioSpacing.sm)
 
-            Text(item.channel ?? " ")
+            Text(subtitle ?? " ")
                 .nuvioText(.metadata)
                 .foregroundStyle(NuvioTheme.textSecondary)
                 .lineLimit(1)
