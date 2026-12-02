@@ -31,6 +31,10 @@ struct SettingsView: View {
                     LabeledContent("Profile", value: settings.profileName)
                 }
 
+                Section("Sections") {
+                    NavigationLink("OneTube") { OneTubeSettingsView() }
+                }
+
                 Section {
                     Toggle("Include sensitive info in exports", isOn: $settings.includeSensitiveInfo)
                 } footer: {

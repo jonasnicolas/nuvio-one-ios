@@ -1,13 +1,21 @@
 import Foundation
 
 /// OneTube settings with the source's keys and defaults
-/// (app/.../youtube/YouTubeSettings.kt). Stored in UserDefaults; a settings
-/// page for them is follow-up work, so today they run at the defaults.
+/// (app/.../youtube/YouTubeSettings.kt), stored in UserDefaults and edited
+/// in Settings > OneTube (OneTubeSettingsView).
 enum YouTubeSettings {
     private static var defaults: UserDefaults { .standard }
 
     private static func bool(_ key: String, _ fallback: Bool) -> Bool {
         defaults.object(forKey: "onetube.\(key)") as? Bool ?? fallback
+    }
+
+    static func set(_ key: String, _ value: Bool) {
+        defaults.set(value, forKey: "onetube.\(key)")
+    }
+
+    static func setSponsorCategories(_ keys: [String]) {
+        defaults.set(keys, forKey: "onetube.sponsorblock_categories")
     }
 
     /// `autoplay_next` = true.
@@ -20,15 +28,20 @@ enum YouTubeSettings {
     static var sponsorBlockNotice: Bool { bool("sponsorblock_notice", true) }
 
     /// SponsorBlock categories, key -> label, in the source's order.
-    static let sponsorCategoryLabels: [(key: String, label: String)] = [
-        ("sponsor", "Sponsor"),
-        ("selfpromo", "Self-promotion"),
-        ("interaction", "Like and subscribe reminders"),
-        ("intro", "Intros"),
-        ("outro", "Outros and end cards"),
-        ("preview", "Previews and recaps"),
-        ("music_offtopic", "Non-music parts"),
-        ("filler", "Filler"),
+    struct SponsorCategory: Hashable {
+        let key: String
+        let label: String
+    }
+
+    static let sponsorCategoryLabels: [SponsorCategory] = [
+        SponsorCategory(key: "sponsor", label: "Sponsor"),
+        SponsorCategory(key: "selfpromo", label: "Self-promotion"),
+        SponsorCategory(key: "interaction", label: "Like and subscribe reminders"),
+        SponsorCategory(key: "intro", label: "Intros"),
+        SponsorCategory(key: "outro", label: "Outros and end cards"),
+        SponsorCategory(key: "preview", label: "Previews and recaps"),
+        SponsorCategory(key: "music_offtopic", label: "Non-music parts"),
+        SponsorCategory(key: "filler", label: "Filler"),
     ]
 
     /// `sponsorblock_categories`, default sponsor + selfpromo + interaction.
