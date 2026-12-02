@@ -147,6 +147,29 @@ at once, Homeyo logo shows in the sidebar.
 - The TestFlight workflow is dispatched from the branch dropdown; builds
   19-20 came from `claude/new-session-r5ei1v`, not `main`.
 
+## 4b. Update, builds 21-27, 2026-12-02 (not yet device-verified; see docs/DEVICE-CHECKLIST.md)
+
+- OneTube: one-tap play via PlaybackScreen/PlaybackSession, .playback audio
+  session (silent switch), SponsorBlock, Up Next autoplay (TV /next),
+  captions (VTT, asr cleanup), quality menu, Settings > OneTube.
+- Defect 4 FIXED (owner-approved): the TestFlight workflow revokes only
+  DEVELOPMENT certificates named "Created via API" before archiving.
+- This session can push `.github/workflows/` directly and dispatch runs
+  (`gh api -X POST .../workflows/{id}/dispatches -f ref=<branch>`); Jonas no
+  longer pastes workflows or taps Run.
+- Movies & Shows: addons (Cinemeta + OpenSubtitles defaults, Settings >
+  Addons), catalog Home, details, streams, search (build 25); libVLC player
+  for addon streams (MobileVLCKit 3.7.5 from download.videolan.org,
+  SHA-256 pinned, CI-fetched into Vendor/, EMBEDDED because it is dynamic,
+  device slice thinned to arm64); TorBox device-code / API-key linking,
+  cache badges, torrent resolve (build 27). Build 26 crashes at launch
+  (framework not embedded): skip it.
+- Personal cloud environment "nuvio-one-ios" exists with addon, TorBox,
+  SponsorBlock and youtube.com hosts allowed; start new sessions on it to
+  test addon APIs from the sandbox.
+- Next: P2 slice D (watch progress + Continue Watching), YouTube sign-in
+  (youtube.com/activate), then P3 Live TV.
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
