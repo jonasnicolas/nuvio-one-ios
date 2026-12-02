@@ -79,3 +79,12 @@ device-verified.
 - [ ] For a show, the card shows "S1 E3" and resumes that episode
 - [ ] Watching past 90% removes it from Continue Watching
 - [ ] Long-press a Continue Watching card > "Remove from Continue Watching" removes it
+
+### Build 30: Live TV (slice A: sources, channels, live player)
+- [ ] Settings > Live TV > "Add Xtream Codes Login": enter name, server (host:port), username, password; tap Add. The source shows with "Active until …" (or a clear error)
+- [ ] (If you have one) "Add M3U Playlist" with a playlist URL also loads channels
+- [ ] Live TV (sidebar TV icon) lists groups (All channels + provider categories, with counts) and channels with numbers and logos
+- [ ] Tapping a channel plays it full screen with a LIVE badge and a banner (number, name, group) that hides after 5 s
+- [ ] Swiping up / down (or the chevrons) changes channel within the group, wrapping around
+- [ ] Long-press a channel > Add to Favorites: a Favorites group appears; Recently watched fills as you watch
+- [ ] Search channels filters by name

@@ -43,6 +43,10 @@ final class VLCPlayerController: NSObject, ObservableObject {
                progress: ProgressContext? = nil, resumeMs: Int64? = nil) {
         self.progress = progress
         pendingResumeMs = resumeMs
+        failed = false
+        sawPlayback = false
+        isBuffering = true
+        timeMs = 0
         let media = VLCMedia(url: url)
         if let userAgent = headers.first(where: { $0.key.lowercased() == "user-agent" })?.value {
             media.addOption(":http-user-agent=\(userAgent)")

@@ -86,7 +86,9 @@ struct RootView: View {
             HomeView()
         case .search:
             SearchView()
-        case .liveTV, .music, .sports:
+        case .liveTV:
+            LiveTVView()
+        case .music, .sports:
             PlaceholderSectionView(section: selection)
         case .oneTube:
             OneTubeView(onOpenSettings: { selection = .settings })
