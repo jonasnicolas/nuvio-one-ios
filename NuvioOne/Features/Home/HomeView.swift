@@ -10,11 +10,21 @@ final class HomeViewModel: ObservableObject {
     private let client = InnerTubeClient.shared
 
     func load() async {
-        guard items.isEmpty else { return }
+        guard !isLoading else { return }
         isLoading = true
         errorMessage = nil
         do {
-            items = try await client.homeFeed()
+            var result = try await client.homeFeed()
+            if result.isEmpty {
+                // Cold start: the first requests of a fresh install can
+                // come back empty before visitor data warms up (seen on
+                // device 2026-12-02: Home failed at first launch while
+                // the OneTube tab, loaded seconds later, worked). One
+                // retry after a short pause.
+                try? await Task.sleep(nanoseconds: 700_000_000)
+                result = try await client.homeFeed()
+            }
+            items = result
             if items.isEmpty { errorMessage = "No videos came back." }
         } catch let error as InnerTubeError {
             errorMessage = error.message
