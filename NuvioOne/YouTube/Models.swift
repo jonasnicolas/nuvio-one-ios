@@ -12,6 +12,14 @@ struct VideoItem: Identifiable, Hashable {
     let isLive: Bool
 }
 
+/// One titled row of videos (a TV shelfRenderer), mirroring the source's
+/// ShelfSectionMediaGroup.
+struct VideoShelf: Identifiable, Hashable {
+    let title: String
+    let items: [VideoItem]
+    var id: String { title + (items.first?.id ?? "") }
+}
+
 /// The parts of the InnerTube /player response the port consumes.
 /// Mirrors YouTubeMediaItemFormatInfo in the source.
 struct PlayerResponse: Decodable {
@@ -50,4 +58,7 @@ struct PlayerResponse: Decodable {
     let playabilityStatus: Playability?
     let videoDetails: VideoDetails?
     let streamingData: StreamingData?
+    /// The user agent of the client that produced this response; stream
+    /// requests reuse it. Never present in the JSON, so it decodes as nil.
+    var servedByUserAgent: String? = nil
 }

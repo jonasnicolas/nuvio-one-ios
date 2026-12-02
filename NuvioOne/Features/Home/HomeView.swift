@@ -3,29 +3,22 @@ import SwiftUI
 
 @MainActor
 final class HomeViewModel: ObservableObject {
-    @Published var items: [VideoItem] = []
+    @Published var shelves: [VideoShelf] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
 
     private let client = InnerTubeClient.shared
+
+    /// The hero item: the first video of the first row.
+    var heroItem: VideoItem? { shelves.first?.items.first }
 
     func load() async {
         guard !isLoading else { return }
         isLoading = true
         errorMessage = nil
         do {
-            var result = try await client.homeFeed()
-            if result.isEmpty {
-                // Cold start: the first requests of a fresh install can
-                // come back empty before visitor data warms up (seen on
-                // device 2026-12-02: Home failed at first launch while
-                // the OneTube tab, loaded seconds later, worked). One
-                // retry after a short pause.
-                try? await Task.sleep(nanoseconds: 700_000_000)
-                result = try await client.homeFeed()
-            }
-            items = result
-            if items.isEmpty { errorMessage = "No videos came back." }
+            shelves = try await client.homeShelves()
+            if shelves.isEmpty { errorMessage = "No videos came back." }
         } catch let error as InnerTubeError {
             errorMessage = error.message
         } catch {
@@ -75,7 +68,7 @@ struct HomeView: View {
         let mediaWidth = compact ? width : width * 0.72
         let textWidth = compact ? width * 0.82 : width * 0.42
         let startPadding: CGFloat = compact ? 20 : 52
-        let item = model.items.first
+        let item = model.heroItem
 
         return ZStack(alignment: .bottomLeading) {
             // Backdrop media, top-end aligned, bleeding 56 pt off the
@@ -175,24 +168,29 @@ struct HomeView: View {
     private func rails(width: CGFloat) -> some View {
         let railPadding: CGFloat = width < 700 ? 20 : 52
         return VStack(alignment: .leading, spacing: 0) {
-            if model.isLoading && model.items.isEmpty {
+            if model.isLoading && model.shelves.isEmpty {
                 railHeader("OneTube", padding: railPadding)
                 skeletonRow(padding: railPadding)
-            } else if let error = model.errorMessage, model.items.isEmpty {
+            } else if let error = model.errorMessage, model.shelves.isEmpty {
                 errorState(error, padding: railPadding)
-            } else if !model.items.isEmpty {
-                railHeader("OneTube", padding: railPadding)
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(alignment: .top, spacing: NuvioSpacing.md) {
-                        ForEach(model.items) { item in
-                            NavigationLink(value: item) {
-                                ModernPosterCard(item: item,
-                                                 isHeroItem: item.id == model.items.first?.id)
+            } else {
+                // One rail per YouTube shelf, titled as YouTube titles it
+                // (the source's ShelfSectionMediaGroup rows).
+                ForEach(model.shelves) { shelf in
+                    railHeader(shelf.title.isEmpty ? "OneTube" : shelf.title, padding: railPadding)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(alignment: .top, spacing: NuvioSpacing.md) {
+                            ForEach(shelf.items) { item in
+                                NavigationLink(value: item) {
+                                    ModernPosterCard(item: item,
+                                                     isHeroItem: item.id == model.heroItem?.id)
+                                }
+                                .buttonStyle(.plain)
                             }
-                            .buttonStyle(.plain)
                         }
+                        .padding(.horizontal, railPadding)
                     }
-                    .padding(.horizontal, railPadding)
+                    .padding(.bottom, NuvioSpacing.Rail.rowGap)
                 }
             }
         }

@@ -78,7 +78,7 @@ struct WatchView: View {
         .task { await load() }
         .fullScreenCover(isPresented: $showPlayer) {
             if let stream {
-                PlayerView(url: stream.url, isLive: isLive)
+                PlayerView(url: stream.url, userAgent: stream.userAgent, isLive: isLive)
             }
         }
     }
@@ -93,7 +93,7 @@ struct WatchView: View {
             }
             stream = await resolver.resolve(response)
             if stream == nil {
-                statusText = "No directly playable stream in this response. Adaptive-only videos need the DASH manifest builder, which is the next P1 step."
+                statusText = "No client returned an HLS or direct stream for this video. Adaptive-only playback needs the DASH-capable player (VLCKit), the planned follow-up."
             }
         } catch let error as InnerTubeError {
             statusText = error.message

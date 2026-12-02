@@ -3,6 +3,7 @@ import SwiftUI
 
 struct PlayerView: View {
     let url: URL
+    var userAgent: String? = nil
     var isLive: Bool = false
 
     @State private var player: AVPlayer?
@@ -41,7 +42,15 @@ struct PlayerView: View {
             }
         }
         .onAppear {
-            let player = AVPlayer(url: url)
+            // Stream requests carry the minting client's user agent
+            // (AVURLAssetHTTPHeaderFieldsKey is honored by AVFoundation
+            // though not in its public headers).
+            var options: [String: Any] = [:]
+            if let userAgent {
+                options["AVURLAssetHTTPHeaderFieldsKey"] = ["User-Agent": userAgent]
+            }
+            let asset = AVURLAsset(url: url, options: options)
+            let player = AVPlayer(playerItem: AVPlayerItem(asset: asset))
             self.player = player
             player.play()
         }

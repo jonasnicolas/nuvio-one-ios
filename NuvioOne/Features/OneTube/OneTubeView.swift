@@ -26,8 +26,9 @@ enum YTStyle {
 
 /// Tabs mirroring the source's YtTab order, limited to the ones the port
 /// can feed without a YouTube account (Subscriptions / History / Playlists /
-/// Shorts / Channels need sign-in in the source). Non-Home tabs are fed by
-/// InnerTube search, the only other live endpoint in P1.
+/// Shorts / Channels need sign-in in the source). Non-Home tabs browse the
+/// source's TV topic pages (FEtopics_*), falling back to search when a
+/// topic answers empty signed out.
 enum OneTubeTab: String, CaseIterable {
     case home, live, music, gaming, news, sports
 
@@ -39,6 +40,17 @@ enum OneTubeTab: String, CaseIterable {
         case .gaming: return "Gaming"
         case .news: return "News"
         case .sports: return "Sports"
+        }
+    }
+
+    var topic: InnerTubeClient.Topic? {
+        switch self {
+        case .home: return nil
+        case .live: return .live
+        case .music: return .music
+        case .gaming: return .gaming
+        case .news: return .news
+        case .sports: return .sports
         }
     }
 
@@ -69,6 +81,10 @@ final class OneTubeViewModel: ObservableObject {
 
     func showHome() async {
         await run { try await self.client.homeFeed() }
+    }
+
+    func showTopic(_ topic: InnerTubeClient.Topic, fallbackQuery: String) async {
+        await run { try await self.client.topicFeed(topic, fallbackQuery: fallbackQuery) }
     }
 
     func search(_ query: String) async {
@@ -278,7 +294,9 @@ struct OneTubeView: View {
         selectedTab = tab
         isSearching = false
         Task {
-            if let query = tab.searchQuery {
+            if let topic = tab.topic, let query = tab.searchQuery {
+                await model.showTopic(topic, fallbackQuery: query)
+            } else if let query = tab.searchQuery {
                 await model.search(query)
             } else {
                 await model.showHome()
