@@ -49,7 +49,7 @@ device-verified.
 - [ ] Tapping a stream with a direct link plays it, or shows a clear "format isn't supported" message (MKV needs the VLC engine, next)
 - [ ] Tapping a torrent stream explains that TorBox support is coming
 
-### Build 26: VLC player for Movies & Shows (slice B)
+### Build 27: VLC player for Movies & Shows (slice B). SKIP build 26: it crashes at launch (VLC framework not bundled)
 - [ ] A direct-link stream (for example from Torrentio set up with TorBox) plays, including MKV files
 - [ ] Surround-audio files (AC3 / DTS) have sound
 - [ ] Tapping the video shows / hides the controls; they hide by themselves after a few seconds

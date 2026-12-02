@@ -36,7 +36,15 @@ jobs:
             cp -R "$FW" Vendor/
           fi
           ls Vendor/MobileVLCKit.xcframework
-          file Vendor/MobileVLCKit.xcframework/ios-arm64*/MobileVLCKit.framework/MobileVLCKit || true
+          # The device slice ships armv7/armv7s/arm64; an iOS 17 app only
+          # needs arm64, and old 32-bit slices can fail App Store processing.
+          BIN=$(ls -d Vendor/MobileVLCKit.xcframework/ios-arm64_armv7*/MobileVLCKit.framework)/MobileVLCKit
+          if [ "$(lipo -archs "$BIN")" != "arm64" ]; then
+            lipo "$BIN" -thin arm64 -output /tmp/MobileVLCKit.arm64
+            mv /tmp/MobileVLCKit.arm64 "$BIN"
+          fi
+          lipo -archs "$BIN"
+          file "$BIN"
 
       - name: Install XcodeGen
         run: brew install xcodegen

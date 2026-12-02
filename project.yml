@@ -52,14 +52,17 @@ targets:
         CURRENT_PROJECT_VERSION: "4"
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        # MobileVLCKit is a static framework (podspec: system frameworks +
-        # libraries below); -ObjC keeps its Objective-C categories linked.
+        # -ObjC keeps MobileVLCKit's Objective-C categories linked.
         OTHER_LDFLAGS: "$(inherited) -ObjC"
     # VideoLAN MobileVLCKit 3.7.5 (LGPL-2.1), downloaded and SHA-256 verified
     # by the CI "Fetch MobileVLCKit" step into Vendor/ (not committed).
+    # It is a DYNAMIC framework (run 26 `file` output), so it must be
+    # embedded; build 26 linked it without embedding and would crash at
+    # launch. CI thins its device slice to arm64 first.
     dependencies:
       - framework: Vendor/MobileVLCKit.xcframework
-        embed: false
+        embed: true
+        codeSign: true
       - sdk: QuartzCore.framework
       - sdk: CoreText.framework
       - sdk: AVFoundation.framework
