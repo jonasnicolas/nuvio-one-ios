@@ -190,6 +190,25 @@ at once, Homeyo logo shows in the sidebar.
   completes before grepping its log for UPLOAD SUCCEEDED.
 - Next per PORT-PLAN: P4 Music, P5 Sports, P6 VPN/downloads/parity pass.
 
+## 4d. Update, builds 32-33, 2026-12-02 (not yet device-verified)
+
+- `.claude/skills/ship-build/` (SKILL.md + ship.sh) is the build loop:
+  push, dispatch, auto-retry runner outages, require UPLOAD SUCCEEDED.
+- Build 32: Music core (WEB_REMIX via youtubei.googleapis.com, Home =
+  home + explore + new releases + charts, unfiltered search, album /
+  playlist / artist pages, radio; queue player on AVPlayer with itag 140
+  AAC, background audio, lock-screen controls; Aurora UI; local library).
+- Build 33: Sports core (ESPN scoreboard with the shared GitHub cache as
+  fallback, US-order leagues, day tabs, LIVE / COMING UP / FINISHED, game
+  cards, SportsMatcher port -> watch on Live TV channels).
+- Not ported yet: Music media servers / local / downloads / Party /
+  Last.fm / Spotify import / lyrics; Sports follows, standings, reminders,
+  alerts, score delay, highlights, multiview.
+- Next: P6 (WireGuard VPN needs a Packet Tunnel extension target, its own
+  App ID and the Network Extension capability on the Apple account: ask
+  Jonas before changing the account), downloads, parity pass against
+  release_test_cases.csv.
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
