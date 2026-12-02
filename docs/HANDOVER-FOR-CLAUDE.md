@@ -110,9 +110,46 @@ the GitHub mobile app shows stale run states; do not trust its badges.
   counts, LIVE badges); Settings renders in theme and (from build 18)
   shows the real bundle version/build.
 
+## 4a. Update, build 1.0 (20), 2026-12-02 (device-verified)
+
+Defects 1 and 2 are FIXED and the Homeyo rename has SHIPPED (builds 19-20,
+branch `claude/new-session-r5ei1v`). Verified on the household iPad: Home
+fills with titled rows, live and VOD videos play, tapping a thumbnail plays
+at once, Homeyo logo shows in the sidebar.
+
+- Playback root cause: the port never used the client the source plays
+  with. `VideoInfoService.CLIENT_LIST` puts **VISIONOS** first (client id
+  101, v1.02, no PO token). It returns unciphered adaptive URLs (no `n`
+  param) plus an `hlsManifestUrl`; AVPlayer plays that HLS. The player
+  rotation is now visionOS, iOS, TVHTML5, Android VR, WEB, with the
+  source's QueryBuilder body. The stale `signatureTimestamp: 20000` is gone.
+  PO tokens, cipher and nsig are not needed for this path. VLCKit is only
+  needed if some video comes back without HLS (none reported yet).
+- Home root cause: signed out with no history, YouTube returns ONLY a
+  `feedNudgeRenderer` ("Try searching to get started") for
+  `FEwhat_to_watch` on every client and for the TV `"default"` page the
+  source uses. Not a parser bug. Home now tries TV `"default"` (parity),
+  then builds rails from TV `FEtopics_live/gaming/news/sports` shelves
+  (`shelfRenderer` + `tileRenderer`, now parsed). OneTube tabs browse their
+  `FEtopics_*` page, falling back to search (music is empty signed out).
+- Tap-to-play mirrors the source (`ItemCard -> activate -> onPlay`).
+- Rename: display name Homeyo, owner-supplied logo cut for the dark theme
+  (`homeyo_lockup` / `homeyo_mark` part files), cloud mark app icon,
+  "HOMEYO ACCOUNT", Settings > About "Based on Nuvio One (GPL-3.0)".
+  Bundle ID kept (owner's decision).
+- Session tooling notes: this cloud session has real `git push` (binaries
+  commit fine; base64 parts kept only for consistency) and can re-run
+  failed jobs via `gh api .../rerun-failed-jobs`. Sandbox egress reaches
+  youtubei.googleapis.com but NOT www.youtube.com or googlevideo.com, so
+  player JSON can be probed here but media cannot. GitHub macOS arm64
+  runners were capacity-limited on 2026-12-02 (run 20 needed 3 attempts;
+  a re-run keeps the run number, so no duplicate build version).
+- The TestFlight workflow is dispatched from the branch dropdown; builds
+  19-20 came from `claude/new-session-r5ei1v`, not `main`.
+
 ## 5. Open defects (build 18, device-verified failures)
 
-### Defect 1 — Home tab feed is empty on device
+### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
 `HomeViewModel` calls `InnerTubeClient.homeFeed()` (browse
 `FEwhat_to_watch`, rotating tvhtml5 → mweb → web, first non-empty wins).
 On device it returns zero videos ("Couldn't load the feed — No videos came
@@ -132,7 +169,7 @@ Ranked hypotheses:
    from the liskovsoft layer, not this browse call — compare against
    `:mediaservicecore` to see what the Android app actually requests).
 
-### Defect 2 — Nothing plays (all feeds)
+### Defect 2 — Nothing plays (all feeds) (FIXED in build 19, see 4a)
 Tapping any video ends at "No directly playable stream in this response."
 `WatchView` → `client.player()` → `StreamResolver.resolve()`. Build 18
 made `player()` rotate iOS → TVHTML5 → Android VR → WEB until a response
@@ -240,7 +277,7 @@ schedule cleanup. It will bite again without one.
 - **Cert pinning** (defect 4) and **Supabase values** (defect 3) whenever
   Jonas is ready.
 
-## 8. Rename: "Nuvio One" → "Homeyo"
+## 8. Rename: "Nuvio One" → "Homeyo" (SHIPPED in build 19, see 4a)
 
 Jonas wants the app renamed from Nuvio to **Homeyo** (his home-hub app
 was renamed "Homey" on 2026-11-25; Homeyo is the matching name he chose
