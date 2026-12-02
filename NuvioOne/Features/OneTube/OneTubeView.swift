@@ -117,6 +117,7 @@ struct OneTubeView: View {
     @State private var searchOpen = false
     @State private var isSearching = false
     @State private var query = ""
+    @State private var playing: VideoItem?
 
     var body: some View {
         NavigationStack {
@@ -130,8 +131,8 @@ struct OneTubeView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(NuvioTheme.background)
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: VideoItem.self) { item in
-                WatchView(videoId: item.id, isLive: item.isLive)
+            .fullScreenCover(item: $playing) { item in
+                PlaybackScreen(item: item)
             }
             .task { await model.loadHome() }
         }
@@ -342,8 +343,11 @@ struct OneTubeView: View {
                     spacing: YTStyle.d(16)
                 ) {
                     ForEach(model.items) { item in
-                        NavigationLink(value: item) {
+                        Button {
+                            playing = item
+                        } label: {
                             OneTubeCard(item: item)
+                                .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     }

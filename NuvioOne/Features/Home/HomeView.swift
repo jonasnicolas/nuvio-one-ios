@@ -36,6 +36,7 @@ final class HomeViewModel: ObservableObject {
 /// behind a scrolling rows viewport; on touch the page scrolls as one.
 struct HomeView: View {
     @StateObject private var model = HomeViewModel()
+    @State private var playing: VideoItem?
 
     var body: some View {
         NavigationStack {
@@ -51,8 +52,8 @@ struct HomeView: View {
             }
             .background(NuvioTheme.background)
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: VideoItem.self) { item in
-                WatchView(videoId: item.id, isLive: item.isLive)
+            .fullScreenCover(item: $playing) { item in
+                PlaybackScreen(item: item)
             }
             .task { await model.load() }
         }
@@ -181,9 +182,12 @@ struct HomeView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(alignment: .top, spacing: NuvioSpacing.md) {
                             ForEach(shelf.items) { item in
-                                NavigationLink(value: item) {
+                                Button {
+                                    playing = item
+                                } label: {
                                     ModernPosterCard(item: item,
                                                      isHeroItem: item.id == model.heroItem?.id)
+                                        .contentShape(Rectangle())
                                 }
                                 .buttonStyle(.plain)
                             }
