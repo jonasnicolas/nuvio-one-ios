@@ -26,7 +26,7 @@ targets:
     info:
       path: NuvioOne/Info.plist
       properties:
-        CFBundleDisplayName: Nuvio One
+        CFBundleDisplayName: Homeyo
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UIAppFonts:

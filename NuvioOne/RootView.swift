@@ -174,12 +174,12 @@ private struct SidebarRail: View {
 
     @ViewBuilder
     private var wordmark: some View {
-        if let image = BundledImage.wordmark {
+        if let image = BundledImage.brandMark {
             Image(uiImage: image)
                 .resizable()
                 .aspectRatio(contentMode: .fit)
         } else {
-            Text("NUVIO")
+            Text("HOMEYO")
                 .nuvioText(.labelMedium)
                 .foregroundStyle(NuvioTheme.textPrimary)
         }
@@ -240,7 +240,7 @@ private struct SidebarDrawer: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 42)
         } else {
-            Text("NUVIO ONE")
+            Text("HOMEYO")
                 .nuvioText(.headline)
                 .foregroundStyle(NuvioTheme.textPrimary)
                 .frame(height: 42, alignment: .leading)

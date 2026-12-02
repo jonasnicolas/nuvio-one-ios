@@ -40,6 +40,11 @@ struct SettingsView: View {
                 Section("About") {
                     LabeledContent("Version", value: Self.versionText)
                     LabeledContent("Backend configured", value: NuvioConfig.isConfigured ? "Yes" : "No")
+                    // GPL-3.0 attribution to the upstream project (kept
+                    // regardless of the Homeyo branding).
+                    Link(destination: URL(string: "https://github.com/zoga2o3-ops/Nuvio-One")!) {
+                        LabeledContent("Based on", value: "Nuvio One (GPL-3.0)")
+                    }
                 }
             }
             .foregroundStyle(NuvioTheme.textPrimary)

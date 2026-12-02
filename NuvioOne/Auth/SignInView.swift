@@ -35,7 +35,7 @@ struct SignInView: View {
                     .aspectRatio(contentMode: .fit)
                     .frame(width: NuvioSize.Logo.width, height: NuvioSize.Logo.height)
             } else {
-                Text("NUVIO ONE")
+                Text("HOMEYO")
                     .nuvioText(.headline)
                     .foregroundStyle(NuvioTheme.textPrimary)
             }
@@ -49,7 +49,7 @@ struct SignInView: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: NuvioSpacing.lg) {
-            Text("NUVIO ACCOUNT")
+            Text("HOMEYO ACCOUNT")
                 .nuvioText(.badge)
                 .foregroundStyle(NuvioTheme.textTertiary)
 

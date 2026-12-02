@@ -51,8 +51,9 @@ final class BundledImageCache {
     var images: [String: UIImage] = [:]
 }
 
-/// Decoded brand images from the Android source's drawable-nodpi assets
-/// (app_logo_wordmark.png for the White theme, onetube_mark_red.png).
+/// Decoded brand images: the Homeyo logo (iOS-only branding, cut from the
+/// owner's artwork; the upstream wordmark app_logo_wordmark.png is
+/// replaced) and the source's onetube_mark_red.png.
 enum BundledImage {
     static func image(baseName: String, subdirectory: String) -> UIImage? {
         if let cached = BundledImageCache.shared.images[baseName] {
@@ -68,10 +69,15 @@ enum BundledImage {
         return image
     }
 
-    /// Sidebar/header wordmark (White theme -> app_logo_wordmark.png,
-    /// ui/theme/ThemeBranding.kt).
+    /// Horizontal Homeyo lockup (mark + name) for the sign-in header and
+    /// the open sidebar, in the slots the source gives its wordmark.
     static var wordmark: UIImage? {
-        return image(baseName: "app_logo_wordmark.png.b64", subdirectory: "Images")
+        return image(baseName: "homeyo_lockup.png.b64", subdirectory: "Images")
+    }
+
+    /// The Homeyo cloud-and-house mark alone, for the 72 pt closed rail.
+    static var brandMark: UIImage? {
+        return image(baseName: "homeyo_mark.png.b64", subdirectory: "Images")
     }
 
     /// OneTube header mark (res/drawable/onetube_mark_red.png).
