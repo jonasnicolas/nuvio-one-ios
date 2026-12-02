@@ -1,12 +1,13 @@
 import Foundation
 import Security
 
-/// Minimal Keychain wrapper for the Supabase session blob.
+/// Minimal Keychain wrapper: the Supabase session blob (default account)
+/// and other secrets such as the TorBox key (account "torbox-api-key").
 enum KeychainStore {
     private static let service = "com.jonasnicolas.nuvioone"
-    private static let account = "supabase-session"
+    static let defaultAccount = "supabase-session"
 
-    static func save(_ data: Data) {
+    static func save(_ data: Data, account: String = defaultAccount) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -19,7 +20,7 @@ enum KeychainStore {
         SecItemAdd(attributes as CFDictionary, nil)
     }
 
-    static func load() -> Data? {
+    static func load(account: String = defaultAccount) -> Data? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -34,7 +35,7 @@ enum KeychainStore {
         return result as? Data
     }
 
-    static func clear() {
+    static func clear(account: String = defaultAccount) {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,

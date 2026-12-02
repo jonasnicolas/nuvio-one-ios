@@ -57,3 +57,11 @@ device-verified.
 - [ ] Speaker menu lists the file's audio tracks and switches between them
 - [ ] Captions menu lists the file's embedded subtitles and "From addons" (OpenSubtitles) entries; picking one shows it
 - [ ] With the silent switch on, there is still sound
+
+### Build 27: TorBox (slice C)
+- [ ] Settings > TorBox > "Link with a code" shows a code and a QR; approving on torbox.app links it by itself
+- [ ] (Alternative) pasting a TorBox API key and tapping "Save key" links it
+- [ ] With TorBox linked, a plain Torrentio (no key in the URL) stream list shows "Cached" / "Not cached" badges, cached first
+- [ ] Tapping a Cached torrent stream shows "Getting the link from TorBox…" then plays in the VLC player
+- [ ] For a show episode from a season pack, the right episode plays
+- [ ] Tapping a Not cached stream explains it isn't cached

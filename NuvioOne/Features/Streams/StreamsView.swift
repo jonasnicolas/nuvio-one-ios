@@ -19,6 +19,9 @@ final class StreamsViewModel: ObservableObject {
     @Published var groups: [StreamGroup] = []
     @Published var pending = 0
     @Published var filter: String?
+    /// Info hashes TorBox reports as cached (checked once streams arrive).
+    @Published var cached = Set<String>()
+    @Published var cacheChecked = false
 
     private var seen = Set<String>()
 
@@ -49,6 +52,23 @@ final class StreamsViewModel: ObservableObject {
                 groups.sort { $0.order < $1.order }
             }
         }
+        await checkTorBoxCache()
+    }
+
+    /// TorBox cache check for every torrent stream; cached ones sort first
+    /// in each group and get a "Cached" badge.
+    private func checkTorBoxCache() async {
+        guard TorBox.isLinked else { return }
+        let hashes = Array(Set(groups.flatMap { $0.streams.compactMap(\.infoHash) }))
+        guard !hashes.isEmpty else { return }
+        cached = await TorBox.cachedHashes(hashes)
+        cacheChecked = true
+        for index in groups.indices {
+            let streams = groups[index].streams
+            let first = streams.filter { $0.url != nil || ($0.infoHash.map { cached.contains($0) } ?? false) }
+            let rest = streams.filter { !($0.url != nil || ($0.infoHash.map { cached.contains($0) } ?? false)) }
+            groups[index].streams = first + rest
+        }
     }
 }
 
@@ -60,6 +80,7 @@ struct StreamsView: View {
     @StateObject private var model = StreamsViewModel()
     @State private var playing: PlayableStream?
     @State private var notice: String?
+    @State private var resolving = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -105,10 +126,23 @@ struct StreamsView: View {
         .toolbarBackground(NuvioTheme.background, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await model.load(type: type, videoId: videoId) }
+        .overlay {
+            if resolving {
+                ZStack {
+                    Color.black.opacity(0.6).ignoresSafeArea()
+                    VStack(spacing: NuvioSpacing.md) {
+                        ProgressView().controlSize(.large).tint(.white)
+                        Text("Getting the link from TorBox…")
+                            .nuvioText(.bodyCompact)
+                            .foregroundStyle(.white)
+                    }
+                }
+            }
+        }
         .fullScreenCover(item: $playing) { stream in
             StreamPlayerView(stream: stream)
         }
-        .alert("Can't play this stream yet", isPresented: Binding(
+        .alert("Can't play this stream", isPresented: Binding(
             get: { notice != nil }, set: { if !$0 { notice = nil } }
         )) {
             Button("OK", role: .cancel) {}
@@ -157,7 +191,15 @@ struct StreamsView: View {
                     if let size = stream.videoSize {
                         badge(ByteCountFormatter.string(fromByteCount: size, countStyle: .file))
                     }
-                    if stream.url == nil && stream.infoHash != nil { badge("Torrent") }
+                    if stream.url == nil, let hash = stream.infoHash {
+                        if model.cached.contains(hash) {
+                            badge("Cached")
+                        } else if model.cacheChecked {
+                            badge("Not cached")
+                        } else {
+                            badge("Torrent")
+                        }
+                    }
                 }
             }
             Spacer(minLength: 0)
@@ -185,7 +227,24 @@ struct StreamsView: View {
             playing = PlayableStream(url: url, headers: stream.requestHeaders, title: title,
                                      contentType: type, videoId: videoId)
         } else if stream.infoHash != nil {
-            notice = "This is a torrent stream. Torrent streams play through a debrid service (TorBox), which is the next part being built. Streams with a direct link play now."
+            guard TorBox.isLinked else {
+                notice = "Torrent streams play through TorBox. Link your TorBox account in Settings > TorBox, then try again."
+                return
+            }
+            let parts = videoId.split(separator: ":")
+            let season = parts.count >= 3 ? Int(parts[parts.count - 2]) : nil
+            let episode = parts.count >= 3 ? Int(parts[parts.count - 1]) : nil
+            resolving = true
+            Task {
+                do {
+                    let url = try await TorBox.resolve(stream, season: season, episode: episode)
+                    playing = PlayableStream(url: url, headers: [:], title: title,
+                                             contentType: type, videoId: videoId)
+                } catch {
+                    notice = error.localizedDescription
+                }
+                resolving = false
+            }
         } else if let external = stream.externalUrl {
             openURL(external)
         }

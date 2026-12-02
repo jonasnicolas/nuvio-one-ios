@@ -211,6 +211,9 @@ struct AddonStream: Identifiable, Hashable {
     let bingeGroup: String?
     let filename: String?
     let videoSize: Int64?
+    /// Trackers from `sources` ("tracker:<url>"; "dht:" entries skipped),
+    /// used to build the magnet (DebridMagnetBuilder.kt).
+    let trackers: [String]
 
     init?(json: [String: Any], addonName: String) {
         self.addonName = addonName
@@ -227,6 +230,9 @@ struct AddonStream: Identifiable, Hashable {
         bingeGroup = hints?["bingeGroup"] as? String
         filename = hints?["filename"] as? String
         videoSize = (hints?["videoSize"] as? NSNumber)?.int64Value
+        trackers = (json["sources"] as? [String] ?? []).compactMap { source in
+            source.hasPrefix("tracker:") ? String(source.dropFirst("tracker:".count)) : nil
+        }
         if url == nil && infoHash == nil && externalUrl == nil { return nil }
     }
 
