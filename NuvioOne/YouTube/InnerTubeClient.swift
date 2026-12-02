@@ -57,9 +57,15 @@ final class InnerTubeClient {
         return []
     }
 
-    /// Player info for one video. The iOS client is tried first because it
-    /// returns an HLS manifest AVPlayer can play directly; the Android VR
-    /// client is the fallback, mirroring the source's client rotation.
+    /// Player info for one video. Clients rotate until one returns
+    /// something AVPlayer can play (an HLS manifest or a progressive
+    /// format with a direct URL). The iOS client goes first, but on its
+    /// own it answers some videos, live streams in particular, with
+    /// adaptive-only streaming data (verified on device 2026-12-02 with
+    /// a 24/7 live stream); the TV and Android VR clients carry the HLS
+    /// manifest for those. If no client yields a playable response, the
+    /// last response is returned so the watch screen can still show the
+    /// details and the adaptive-only notice.
     func player(videoId: String) async throws -> PlayerResponse {
         let body: [String: Any] = [
             "videoId": videoId,
@@ -74,10 +80,29 @@ final class InnerTubeClient {
             "racyCheckOk": true,
             "contentCheckOk": true,
         ]
-        let json = try await post(path: "player", client: InnerTubeConstants.ios, body: body)
-        captureVisitorData(from: json)
-        let data = try JSONSerialization.data(withJSONObject: json)
-        return try decoder.decode(PlayerResponse.self, from: data)
+        var lastResponse: PlayerResponse?
+        var lastError: Error?
+        for client in [InnerTubeConstants.ios, InnerTubeConstants.tvhtml5,
+                       InnerTubeConstants.androidVR, InnerTubeConstants.web] {
+            do {
+                let json = try await post(path: "player", client: client, body: body)
+                captureVisitorData(from: json)
+                let data = try JSONSerialization.data(withJSONObject: json)
+                let response = try decoder.decode(PlayerResponse.self, from: data)
+                lastResponse = response
+                if Self.isPlayable(response) { return response }
+            } catch {
+                lastError = error
+            }
+        }
+        if let lastResponse { return lastResponse }
+        throw lastError ?? InnerTubeError.badResponse
+    }
+
+    private static func isPlayable(_ response: PlayerResponse) -> Bool {
+        guard let data = response.streamingData else { return false }
+        if data.hlsManifestUrl != nil { return true }
+        return (data.formats ?? []).contains { $0.url != nil }
     }
 
     // MARK: - Transport
