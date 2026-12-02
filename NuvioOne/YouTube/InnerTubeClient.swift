@@ -130,6 +130,25 @@ final class InnerTubeClient {
     /// Cobalt browser name/version, tvAppInfo, webp flags) and the
     /// headers of BrowseApi.getBrowseResultTV.
     private func tvBrowse(browseId: String) async throws -> [VideoShelf] {
+        Self.extractShelves(from: try await tvRequest(path: "browse", fields: ["browseId": browseId]))
+    }
+
+    /// Up Next for one video, as the source's WatchNextService requests it
+    /// (POST /next with the TV client). The autoplay pick lives at
+    /// singleColumnWatchNextResults.autoplay.autoplay.sets[0]
+    /// .nextVideoRenderer (or autoplayVideoRenderer); suggestions are the
+    /// pivot shelves (TV tiles).
+    func next(videoId: String) async throws -> UpNextInfo {
+        let json = try await tvRequest(path: "next", fields: ["videoId": videoId])
+        let results = (json["contents"] as? [String: Any])?["singleColumnWatchNextResults"] as? [String: Any]
+        let sets = ((results?["autoplay"] as? [String: Any])?["autoplay"] as? [String: Any])?["sets"] as? [[String: Any]]
+        let first = sets?.first
+        let renderer = (first?["nextVideoRenderer"] ?? first?["autoplayVideoRenderer"]) as? [String: Any]
+        let suggestions = Self.extractVideos(from: (results?["pivot"] as? [String: Any]) ?? [:])
+        return UpNextInfo(autoplay: renderer.flatMap(Self.mapAutoplay), suggestions: suggestions)
+    }
+
+    private func tvRequest(path: String, fields: [String: Any]) async throws -> [String: Any] {
         let client = InnerTubeConstants.tvhtml5
         let ua = InnerTubeConstants.tvBrowseUserAgent
         var context: [String: Any] = [
@@ -145,15 +164,32 @@ final class InnerTubeClient {
         ]
         context.merge(regionContext()) { _, new in new }
         if let visitor = visitorData(for: client) { context["visitorData"] = visitor }
-        let body: [String: Any] = [
+        var body: [String: Any] = [
             "context": ["client": context, "user": Self.userContext],
             "racyCheckOk": true,
             "contentCheckOk": true,
-            "browseId": browseId,
         ]
-        let json = try await send(path: "browse", client: client, payload: body,
-                                  userAgent: ua, referer: "https://www.youtube.com/tv")
-        return Self.extractShelves(from: json)
+        body.merge(fields) { _, new in new }
+        return try await send(path: path, client: client, payload: body,
+                              userAgent: ua, referer: "https://www.youtube.com/tv")
+    }
+
+    /// nextVideoRenderer: maybeHistoryEndpointRenderer { endpoint.watchEndpoint.videoId,
+    /// item.previewButtonRenderer { title, thumbnail, byline } }.
+    private static func mapAutoplay(_ renderer: [String: Any]) -> VideoItem? {
+        let inner = (renderer["maybeHistoryEndpointRenderer"] as? [String: Any]) ?? renderer
+        let endpoint = (inner["endpoint"] as? [String: Any])?["watchEndpoint"] as? [String: Any]
+        guard let videoId = endpoint?["videoId"] as? String else { return nil }
+        let preview = (inner["item"] as? [String: Any])?["previewButtonRenderer"] as? [String: Any]
+        var thumbnail: URL?
+        if let thumb = preview?["thumbnail"] as? [String: Any],
+           let list = thumb["thumbnails"] as? [[String: Any]],
+           let last = list.last, let url = last["url"] as? String {
+            thumbnail = URL(string: url)
+        }
+        return VideoItem(id: videoId, title: text(from: preview?["title"]) ?? "Untitled",
+                         channel: text(from: preview?["byline"]), thumbnailURL: thumbnail,
+                         durationText: nil, viewCountText: nil, isLive: false)
     }
 
     // MARK: - Player
