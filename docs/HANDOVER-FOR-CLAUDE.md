@@ -170,6 +170,26 @@ at once, Homeyo logo shows in the sidebar.
 - Next: P2 slice D (watch progress + Continue Watching), YouTube sign-in
   (youtube.com/activate), then P3 Live TV.
 
+## 4c. Update, builds 28-31, 2026-12-02 (not yet device-verified)
+
+- Build 28: YouTube sign-in via youtube.com/activate (YouTubeAuth actor:
+  TV client id/secret scraped from youtube.com/tv base-js, OAuth device
+  flow, refresh token in Keychain); TV requests carry Bearer; OneTube
+  Subscriptions / History tabs. Untested from the sandbox (www.youtube.com
+  blocked here), so the device check is the first real run.
+- Build 29: watch progress (local, 90 s cadence, 90% = done) + Continue
+  Watching rail on Home + resume in the VLC player. Supabase sync waits
+  for defect 3.
+- Builds 30-31: Live TV core: Xtream Codes, M3U, addon "tv" catalogs;
+  groups / favorites / recents; libVLC live player with zap + banner;
+  XMLTV guide (now/next, schedule sheet). Sources live in the Keychain.
+  Not ported yet: guide grid, catch-up, recording, multiview, Stalker,
+  parental PIN, Xtream get_simple_data_table fallback, Live TV cloud sync.
+- GitHub macOS arm64 runners often fail to acquire jobs; re-run with
+  rerun-failed-jobs (keeps the build number). Wait ~45 s after a run
+  completes before grepping its log for UPLOAD SUCCEEDED.
+- Next per PORT-PLAN: P4 Music, P5 Sports, P6 VPN/downloads/parity pass.
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
