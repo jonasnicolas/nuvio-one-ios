@@ -226,6 +226,28 @@ at once, Homeyo logo shows in the sidebar.
   depth (Sports reminders/alerts/score delay, Live TV catch-up, Music
   WebDAV/local/Last.fm/Spotify import, OneTube DeArrow/feed filters).
 
+## 4f. Update, 2026-12-04: Homeyo Supabase backend + NFL fix (build 36 pending)
+
+- Backend: dedicated Supabase project "homeyo", ref ublxhppdzyxqdzuwqpke,
+  us-east-1, URL https://ublxhppdzyxqdzuwqpke.supabase.co. Not the Android
+  Nuvio backend: defect 3 is resolved by this project, not by upstream's
+  values. SUPABASE_FALLBACK_URL stays empty (owner's instruction).
+- Config.xcconfig carries the URL (escaped https:/$()/…) and the anon key
+  (public by design; RLS protects data). The optional Config.local.xcconfig
+  include is now LAST (it used to be first and got blanked).
+- Schema: supabase/migrations/20261204000000_homeyo_init.sql (profiles +
+  sign-up trigger, addons, watch_progress; RLS = own rows only). The
+  Supabase connector in this session belongs to another org and can't see
+  homeyo, and the sandbox can't reach supabase.co, so Jonas runs the SQL
+  in the SQL Editor. Re-runnable.
+- App: email sign-up + sign-in + refresh (AuthService), Settings sign-in
+  entry, CloudSync for watch_progress + addons. Email confirmation is the
+  project's setting: on = "check your email", off = signed in at once.
+- NFL "missing" (device test, build 35): the league row only listed leagues
+  with games that day (no NFL game on Fri Dec 4). Fixed: all league chips
+  always shown, plus "No NFL games on … / Next: <day>".
+- Order of work now: Jonas's device-checklist photos, in the order sent.
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
