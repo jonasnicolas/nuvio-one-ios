@@ -129,3 +129,8 @@ device-verified.
 - [ ] Tapping a programme shows it at the top (title, channel, times, description) with a Watch button
 - [ ] Tapping a channel's name (or Watch) plays it full screen
 - [ ] Channels without a guide show "No information"
+
+### Build 35 (also): Music lyrics
+- [ ] Now Playing has "Lyrics" and "Up next" chips under the controls
+- [ ] For a well-known song, Lyrics shows the words; synced lyrics (credited "LRCLIB") highlight the current line and scroll along; tapping a line jumps there
+- [ ] Songs with only plain lyrics show them as text (credited "Music catalogue"); songs without any say "No lyrics for this song."

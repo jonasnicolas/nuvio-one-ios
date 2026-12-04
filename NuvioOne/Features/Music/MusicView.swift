@@ -488,6 +488,12 @@ struct NowPlayingView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var scrub: Double?
+    /// Tabs under the controls (the source's Lyrics / Up next / Info).
+    @State private var panel: Panel = .upNext
+    @State private var lyrics: Lyrics?
+    @State private var lyricsLoading = false
+
+    enum Panel { case lyrics, upNext }
 
     var body: some View {
         ZStack {
@@ -508,11 +514,11 @@ struct NowPlayingView: View {
                     Color.clear.frame(width: 34, height: 34)
                 }
                 if sizeClass == .compact {
-                    ScrollView { VStack(spacing: 20) { art; controls; upNext } }
+                    ScrollView { VStack(spacing: 20) { art; controls; panels } }
                 } else {
                     HStack(alignment: .top, spacing: 36) {
                         art.frame(maxWidth: .infinity)
-                        ScrollView { VStack(alignment: .leading, spacing: 18) { controls; upNext } }
+                        ScrollView { VStack(alignment: .leading, spacing: 18) { controls; panels } }
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -584,6 +590,52 @@ struct NowPlayingView: View {
                 transport("forward.fill", 42) { player.next() }
                 Spacer()
             }
+        }
+    }
+
+    private var panels: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                chip("Lyrics", "quote.bubble", on: panel == .lyrics) { panel = .lyrics }
+                chip("Up next", "list.bullet", on: panel == .upNext) { panel = .upNext }
+            }
+            if panel == .lyrics { lyricsPanel } else { upNext }
+        }
+        .task(id: player.current?.id) {
+            lyrics = nil
+            guard let item = player.current else { return }
+            lyricsLoading = true
+            // Wait briefly for the duration (LRCLIB matches on it).
+            for _ in 0..<10 where player.duration == 0 { try? await Task.sleep(nanoseconds: 300_000_000) }
+            let loaded = await MusicLyrics.lyrics(for: item, durationSeconds: player.duration)
+            if player.current?.id == item.id { lyrics = loaded }
+            lyricsLoading = false
+        }
+    }
+
+    @ViewBuilder
+    private var lyricsPanel: some View {
+        if let lyrics {
+            let active = lyrics.synced ? lyrics.lines.lastIndex { ($0.time ?? 0) <= player.elapsed + 0.3 } : nil
+            ScrollViewReader { proxy in
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(lyrics.lines) { line in
+                        Text(line.text.isEmpty ? "♪" : line.text)
+                            .font(Aurora.font(lyrics.synced ? 20 : 16, lyrics.synced ? .bold : .regular))
+                            .foregroundStyle(!lyrics.synced || line.index == active ? Aurora.text : Aurora.textMuted)
+                            .id(line.index)
+                            .onTapGesture { if let time = line.time { player.seek(to: time) } }
+                    }
+                    Text(lyrics.source).font(Aurora.font(11)).foregroundStyle(Aurora.textMuted).padding(.top, 6)
+                }
+                .onChange(of: active) { _, value in
+                    if let value { withAnimation { proxy.scrollTo(value, anchor: .center) } }
+                }
+            }
+        } else if lyricsLoading {
+            ProgressView().tint(Aurora.textSecondary)
+        } else {
+            Text("No lyrics for this song.").font(Aurora.font(13)).foregroundStyle(Aurora.textMuted)
         }
     }
 

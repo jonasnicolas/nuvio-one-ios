@@ -122,6 +122,20 @@ enum MusicClient {
         }
     }
 
+    /// YouTube Music lyrics (YouTubeLyrics.kt): the `next` tab whose browse
+    /// id starts MPLY, then browse -> musicDescriptionShelfRenderer.description.
+    /// Verified 2026-12-02 (tracks without lyrics answer "Lyrics not available").
+    static func lyrics(videoId: String) async -> String? {
+        guard let next = await post("next", ["videoId": videoId, "isAudioOnly": true]) else { return nil }
+        let browseId = find(next, "tabRenderer").compactMap { tab -> String? in
+            let id = (((tab as? [String: Any])?["endpoint"] as? [String: Any])?["browseEndpoint"] as? [String: Any])?["browseId"] as? String
+            return (id?.hasPrefix("MPLY") ?? false) ? id : nil
+        }.first
+        guard let browseId, let page = await post("browse", ["browseId": browseId]),
+              let shelf = find(page, "musicDescriptionShelfRenderer").first as? [String: Any] else { return nil }
+        return text(shelf["description"])
+    }
+
     // MARK: - Parsing
 
     private static func browseShelves(_ body: [String: Any]) async -> [MusicShelf] {
