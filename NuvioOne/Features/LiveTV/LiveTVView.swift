@@ -326,6 +326,10 @@ struct LiveTVPlayerView: View {
             Color.black.ignoresSafeArea()
             VLCVideoSurface(view: surface)
                 .ignoresSafeArea()
+                .allowsHitTesting(false)
+            // Tap layer above the video (libVLC's drawable swallows touches).
+            Color.clear
+                .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture { showBanner() }
                 .gesture(DragGesture(minimumDistance: 40).onEnded { value in

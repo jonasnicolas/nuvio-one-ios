@@ -25,6 +25,9 @@ final class VLCPlayerController: NSObject, ObservableObject {
     @Published private(set) var timeMs: Int32 = 0
     @Published private(set) var lengthMs: Int32 = 0
     @Published private(set) var failed = false
+    /// True once the first frame is on screen (time has advanced).
+    @Published private(set) var started = false
+    @Published private(set) var phase = "Opening stream…"
     @Published private(set) var audioTracks: [Track] = []
     @Published private(set) var subtitleTracks: [Track] = []
     @Published private(set) var currentAudio: Int32 = -1
@@ -45,6 +48,8 @@ final class VLCPlayerController: NSObject, ObservableObject {
         pendingResumeMs = resumeMs
         failed = false
         sawPlayback = false
+        started = false
+        phase = "Opening stream…"
         isBuffering = true
         timeMs = 0
         let media = VLCMedia(url: url)
@@ -121,6 +126,10 @@ final class VLCPlayerController: NSObject, ObservableObject {
         if player.isPlaying { sawPlayback = true }
         if state == .error || (state == .ended && !sawPlayback) { failed = true }
         timeMs = player.time.intValue
+        if !started {
+            if timeMs > 0 { started = true }
+            else if state == .buffering { phase = "Buffering…" }
+        }
         lengthMs = player.media?.length.intValue ?? 0
         audioTracks = Self.tracks(names: player.audioTrackNames, indexes: player.audioTrackIndexes)
         subtitleTracks = Self.tracks(names: player.videoSubTitlesNames, indexes: player.videoSubTitlesIndexes)
@@ -186,6 +195,8 @@ struct VLCVideoSurface: UIViewRepresentable {
 
     func makeUIView(context: Context) -> UIView {
         view.backgroundColor = .black
+        // Touches go to the SwiftUI tap layer above, never to libVLC's views.
+        view.isUserInteractionEnabled = false
         return view
     }
 
@@ -203,6 +214,8 @@ struct StreamPlayerView: View {
     @State private var controlsVisible = true
     @State private var scrubbing: Double?
     @State private var hideTask: Task<Void, Never>?
+    @State private var resolvingLink = false
+    @State private var resolveError: String?
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -210,26 +223,41 @@ struct StreamPlayerView: View {
             Color.black.ignoresSafeArea()
             VLCVideoSurface(view: surface)
                 .ignoresSafeArea()
+                .allowsHitTesting(false)
+
+            // Tap layer above the video: libVLC's drawable and its subviews
+            // swallow touches, so taps never reached a gesture on the surface.
+            Color.clear
+                .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture { toggleControls() }
+                .gesture(DragGesture(minimumDistance: 40).onEnded { value in
+                    // Swipe down to close, a second way out.
+                    if value.translation.height > 140,
+                       abs(value.translation.width) < value.translation.height { dismiss() }
+                })
 
-            if controller.failed {
-                failureMessage
-            } else if controller.isBuffering && controller.timeMs == 0 {
-                ProgressView().controlSize(.large).tint(.white)
-            }
-
-            if controlsVisible || controller.failed {
-                controls
+            if let message = failureText {
+                failureMessage(message)
+            } else if !controller.started {
+                loadingView
+            } else {
+                if controller.isBuffering {
+                    ProgressView().controlSize(.large).tint(.white).allowsHitTesting(false)
+                }
+                if controlsVisible {
+                    controls.transition(.opacity)
+                }
             }
         }
-        .statusBarHidden(!controlsVisible)
-        .onAppear {
-            controller.start(url: stream.url, headers: stream.headers, drawable: surface,
-                             progress: stream.progress, resumeMs: stream.resumeMs)
-            scheduleHide()
-            if let type = stream.contentType, let videoId = stream.videoId {
-                Task { await controller.loadExternalSubtitles(type: type, videoId: videoId) }
+        .animation(.easeInOut(duration: 0.2), value: controlsVisible)
+        .statusBarHidden(controller.started && !controlsVisible)
+        .persistentSystemOverlays(controller.started && !controlsVisible ? .hidden : .automatic)
+        .task { await begin() }
+        .onChange(of: controller.started) { _, started in
+            if started {
+                controlsVisible = true
+                scheduleHide()
             }
         }
         .onDisappear {
@@ -238,28 +266,133 @@ struct StreamPlayerView: View {
         }
     }
 
-    private var failureMessage: some View {
-        VStack(spacing: 12) {
-            Text(stream.title)
-                .font(NuvioFont.inter(size: 18, weight: .semibold))
-                .foregroundStyle(.white)
-            Text("This stream couldn't be played. The link may have expired or the server refused it; try another stream.")
-                .font(NuvioFont.inter(size: 14))
-                .foregroundStyle(NuvioTheme.textSecondary)
-                .multilineTextAlignment(.center)
+    /// Resolves the link first when the stream needs it (TorBox), so the
+    /// player is up at once with the title and a progress state.
+    @MainActor private func begin() async {
+        var url = stream.url
+        if url == nil, let resolve = stream.resolve {
+            resolvingLink = true
+            do {
+                url = try await resolve()
+            } catch is CancellationError {
+                return
+            } catch {
+                resolveError = error.localizedDescription
+            }
+            resolvingLink = false
         }
-        .padding(32)
-        .frame(maxWidth: 560)
+        guard let url, !Task.isCancelled else { return }
+        controller.start(url: url, headers: stream.headers, drawable: surface,
+                         progress: stream.progress, resumeMs: stream.resumeMs)
+        if let type = stream.contentType, let videoId = stream.videoId {
+            await controller.loadExternalSubtitles(type: type, videoId: videoId)
+        }
+    }
+
+    private var failureText: String? {
+        if let resolveError { return resolveError }
+        if controller.failed {
+            return "This stream couldn't be played. The link may have expired or the server refused it; try another stream."
+        }
+        return nil
+    }
+
+    /// Between the source tap and the first frame: title, what is
+    /// happening, a spinner, and the ways out.
+    private var loadingView: some View {
+        ZStack {
+            VStack(spacing: 18) {
+                Text(stream.title)
+                    .font(NuvioFont.inter(size: 22, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                if let source = stream.sourceName {
+                    Text(source)
+                        .font(NuvioFont.inter(size: 13))
+                        .foregroundStyle(NuvioTheme.textSecondary)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                }
+                ProgressView().controlSize(.large).tint(.white)
+                Text(resolvingLink ? "Getting the link from TorBox…" : controller.phase)
+                    .font(NuvioFont.inter(size: 15, weight: .medium))
+                    .foregroundStyle(.white.opacity(0.85))
+            }
+            .padding(32)
+            .frame(maxWidth: 640)
+            .allowsHitTesting(false)
+            VStack {
+                exitBar(showTitle: false)
+                Spacer()
+            }
+        }
+    }
+
+    private func failureMessage(_ message: String) -> some View {
+        ZStack {
+            VStack(spacing: 14) {
+                Text(stream.title)
+                    .font(NuvioFont.inter(size: 18, weight: .semibold))
+                    .foregroundStyle(.white)
+                Text(message)
+                    .font(NuvioFont.inter(size: 14))
+                    .foregroundStyle(NuvioTheme.textSecondary)
+                    .multilineTextAlignment(.center)
+                Button { dismiss() } label: {
+                    Text("Choose another source")
+                        .font(NuvioFont.inter(size: 15, weight: .semibold))
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 12)
+                        .background(.white, in: Capsule())
+                }
+                .padding(.top, 6)
+            }
+            .padding(32)
+            .frame(maxWidth: 560)
+            VStack {
+                exitBar(showTitle: false)
+                Spacer()
+            }
+        }
+    }
+
+    /// Close and "Sources" (back to the stream list, staying on the title).
+    private func exitBar(showTitle: Bool) -> some View {
+        HStack(spacing: 4) {
+            Button { dismiss() } label: { icon("xmark.circle.fill") }
+                .accessibilityLabel("Close player")
+            if showTitle {
+                Text(stream.title)
+                    .font(NuvioFont.inter(size: 16, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+            }
+            Spacer()
+            Button { dismiss() } label: {
+                Label("Sources", systemImage: "list.bullet")
+                    .font(NuvioFont.inter(size: 15, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(.white.opacity(0.15), in: Capsule())
+            }
+            .padding(.trailing, 8)
+            .accessibilityLabel("Change source")
+        }
+        .padding(.top, 4)
     }
 
     private var controls: some View {
         VStack {
             HStack(spacing: 4) {
+                Button { dismiss() } label: { icon("xmark.circle.fill") }
+                    .accessibilityLabel("Close player")
                 Text(stream.title)
                     .font(NuvioFont.inter(size: 16, weight: .semibold))
                     .foregroundStyle(.white)
                     .lineLimit(1)
-                    .padding(.leading, 20)
                 Spacer()
                 if !controller.audioTracks.isEmpty {
                     Menu {
@@ -287,8 +420,18 @@ struct StreamPlayerView: View {
                         }
                     }
                 } label: { icon("captions.bubble") }
-                Button { dismiss() } label: { icon("xmark.circle.fill") }
+                Button { dismiss() } label: {
+                    Label("Sources", systemImage: "list.bullet")
+                        .font(NuvioFont.inter(size: 15, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(.white.opacity(0.15), in: Capsule())
+                }
+                .padding(.trailing, 8)
+                .accessibilityLabel("Change source")
             }
+            .padding(.top, 4)
             .background(LinearGradient(colors: [.black.opacity(0.6), .clear], startPoint: .top, endPoint: .bottom))
 
             Spacer()

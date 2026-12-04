@@ -274,6 +274,26 @@ PenguPlay install, MediaFusion (his config). Fixed here:
 - Follow-ups: plugins table + sync in Supabase (needs a migration run by
   Jonas's assistant), more TorBox detail once the device shows its text.
 
+## 4h. Update, build 39, 2026-12-04 (build 38 playback UX)
+
+Jonas's build-38 report: black screen between source tap and first
+frame, player controls stop responding to taps and never return, no way
+out but force-quit, no switch-source. Cause of the taps: the SwiftUI tap
+gesture sat on the VLC drawable (a UIViewRepresentable) and libVLC's own
+subviews swallow touches. Fixed in 39:
+- VLCPlayer.swift: the drawable has user interaction off and
+  allowsHitTesting(false); a Color.clear tap layer above it toggles the
+  controls (auto-hide after 4 s while playing, always back on tap). Swipe
+  down closes. Same tap-layer fix in LiveTVView's player.
+- Loading state: the player opens immediately with title, source name,
+  spinner and stage text ("Getting the link from TorBox…", "Opening
+  stream…", "Buffering…") until the first frame (time > 0). TorBox
+  resolution moved from StreamsView into the player
+  (PlayableStream.resolve); its errors show in the player.
+- Close (X, top left) and "Sources" (back to the stream list, same
+  title) are visible while loading, on failure ("Choose another
+  source"), and in the controls bar.
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)

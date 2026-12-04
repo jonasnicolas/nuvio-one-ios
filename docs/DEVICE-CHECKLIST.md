@@ -174,3 +174,13 @@ device-verified.
 - [ ] Tapping a plugin stream plays it
 - [ ] Pasting a plugin repo into Settings > Addons explains it belongs in Settings > Plugins
 - [ ] A CloudStream repo (.cs3) is refused with an explanation (Android-only code)
+
+### Build 39: Player loading, controls and exit
+- [ ] Tapping a stream opens the player at once with the title, the source name, a spinner and what it's doing ("Getting the link from TorBox…", "Opening stream…", "Buffering…")
+- [ ] While it loads, X (top left) and "Sources" (top right) work
+- [ ] Once the video starts, the controls show, then hide after about 4 seconds
+- [ ] A single tap anywhere on the video brings them back; another tap hides them. Repeat 10 times: they always come back
+- [ ] "Sources" returns to the stream list for the same title; pick another stream and it plays
+- [ ] Swiping down on the video closes the player
+- [ ] A stream that fails shows the reason with "Choose another source"
+- [ ] Live TV: tapping the video shows the channel banner every time

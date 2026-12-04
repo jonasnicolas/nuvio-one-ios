@@ -123,7 +123,6 @@ struct StreamsView: View {
     @StateObject private var model = StreamsViewModel()
     @State private var playing: PlayableStream?
     @State private var notice: String?
-    @State private var resolving = false
     @Environment(\.openURL) private var openURL
 
     var body: some View {
@@ -174,19 +173,6 @@ struct StreamsView: View {
         .toolbarBackground(NuvioTheme.background, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await model.load(type: type, videoId: videoId) }
-        .overlay {
-            if resolving {
-                ZStack {
-                    Color.black.opacity(0.6).ignoresSafeArea()
-                    VStack(spacing: NuvioSpacing.md) {
-                        ProgressView().controlSize(.large).tint(.white)
-                        Text("Getting the link from TorBox…")
-                            .nuvioText(.bodyCompact)
-                            .foregroundStyle(.white)
-                    }
-                }
-            }
-        }
         .fullScreenCover(item: $playing) { stream in
             StreamPlayerView(stream: stream)
         }
@@ -271,10 +257,13 @@ struct StreamsView: View {
     }
 
     private func open(_ stream: AddonStream) {
+        let resume = WatchProgressStore.shared.resumePosition(videoId: videoId)
+        let source = [stream.addonName, stream.displayTitle.replacingOccurrences(of: "\n", with: " ")]
+            .joined(separator: " · ")
         if let url = stream.url {
             playing = PlayableStream(url: url, headers: stream.requestHeaders, title: title,
                                      contentType: type, videoId: videoId, progress: context,
-                                     resumeMs: WatchProgressStore.shared.resumePosition(videoId: videoId))
+                                     resumeMs: resume, sourceName: source)
         } else if stream.infoHash != nil {
             guard TorBox.isLinked else {
                 notice = "Torrent streams play through TorBox. Link your TorBox account in Settings > TorBox, then try again."
@@ -283,18 +272,12 @@ struct StreamsView: View {
             let parts = videoId.split(separator: ":")
             let season = parts.count >= 3 ? Int(parts[parts.count - 2]) : nil
             let episode = parts.count >= 3 ? Int(parts[parts.count - 1]) : nil
-            resolving = true
-            Task {
-                do {
-                    let url = try await TorBox.resolve(stream, season: season, episode: episode)
-                    playing = PlayableStream(url: url, headers: [:], title: title,
-                                             contentType: type, videoId: videoId, progress: context,
-                                             resumeMs: WatchProgressStore.shared.resumePosition(videoId: videoId))
-                } catch {
-                    notice = error.localizedDescription
-                }
-                resolving = false
-            }
+            // The player opens at once and shows progress while TorBox
+            // prepares the link (the longest wait).
+            playing = PlayableStream(url: nil, headers: [:], title: title,
+                                     contentType: type, videoId: videoId, progress: context,
+                                     resumeMs: resume, sourceName: source,
+                                     resolve: { try await TorBox.resolve(stream, season: season, episode: episode) })
         } else if let external = stream.externalUrl {
             openURL(external)
         }
@@ -303,11 +286,15 @@ struct StreamsView: View {
 
 struct PlayableStream: Identifiable {
     let id = UUID()
-    let url: URL
+    /// Nil when the link is resolved in the player (`resolve`).
+    let url: URL?
     let headers: [String: String]
     let title: String
     var contentType: String? = nil
     var videoId: String? = nil
     var progress: ProgressContext? = nil
     var resumeMs: Int64? = nil
+    /// Addon and stream name, shown while loading.
+    var sourceName: String? = nil
+    var resolve: (() async throws -> URL)? = nil
 }
