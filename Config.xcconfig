@@ -10,7 +10,7 @@
 // is included at the end.
 
 SUPABASE_URL = https:/$()/ublxhppdzyxqdzuwqpke.supabase.co
-SUPABASE_ANON_KEY =
+SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVibHhocHBkenl4cWR6dXdxcGtlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNzY5NDUsImV4cCI6MjExMTk1Mjk0NX0.b_bSg-f-I_800QUChdKCdIknY1mGaoIbVlYp2EIAJVk
 SUPABASE_FALLBACK_URL =
 
 // Optional local overrides (never committed).
