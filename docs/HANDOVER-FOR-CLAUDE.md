@@ -252,6 +252,28 @@ at once, Homeyo logo shows in the sidebar.
   verified on device (checklist "Build 36").
 - Order of work now: Jonas's device-checklist photos, in the order sent.
 
+## 4g. Update, builds 37-38, 2026-12-04 (device test of 36 answered)
+
+Jonas's build-36 results: closed = NFL in Sports, Supabase sign-up,
+PenguPlay install, MediaFusion (his config). Fixed here:
+- 37: TorBox "Link TorBox" on Cached streams was createtorrent 401/403
+  mislabelled. Now reuses a torrent already in mylist (by hash), says
+  "not linked" only for NO_AUTH / BAD_TOKEN / AUTH_ERROR / 401, and shows
+  "TorBox said: <detail>" otherwise. If it still fails on device, the
+  photo of that text names the cause (api.torbox.app is blocked here).
+- 37: OneTube header chip shows the signed-in account (initial + name);
+  Settings footer only when signed out; signed-in Home sports tiles
+  (NFL) titled from accessibility label / metadata lines (no "Untitled").
+- 38: Plugins (Nuvio JS repos) on JavaScriptCore: Settings > Plugins,
+  Resources/Plugins/plugin-runtime.js (fetch / cheerio / URL /
+  URLSearchParams / atob / setTimeout / require) + CryptoJS 4.2.0,
+  scrapers run after addons on the stream list. Verified offline: all 28
+  files of Yoru's Repo (tapframe/nuvio-providers) load and settle in the
+  runtime (Node VM harness). CloudStream .cs3 repos refused (Android
+  code). TMDB id from Cinemeta moviedb_id, optional TMDB key.
+- Follow-ups: plugins table + sync in Supabase (needs a migration run by
+  Jonas's assistant), more TorBox detail once the device shows its text.
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
