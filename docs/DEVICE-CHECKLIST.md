@@ -158,3 +158,10 @@ device-verified.
 - [ ] Sports > All Events: the league row always shows NFL, NBA, ... (with "· N" when they have games that day)
 - [ ] Tapping NFL on a day without NFL games says "No NFL games on …" with "Next: <day>"; tapping it jumps to that day's NFL games
 - [ ] Sports > Tables > NFL shows the divisions (AFC East, …) with W L PCT and more
+
+### Build 37: TorBox resolution, OneTube account state and titles
+- [ ] Tapping a Cached Torrentio stream with TorBox linked plays it. If it can't, the message now starts "TorBox said: …" with TorBox's own reason: send a photo of that text
+- [ ] Playing the same torrent again starts faster (it reuses the one already in your TorBox list)
+- [ ] OneTube header shows your account initial and "Podcast Shenaniganz" instead of "Sign in"; tapping it opens Settings
+- [ ] Settings > OneTube no longer shows "Sign in to see your subscriptions…" while signed in
+- [ ] OneTube Home's NFL / sports tiles show real titles (no "Untitled")

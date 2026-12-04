@@ -130,6 +130,8 @@ struct OneTubeView: View {
     @State private var isSearching = false
     @State private var query = ""
     @State private var playing: VideoItem?
+    @State private var accountSignedIn = YouTubeAuth.shared.isSignedIn
+    @State private var accountName = YouTubeAuth.shared.accountName
 
     var body: some View {
         NavigationStack {
@@ -147,6 +149,10 @@ struct OneTubeView: View {
                 PlaybackScreen(item: item)
             }
             .task { await model.loadHome() }
+            .onAppear {
+                accountSignedIn = YouTubeAuth.shared.isSignedIn
+                accountName = YouTubeAuth.shared.accountName
+            }
         }
     }
 
@@ -249,26 +255,34 @@ struct OneTubeView: View {
         }
     }
 
+    /// Account chip: the signed-in account's initial and name (device test,
+    /// build 36: it said "Sign in" while signed in), or "Sign in". Opens
+    /// Settings either way.
     private var accountChip: some View {
-        HStack(spacing: YTStyle.d(9)) {
-            Circle()
-                .fill(YTStyle.avatarSignedOut)
-                .frame(width: YTStyle.d(28), height: YTStyle.d(28))
-                .overlay {
-                    Text("?")
-                        .font(YTStyle.font(12, .bold))
+        let name = accountSignedIn ? (accountName ?? "Signed in") : nil
+        return Button { onOpenSettings?() } label: {
+            HStack(spacing: YTStyle.d(9)) {
+                Circle()
+                    .fill(name == nil ? YTStyle.avatarSignedOut : YTStyle.red)
+                    .frame(width: YTStyle.d(28), height: YTStyle.d(28))
+                    .overlay {
+                        Text(name.map { String($0.prefix(1)).uppercased() } ?? "?")
+                            .font(YTStyle.font(12, .bold))
+                            .foregroundStyle(.white)
+                    }
+                if horizontalSizeClass == .regular {
+                    Text(name ?? "Sign in")
+                        .font(YTStyle.font(14, .semibold))
                         .foregroundStyle(.white)
+                        .lineLimit(1)
                 }
-            if horizontalSizeClass == .regular {
-                Text("Sign in")
-                    .font(YTStyle.font(14, .semibold))
-                    .foregroundStyle(.white)
             }
+            .padding(.leading, YTStyle.d(6))
+            .padding(.trailing, YTStyle.d(14))
+            .padding(.vertical, YTStyle.d(6))
+            .background(YTStyle.cardBackground, in: RoundedRectangle(cornerRadius: YTStyle.d(24)))
         }
-        .padding(.leading, YTStyle.d(6))
-        .padding(.trailing, YTStyle.d(14))
-        .padding(.vertical, YTStyle.d(6))
-        .background(YTStyle.cardBackground, in: RoundedRectangle(cornerRadius: YTStyle.d(24)))
+        .buttonStyle(.plain)
     }
 
     // MARK: - Tab strip (DESIGN-SPEC 8c)

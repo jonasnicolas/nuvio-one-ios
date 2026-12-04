@@ -125,7 +125,9 @@ struct OneTubeSettingsView: View {
         } header: {
             Text("Account")
         } footer: {
-            Text("Sign in to see your subscriptions and watch history in the OneTube section")
+            if !signedIn {
+                Text("Sign in to see your subscriptions and watch history in the OneTube section")
+            }
         }
     }
 

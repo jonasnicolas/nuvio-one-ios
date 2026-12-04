@@ -101,15 +101,37 @@ enum TorBox {
 
     enum ResolveError: LocalizedError {
         case notLinked, notCached, stale, failed
+        /// TorBox refused with its own reason (e.g. ACTIVE_LIMIT).
+        case server(String)
 
         var errorDescription: String? {
             switch self {
-            case .notLinked: return "Link TorBox in Settings > TorBox to play torrent streams."
+            case .notLinked: return "TorBox didn't accept the saved sign-in. Unlink and link TorBox again in Settings > TorBox."
             case .notCached: return "This torrent isn't cached on TorBox. Pick a stream marked Cached."
             case .stale: return "TorBox couldn't give a playable link for this stream. Try another one."
             case .failed: return "TorBox didn't answer. Check the connection and try again."
+            case .server(let reason): return "TorBox said: \(reason)"
             }
         }
+    }
+
+    /// TorBox error envelope -> (code, readable detail).
+    private static func envelopeError(_ data: Data) -> (code: String?, detail: String?) {
+        let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        return (json?["error"] as? String, json?["detail"] as? String)
+    }
+
+    /// Already in the account? (mylist, matched by hash). Reusing it avoids
+    /// re-adding the same torrent on every play.
+    private static func existingTorrentId(hash: String, key: String) async -> Int? {
+        guard let url = URL(string: base + "v1/api/torrents/mylist?bypass_cache=true") else { return nil }
+        var request = URLRequest(url: url)
+        request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+        guard let result = try? await URLSession.shared.data(for: request),
+              let envelope = try? JSONSerialization.jsonObject(with: result.0) as? [String: Any],
+              let list = envelope["data"] as? [[String: Any]] else { return nil }
+        return list.first { ($0["hash"] as? String)?.lowercased() == hash.lowercased() }
+            .flatMap { AddonJSON.int($0["id"]) }
     }
 
     /// createtorrent (add_only_if_cached, 409 = not cached) -> mylist (files)
@@ -127,7 +149,19 @@ enum TorBox {
             magnet += "&tr=" + (tracker.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? tracker)
         }
 
-        // createtorrent, multipart form.
+        let torrentId: Int
+        if let existing = await existingTorrentId(hash: hash, key: key) {
+            torrentId = existing
+        } else {
+            torrentId = try await createTorrent(magnet: magnet, key: key)
+        }
+        return try await link(torrentId: torrentId, key: key, stream: stream, season: season, episode: episode)
+    }
+
+    /// createtorrent (multipart, add_only_if_cached) -> torrent id.
+    /// 409 / "cached" errors = not cached; NO_AUTH / BAD_TOKEN / AUTH_ERROR
+    /// = sign-in rejected; anything else surfaces TorBox's own reason.
+    private static func createTorrent(magnet: String, key: String) async throws -> Int {
         guard let createURL = URL(string: base + "v1/api/torrents/createtorrent") else { throw ResolveError.failed }
         let boundary = "homeyo-\(UUID().uuidString)"
         var body = Data()
@@ -143,12 +177,24 @@ enum TorBox {
         guard let created = try? await URLSession.shared.data(for: create) else { throw ResolveError.failed }
         let createStatus = (created.1 as? HTTPURLResponse)?.statusCode ?? -1
         if createStatus == 409 { throw ResolveError.notCached }
-        guard (200..<300).contains(createStatus),
-              let envelope = try? JSONSerialization.jsonObject(with: created.0) as? [String: Any],
-              envelope["success"] as? Bool != false,
-              let data = envelope["data"] as? [String: Any],
-              let torrentId = AddonJSON.int(data["torrent_id"]) ?? AddonJSON.int(data["id"])
-        else { throw createStatus == 401 || createStatus == 403 ? ResolveError.notLinked : ResolveError.stale }
+        if let envelope = try? JSONSerialization.jsonObject(with: created.0) as? [String: Any],
+           (200..<300).contains(createStatus), envelope["success"] as? Bool != false,
+           let data = envelope["data"] as? [String: Any],
+           let torrentId = AddonJSON.int(data["torrent_id"]) ?? AddonJSON.int(data["id"]) {
+            return torrentId
+        }
+        let (code, detail) = envelopeError(created.0)
+        if ["NO_AUTH", "BAD_TOKEN", "AUTH_ERROR"].contains(code ?? "") || createStatus == 401 {
+            throw ResolveError.notLinked
+        }
+        if (detail ?? "").lowercased().contains("cached") || code == "DOWNLOAD_NOT_CACHED" {
+            throw ResolveError.notCached
+        }
+        throw ResolveError.server(detail ?? code ?? "HTTP \(createStatus)")
+    }
+
+    /// mylist?id= -> pick the file -> requestdl -> the HTTP link.
+    private static func link(torrentId: Int, key: String, stream: AddonStream, season: Int?, episode: Int?) async throws -> URL {
 
         // mylist?id=&bypass_cache=true -> files.
         guard let listURL = URL(string: base + "v1/api/torrents/mylist?id=\(torrentId)&bypass_cache=true") else { throw ResolveError.failed }
@@ -175,11 +221,15 @@ enum TorBox {
         guard let linkURL = components.url else { throw ResolveError.failed }
         var link = URLRequest(url: linkURL)
         link.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-        guard let linked = try? await URLSession.shared.data(for: link),
-              let linkEnvelope = try? JSONSerialization.jsonObject(with: linked.0) as? [String: Any],
-              let string = linkEnvelope["data"] as? String, let url = URL(string: string)
-        else { throw ResolveError.stale }
-        return url
+        guard let linked = try? await URLSession.shared.data(for: link) else { throw ResolveError.failed }
+        if let linkEnvelope = try? JSONSerialization.jsonObject(with: linked.0) as? [String: Any],
+           let string = linkEnvelope["data"] as? String, let url = URL(string: string) {
+            return url
+        }
+        let (code, detail) = envelopeError(linked.0)
+        if ["NO_AUTH", "BAD_TOKEN", "AUTH_ERROR"].contains(code ?? "") { throw ResolveError.notLinked }
+        if let reason = detail ?? code { throw ResolveError.server(reason) }
+        throw ResolveError.stale
     }
 
     // MARK: - File selection (DebridFileSelection.kt)

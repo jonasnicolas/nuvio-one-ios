@@ -507,11 +507,26 @@ final class InnerTubeClient {
                 (item["lineItemRenderer"] as? [String: Any]).flatMap { text(from: $0["text"]) }
             }
         }
-        let channel = lines.first?.first
+        // Signed-in Home's sports tiles (device test, build 36: NFL games
+        // showed as "Untitled") carry no metadata title: fall back to the
+        // tile's accessibility label, then its metadata lines; a tile with
+        // no title source at all is dropped.
+        let accessibility = ((tile["accessibility"] as? [String: Any])?["accessibilityData"] as? [String: Any])?["label"] as? String
+            ?? (((header?["accessibility"] as? [String: Any])?["accessibilityData"] as? [String: Any])?["label"] as? String)
+        let fallbackLine = lines.flatMap { $0 }.first { !$0.isEmpty && $0 != "•" }
+        guard let resolvedTitle = title ?? accessibility.map(Self.trimAccessibility) ?? fallbackLine else { return nil }
+        let channel = title == nil ? lines.dropFirst().first?.first : lines.first?.first
         let views = lines.dropFirst().first?.first(where: { $0.contains("view") || $0.contains("watching") })
-        return VideoItem(id: videoId, title: title ?? "Untitled", channel: channel,
+        return VideoItem(id: videoId, title: resolvedTitle, channel: channel,
                          thumbnailURL: thumbnail, durationText: duration,
                          viewCountText: views, isLive: isLive)
+    }
+
+    /// Accessibility labels read "Title, Channel, 2 hours ago, 5 minutes":
+    /// keep the title part.
+    private static func trimAccessibility(_ label: String) -> String {
+        let first = label.components(separatedBy: " - ").first ?? label
+        return first.trimmingCharacters(in: .whitespaces)
     }
 
     private static func mapRenderer(_ renderer: [String: Any]) -> VideoItem? {
