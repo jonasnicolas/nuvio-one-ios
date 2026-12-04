@@ -119,6 +119,31 @@ final class PluginStore: ObservableObject {
         save()
     }
 
+    // MARK: - Account sync
+
+    /// The provider's id in its repository manifest (device-independent;
+    /// the local id is "<repo id>:<manifest id>").
+    static func manifestId(of scraper: PluginScraper) -> String {
+        String(scraper.id.dropFirst(scraper.repoId.count + 1))
+    }
+
+    /// Takes the account's repositories (manifest URL + provider switches
+    /// by manifest id), downloading each. Used on sign-in by CloudSync when
+    /// this device has no plugin repositories yet.
+    func adopt(_ list: [(url: String, toggles: [String: Bool])]) async {
+        adopting = true
+        defer {
+            adopting = false
+            save()
+        }
+        for entry in list where !repos.contains(where: { $0.url.lowercased() == entry.url.lowercased() }) {
+            let repoId = UUID().uuidString
+            var toggles: [String: Bool] = [:]
+            for (manifestId, on) in entry.toggles { toggles["\(repoId):\(manifestId)"] = on }
+            _ = try? await download(manifestURL: entry.url, repoId: repoId, keepToggles: toggles)
+        }
+    }
+
     /// Known to crash on some content (PluginSafety.kt): off by default.
     static func isKnownUnsafe(_ id: String, _ name: String, _ filename: String) -> Bool {
         [id, name, filename].contains { $0.lowercased().contains("videasy") }
@@ -165,7 +190,11 @@ final class PluginStore: ObservableObject {
         return repo
     }
 
+    /// Set while adopting the account's list, so partial lists aren't pushed.
+    private var adopting = false
+
     private func save() {
+        if !adopting { CloudSync.shared.pushPlugins(repos: repos, scrapers: scrapers) }
         if let data = try? JSONEncoder().encode(repos) { defaults.set(data, forKey: "plugins.repos") }
         if let data = try? JSONEncoder().encode(scrapers) { defaults.set(data, forKey: "plugins.scrapers") }
     }

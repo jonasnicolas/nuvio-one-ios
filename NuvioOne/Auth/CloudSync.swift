@@ -11,6 +11,9 @@ import Foundation
 /// - addons: on sign-in, the account's list is adopted when this device
 ///   still has only the defaults; otherwise the device's list is pushed.
 ///   Every change is pushed.
+/// - plugin_repos / plugin_providers (migration 20261205000000): the same
+///   rule as addons. Providers are keyed by repository URL + manifest id.
+///   Pushes are debounced (1 s) so a run of switch taps sends one update.
 @MainActor
 final class CloudSync {
     static let shared = CloudSync()
@@ -34,6 +37,7 @@ final class CloudSync {
         defer { syncing = false }
         await pullProgress(credentials)
         await syncAddons(credentials)
+        await syncPlugins(credentials)
     }
 
     // MARK: - Watch progress
@@ -136,6 +140,62 @@ final class CloudSync {
                 ["user_id": credentials.userId, "url": addon.id, "position": index, "enabled": addon.enabled]
             }
             _ = await request("POST", "addons?on_conflict=user_id,url", credentials: credentials, body: rows, upsert: true)
+        }
+    }
+
+    // MARK: - Plugins
+
+    private var pluginPush: Task<Void, Never>?
+
+    private func syncPlugins(_ credentials: (token: String, userId: String)) async {
+        let store = PluginStore.shared
+        guard let repoRows = await request("GET", "plugin_repos?select=url,position&order=position",
+                                           credentials: credentials) as? [[String: Any]],
+              let providerRows = await request("GET", "plugin_providers?select=repo_url,provider_id,enabled",
+                                               credentials: credentials) as? [[String: Any]]
+        else { return }
+        var toggles: [String: [String: Bool]] = [:]
+        for row in providerRows {
+            guard let repo = row["repo_url"] as? String, let provider = row["provider_id"] as? String else { continue }
+            toggles[repo, default: [:]][provider] = (row["enabled"] as? Bool) ?? true
+        }
+        let remote = repoRows.compactMap { row -> (url: String, toggles: [String: Bool])? in
+            guard let url = row["url"] as? String else { return nil }
+            return (url, toggles[url] ?? [:])
+        }
+        if !remote.isEmpty && store.repos.isEmpty {
+            await store.adopt(remote)
+        } else {
+            pushPlugins(repos: store.repos, scrapers: store.scrapers)
+        }
+    }
+
+    func pushPlugins(repos: [PluginRepo], scrapers: [PluginScraper]) {
+        pluginPush?.cancel()
+        pluginPush = Task {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            guard !Task.isCancelled, let credentials = await auth?.credentials() else { return }
+            // Replace the account's list with this device's (providers go
+            // with their repository: on delete cascade).
+            _ = await request("DELETE", "plugin_repos?user_id=eq.\(credentials.userId)", credentials: credentials)
+            guard !repos.isEmpty else { return }
+            let repoRows: [[String: Any]] = repos.enumerated().map { index, repo in
+                ["user_id": credentials.userId, "url": repo.url, "position": index, "name": repo.name]
+            }
+            _ = await request("POST", "plugin_repos?on_conflict=user_id,url", credentials: credentials,
+                              body: repoRows, upsert: true)
+            let urls = Dictionary(repos.map { ($0.id, $0.url) }, uniquingKeysWith: { first, _ in first })
+            var seen = Set<String>()
+            let providerRows: [[String: Any]] = scrapers.compactMap { scraper in
+                guard let url = urls[scraper.repoId] else { return nil }
+                let manifestId = PluginStore.manifestId(of: scraper)
+                guard seen.insert(url + "|" + manifestId).inserted else { return nil }
+                return ["user_id": credentials.userId, "repo_url": url,
+                        "provider_id": manifestId, "enabled": scraper.enabled]
+            }
+            guard !providerRows.isEmpty else { return }
+            _ = await request("POST", "plugin_providers?on_conflict=user_id,repo_url,provider_id",
+                              credentials: credentials, body: providerRows, upsert: true)
         }
     }
 

@@ -184,3 +184,9 @@ device-verified.
 - [ ] Swiping down on the video closes the player
 - [ ] A stream that fails shows the reason with "Choose another source"
 - [ ] Live TV: tapping the video shows the channel banner every time
+
+### Build 40: Plugin repositories follow the account
+(Needs supabase/migrations/20261205000000_homeyo_plugins.sql applied in the homeyo SQL Editor.)
+- [ ] Signed in, add a plugin repo in Settings > Plugins and switch one provider off
+- [ ] On a second device (or after deleting and reinstalling Homeyo), sign in with the same account: Settings > Plugins lists the same repo, with that provider still off
+- [ ] Removing the repo on one device and signing in fresh elsewhere: it no longer comes back
