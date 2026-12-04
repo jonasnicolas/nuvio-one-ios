@@ -141,3 +141,10 @@ device-verified.
 - [ ] Opening an album / playlist lists its tracks; Play and Shuffle play them, also in the background and on the lock screen
 - [ ] Liking a Navidrome track stars it on the server; plays show up as scrobbles in Navidrome
 - [ ] "Disconnect" removes the server from the app
+
+### Build 35 (also): Music downloads
+- [ ] Long-press a song > "Download": a clock, then a spinner, then a teal arrow appears on the row
+- [ ] An album / playlist page has "Download all"
+- [ ] Library > "Downloaded tracks" lists them ("Downloaded · plays offline"); with Wi-Fi off they still play
+- [ ] The Wi-Fi switch there: on = "Downloads wait for an unmetered network."; off = "Downloads can use mobile data."
+- [ ] Long-press a downloaded song > "Remove download" deletes it

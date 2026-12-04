@@ -193,7 +193,9 @@ final class MusicPlayer: ObservableObject {
         scrobbled = false
         if item.isNavidrome { Navidrome.shared.scrobble(item, submission: false) }
         updateNowPlaying()
-        if let direct = item.streamURL {
+        // Play order (the source's): a completed download first, then
+        // a direct stream, then resolve.
+        if let direct = MusicDownloads.shared.localURL(for: item) ?? item.streamURL {
             player.replaceCurrentItem(with: AVPlayerItem(url: direct))
             try? AVAudioSession.sharedInstance().setActive(true)
             player.play()

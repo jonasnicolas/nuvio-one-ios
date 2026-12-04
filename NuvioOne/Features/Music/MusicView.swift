@@ -283,6 +283,7 @@ struct MusicRow: View {
                 if library.isLiked(item) {
                     Image(systemName: "heart.fill").font(.caption).foregroundStyle(Aurora.accentCoral)
                 }
+                DownloadMark(item: item)
                 if let duration = item.duration {
                     Text(duration).font(Aurora.font(12)).foregroundStyle(Aurora.textMuted)
                 }
@@ -295,6 +296,11 @@ struct MusicRow: View {
                 Button("Play next") { player.playNext(item) }
                 Button("Start radio") { player.startRadio(from: item) }
                 Button(library.isLiked(item) ? "Remove from Liked" : "Like") { library.toggleLike(item) }
+                if MusicDownloads.shared.isDownloaded(item) {
+                    Button("Remove download", role: .destructive) { MusicDownloads.shared.remove(item) }
+                } else {
+                    Button("Download") { MusicDownloads.shared.download([item]) }
+                }
             }
         }
     }
@@ -387,6 +393,9 @@ struct MusicPageView: View {
                         pill("Shuffle", "shuffle", filled: false) {
                             MusicPlayer.shared.play(tracks.shuffled(), from: page?.title)
                         }
+                        pill("Download all", "arrow.down.circle", filled: false) {
+                            MusicDownloads.shared.download(tracks)
+                        }
                     }
                 }
             }
@@ -412,6 +421,7 @@ struct MusicLibraryView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 4) {
+                DownloadsSection()
                 section("Liked songs", library.liked)
                 section("Recently played", Array(library.recent.prefix(100)))
             }
@@ -864,6 +874,61 @@ struct NavidromeAlbumView: View {
             guard !loaded else { return }
             songs = await Navidrome.shared.songs(of: album)
             loaded = true
+        }
+    }
+}
+
+/// A row's download state: progress ring while downloading, a check when
+/// saved, a warning when it failed.
+struct DownloadMark: View {
+    let item: MusicItem
+    @ObservedObject private var downloads = MusicDownloads.shared
+
+    var body: some View {
+        switch downloads.states[item.id] {
+        case .done:
+            Image(systemName: "arrow.down.circle.fill").font(.caption).foregroundStyle(Aurora.accentTeal)
+        case .downloading:
+            ProgressView().controlSize(.mini).tint(Aurora.accentTeal)
+        case .waiting:
+            Image(systemName: "clock").font(.caption).foregroundStyle(Aurora.textMuted)
+        case .failed:
+            Image(systemName: "exclamationmark.circle").font(.caption).foregroundStyle(Aurora.accentCoral)
+        case nil:
+            EmptyView()
+        }
+    }
+}
+
+/// Library > Downloaded tracks, with the Wi-Fi-only switch.
+struct DownloadsSection: View {
+    @ObservedObject private var downloads = MusicDownloads.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Downloaded tracks").font(Aurora.font(18, .bold)).foregroundStyle(Aurora.text)
+                Spacer()
+                if !downloads.downloaded.isEmpty {
+                    Button("Play all") { MusicPlayer.shared.play(downloads.downloaded, from: "Downloads") }
+                        .font(Aurora.font(13, .semibold)).foregroundStyle(Aurora.accent)
+                }
+            }
+            .padding(.top, 14)
+            Toggle(isOn: $downloads.wifiOnly) {
+                Text(downloads.wifiOnly ? "Downloads wait for an unmetered network." : "Downloads can use mobile data.")
+                    .font(Aurora.font(12)).foregroundStyle(Aurora.textSecondary)
+            }
+            .tint(Aurora.accent)
+            if downloads.downloaded.isEmpty {
+                Text("Long-press a song and tap Download, or use Download all on an album.")
+                    .font(Aurora.font(13)).foregroundStyle(Aurora.textMuted)
+            } else {
+                Text("Downloaded · plays offline").font(Aurora.font(11)).foregroundStyle(Aurora.accentTeal)
+            }
+            ForEach(downloads.downloaded) { item in
+                MusicRow(item: item, queue: downloads.downloaded, source: "Downloads")
+            }
         }
     }
 }
