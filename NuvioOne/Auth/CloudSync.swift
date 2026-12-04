@@ -38,6 +38,7 @@ final class CloudSync {
         await pullProgress(credentials)
         await syncAddons(credentials)
         await syncPlugins(credentials)
+        await syncLibrary(credentials)
     }
 
     // MARK: - Watch progress
@@ -197,6 +198,67 @@ final class CloudSync {
             _ = await request("POST", "plugin_providers?on_conflict=user_id,repo_url,provider_id",
                               credentials: credentials, body: providerRows, upsert: true)
         }
+    }
+
+    // MARK: - Library (migration 20261205010000)
+
+    /// Union on sign-in (each title once, the earliest added time kept);
+    /// adds and removals are pushed one by one like watch progress.
+    private func syncLibrary(_ credentials: (token: String, userId: String)) async {
+        guard let rows = await request("GET", "library_items?select=*", credentials: credentials) as? [[String: Any]] else { return }
+        let remote = rows.compactMap(Self.libraryItem(from:))
+        let missing = LibraryStore.shared.merge(remote)
+        if !missing.isEmpty { await pushLibrary(missing, credentials) }
+    }
+
+    func pushLibrary(_ items: [LibraryItem]) {
+        Task {
+            guard let credentials = await auth?.credentials() else { return }
+            await pushLibrary(items, credentials)
+        }
+    }
+
+    func deleteLibrary(_ item: LibraryItem) {
+        Task {
+            guard let credentials = await auth?.credentials() else { return }
+            let id = item.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? item.id
+            let type = item.type.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? item.type
+            _ = await request("DELETE", "library_items?content_id=eq.\(id)&content_type=eq.\(type)", credentials: credentials)
+        }
+    }
+
+    private func pushLibrary(_ items: [LibraryItem], _ credentials: (token: String, userId: String)) async {
+        let iso = ISO8601DateFormatter()
+        func value(_ optional: Any?) -> Any { optional ?? NSNull() }
+        let rows: [[String: Any]] = items.map { item in
+            [
+                "user_id": credentials.userId,
+                "content_id": item.id,
+                "content_type": item.type,
+                "name": item.name,
+                "poster": value(item.poster),
+                "background": value(item.background),
+                "logo": value(item.logo),
+                "description": value(item.description),
+                "release_info": value(item.releaseInfo),
+                "imdb_rating": value(item.imdbRating),
+                "genres": item.genres,
+                "added_at": iso.string(from: item.addedAt),
+            ]
+        }
+        _ = await request("POST", "library_items?on_conflict=user_id,content_type,content_id", credentials: credentials,
+                          body: rows, upsert: true)
+    }
+
+    private static func libraryItem(from row: [String: Any]) -> LibraryItem? {
+        guard let id = row["content_id"] as? String, let type = row["content_type"] as? String,
+              let name = row["name"] as? String else { return nil }
+        return LibraryItem(id: id, type: type, name: name,
+                           poster: row["poster"] as? String, background: row["background"] as? String,
+                           logo: row["logo"] as? String, description: row["description"] as? String,
+                           releaseInfo: row["release_info"] as? String, imdbRating: AddonJSON.string(row["imdb_rating"]),
+                           genres: row["genres"] as? [String] ?? [],
+                           addedAt: (row["added_at"] as? String).flatMap(Self.parseDate) ?? Date())
     }
 
     // MARK: - HTTP

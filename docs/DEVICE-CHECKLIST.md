@@ -190,3 +190,13 @@ device-verified.
 - [ ] Signed in, add a plugin repo in Settings > Plugins and switch one provider off
 - [ ] On a second device (or after deleting and reinstalling Homeyo), sign in with the same account: Settings > Plugins lists the same repo, with that provider still off
 - [ ] Removing the repo on one device and signing in fresh elsewhere: it no longer comes back
+
+### Build 41: Library
+(Account sync needs supabase/migrations/20261205010000_homeyo_library.sql applied in the homeyo SQL Editor.)
+- [ ] The sidebar has "Library" under Search
+- [ ] A movie's details screen has "Add to library" next to Play; tapping it says "Added to library" and the button turns into "Remove from library"
+- [ ] Library shows the poster; "All (N)", "Movie (N)", "Series (N)" filter it
+- [ ] "Sort" offers Added ↓ / Added ↑ / Title A-Z / Title Z-A ("The Matrix" sorts under M) and is remembered
+- [ ] "Genre" narrows the grid to one genre
+- [ ] Tapping a poster opens its details; long-press > "Remove from library" removes it
+- [ ] Signed in, a title saved on one device shows in Library on another after signing in there

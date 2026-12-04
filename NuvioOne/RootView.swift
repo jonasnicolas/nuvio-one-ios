@@ -86,6 +86,8 @@ struct RootView: View {
             HomeView()
         case .search:
             SearchView()
+        case .library:
+            LibraryView()
         case .liveTV:
             LiveTVView()
         case .music:
@@ -104,14 +106,15 @@ struct RootView: View {
 /// section set). OneTube starts a new section (divider above it); Settings
 /// is pinned to the bottom.
 enum AppSection: Hashable {
-    case home, search, liveTV, oneTube, music, sports, settings
+    case home, search, library, liveTV, oneTube, music, sports, settings
 
-    static let mainItems: [AppSection] = [.home, .search, .liveTV, .oneTube, .music, .sports]
+    static let mainItems: [AppSection] = [.home, .search, .library, .liveTV, .oneTube, .music, .sports]
 
     var title: String {
         switch self {
         case .home: return "Home"
         case .search: return "Search"
+        case .library: return "Library"
         case .liveTV: return "Live TV"
         case .oneTube: return "OneTube"
         case .music: return "Music"
@@ -125,6 +128,7 @@ enum AppSection: Hashable {
         switch self {
         case .home: return "house"
         case .search: return "magnifyingglass"
+        case .library: return "books.vertical"
         case .liveTV: return "tv"
         case .oneTube: return "play.circle"
         case .music: return "music.note"
@@ -136,7 +140,7 @@ enum AppSection: Hashable {
     /// Port phase that delivers this section (PORT-PLAN.md).
     var phase: String {
         switch self {
-        case .home, .search: return "P2"
+        case .home, .search, .library: return "P2"
         case .liveTV: return "P3"
         case .oneTube: return "P1"
         case .music: return "P4"

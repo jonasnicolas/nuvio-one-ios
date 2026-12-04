@@ -10,6 +10,8 @@ struct MetaDetailsView: View {
     @State private var detail: MetaDetail?
     @State private var loadFailed = false
     @State private var season: Int?
+    @ObservedObject private var library = LibraryStore.shared
+    @State private var libraryNotice: String?
 
     private var item: MetaPreview { detail?.preview ?? preview }
     private var isSeries: Bool { item.type == "series" || !(detail?.videos.isEmpty ?? true) }
@@ -20,7 +22,16 @@ struct MetaDetailsView: View {
                 VStack(alignment: .leading, spacing: NuvioSpacing.lg) {
                     hero(width: geo.size.width)
                     VStack(alignment: .leading, spacing: NuvioSpacing.lg) {
-                        playButton
+                        HStack(spacing: NuvioSpacing.md) {
+                            playButton
+                            libraryButton
+                        }
+                        if let libraryNotice {
+                            Text(libraryNotice)
+                                .nuvioText(.metadata)
+                                .foregroundStyle(NuvioTheme.textSecondary)
+                                .transition(.opacity)
+                        }
                         if let description = item.description {
                             Text(description)
                                 .nuvioText(.bodyCompact)
@@ -175,6 +186,32 @@ struct MetaDetailsView: View {
             .padding(.horizontal, NuvioSpacing.xl)
             .frame(height: NuvioSize.Button.defaultHeight)
             .background(NuvioTheme.accent, in: RoundedRectangle(cornerRadius: NuvioRadius.button))
+    }
+
+    // MARK: - Library
+
+    /// The hero's library toggle ("Add to library" / "Remove from library";
+    /// "Added to library" / "Removed from library" confirmation).
+    private var libraryButton: some View {
+        let saved = library.contains(id: item.id, type: item.type)
+        return Button {
+            let added = library.toggle(item)
+            withAnimation { libraryNotice = added ? "Added to library" : "Removed from library" }
+            Task {
+                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                withAnimation { libraryNotice = nil }
+            }
+        } label: {
+            Label(saved ? "Remove from library" : "Add to library",
+                  systemImage: saved ? "bookmark.fill" : "bookmark")
+                .nuvioText(.button)
+                .foregroundStyle(NuvioTheme.textPrimary)
+                .padding(.horizontal, NuvioSpacing.lg)
+                .frame(height: NuvioSize.Button.defaultHeight)
+                .background(NuvioTheme.backgroundCard, in: RoundedRectangle(cornerRadius: NuvioRadius.button))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(saved ? "Remove from library" : "Add to library")
     }
 
     // MARK: - Seasons + episodes
