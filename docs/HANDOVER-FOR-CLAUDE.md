@@ -209,6 +209,23 @@ at once, Homeyo logo shows in the sidebar.
   Jonas before changing the account), downloads, parity pass against
   release_test_cases.csv.
 
+## 4e. Update, builds 34-35, 2026-12-04 (awaiting device test)
+
+- Owner decisions (2026-12-04): VPN ON HOLD. Make no Apple Developer
+  account changes (no App ID, no Network Extension capability, no new
+  profile); keep any VPN feature absent/hidden until Jonas raises it.
+  Test reporting: Jonas works through docs/DEVICE-CHECKLIST.md and sends
+  photos of problems only; silence means it worked.
+- Build 34: Sports follows (teams / leagues, My Sports), Pick Your Teams
+  (ESPN /teams), Tables (ESPN standings, divisions, the source's columns).
+- Build 35: Live TV guide grid (Guide / List switch, 2 h window, 30 min
+  slots, now-line, 300-row cap); Music lyrics (LRCLIB synced + YouTube
+  Music plain); Navidrome (Subsonic token auth, albums, playlists, stream,
+  scrobble, star); Music downloads (Wi-Fi only default, offline first).
+- Next after the device pass: fix reported problems first; then remaining
+  depth (Sports reminders/alerts/score delay, Live TV catch-up, Music
+  WebDAV/local/Last.fm/Spotify import, OneTube DeArrow/feed filters).
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
