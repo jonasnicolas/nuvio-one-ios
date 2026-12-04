@@ -226,7 +226,7 @@ at once, Homeyo logo shows in the sidebar.
   depth (Sports reminders/alerts/score delay, Live TV catch-up, Music
   WebDAV/local/Last.fm/Spotify import, OneTube DeArrow/feed filters).
 
-## 4f. Update, 2026-12-04: Homeyo Supabase backend + NFL fix (build 36 pending)
+## 4f. Update, 2026-12-04: Homeyo Supabase backend + NFL fix (build 36 DELIVERED)
 
 - Backend: dedicated Supabase project "homeyo", ref ublxhppdzyxqdzuwqpke,
   us-east-1, URL https://ublxhppdzyxqdzuwqpke.supabase.co. Not the Android
@@ -246,6 +246,10 @@ at once, Homeyo logo shows in the sidebar.
 - NFL "missing" (device test, build 35): the league row only listed leagues
   with games that day (no NFL game on Fri Dec 4). Fixed: all league chips
   always shown, plus "No NFL games on … / Next: <day>".
+- Anon key (verified: ref ublxhppdzyxqdzuwqpke, role anon) is in
+  Config.xcconfig. Build 1.0 (36) delivered 2026-12-04 with both. The SQL
+  is run by Jonas's assistant in the homeyo SQL Editor; sign-up is
+  verified on device (checklist "Build 36").
 - Order of work now: Jonas's device-checklist photos, in the order sent.
 
 ## 5. Open defects (build 18, device-verified failures)
