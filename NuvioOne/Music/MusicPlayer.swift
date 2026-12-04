@@ -40,6 +40,7 @@ final class MusicPlayer: ObservableObject {
     private var loadTask: Task<Void, Never>?
     private var artworkTask: Task<Void, Never>?
     private var radioSeed: String?
+    private var scrobbled = false
 
     private init() {
         player.automaticallyWaitsToMinimizeStalling = true
@@ -121,7 +122,7 @@ final class MusicPlayer: ObservableObject {
         } else if repeatMode == .all, !queue.isEmpty {
             index = 0
             loadCurrent()
-        } else if let seed = current?.videoId, radioSeed != seed {
+        } else if let seed = current?.videoId, radioSeed != seed, current?.isNavidrome == false {
             radioSeed = seed
             Task {
                 let radio = await MusicClient.radio(videoId: seed)
@@ -189,7 +190,17 @@ final class MusicPlayer: ObservableObject {
         isLoading = true
         errorMessage = nil
         MusicLibrary.shared.recordPlay(item)
+        scrobbled = false
+        if item.isNavidrome { Navidrome.shared.scrobble(item, submission: false) }
         updateNowPlaying()
+        if let direct = item.streamURL {
+            player.replaceCurrentItem(with: AVPlayerItem(url: direct))
+            try? AVAudioSession.sharedInstance().setActive(true)
+            player.play()
+            isLoading = false
+            refreshPlaying()
+            return
+        }
         loadTask = Task {
             let response = try? await InnerTubeClient.shared.player(videoId: videoId)
             guard !Task.isCancelled, current?.id == item.id else { return }
@@ -230,6 +241,11 @@ final class MusicPlayer: ObservableObject {
     private func tick(_ seconds: Double) {
         guard seconds.isFinite else { return }
         elapsed = seconds
+        // Navidrome scrobble once past min(30 s, half the track).
+        if !scrobbled, let item = current, item.isNavidrome, duration > 0, seconds >= min(30, duration / 2) {
+            scrobbled = true
+            Navidrome.shared.scrobble(item, submission: true)
+        }
         if let itemDuration = player.currentItem?.duration.seconds, itemDuration.isFinite, itemDuration > 0,
            itemDuration != duration {
             duration = itemDuration
@@ -340,7 +356,10 @@ final class MusicLibrary: ObservableObject {
     func isLiked(_ item: MusicItem) -> Bool { liked.contains { $0.id == item.id } }
 
     func toggleLike(_ item: MusicItem) {
-        if isLiked(item) { liked.removeAll { $0.id == item.id } } else { liked.insert(item, at: 0) }
+        let liking = !isLiked(item)
+        if liking { liked.insert(item, at: 0) } else { liked.removeAll { $0.id == item.id } }
+        // Navidrome tracks star / unstar on the server too.
+        if item.isNavidrome { Navidrome.shared.setStarred(item, liking) }
         Self.save(liked, likedKey)
     }
 

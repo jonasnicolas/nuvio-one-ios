@@ -134,3 +134,10 @@ device-verified.
 - [ ] Now Playing has "Lyrics" and "Up next" chips under the controls
 - [ ] For a well-known song, Lyrics shows the words; synced lyrics (credited "LRCLIB") highlight the current line and scroll along; tapping a line jumps there
 - [ ] Songs with only plain lyrics show them as text (credited "Music catalogue"); songs without any say "No lyrics for this song."
+
+### Build 35 (also): Music > Navidrome
+- [ ] Music has a "Navidrome" tab with a Connect form (server URL, username, password)
+- [ ] Connecting to your Navidrome server shows "Newest albums" and "Playlists" (with cover art)
+- [ ] Opening an album / playlist lists its tracks; Play and Shuffle play them, also in the background and on the lock screen
+- [ ] Liking a Navidrome track stars it on the server; plays show up as scrobbles in Navidrome
+- [ ] "Disconnect" removes the server from the app

@@ -16,8 +16,11 @@ struct MusicItem: Identifiable, Hashable, Codable {
     let videoId: String?
     let browseId: String?
     let duration: String?
+    /// A direct stream (Navidrome tracks); YouTube tracks resolve at play time.
+    var streamURL: URL? = nil
 
     var id: String { videoId ?? browseId ?? title }
+    var isNavidrome: Bool { videoId?.hasPrefix("navidrome:") ?? false }
     var isPlayable: Bool { videoId != nil }
     /// Artist for songs: the first subtitle segment that isn't a type word.
     var artist: String? {

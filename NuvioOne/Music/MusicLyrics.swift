@@ -26,7 +26,8 @@ enum MusicLyrics {
         guard let videoId = item.videoId else { return nil }
         if let cached = cache[videoId] { return cached }
         async let lrc = LrcLib.lyrics(title: item.title, artist: item.artist ?? "", seconds: Int(durationSeconds))
-        async let catalogue = MusicClient.lyrics(videoId: videoId)
+        let catalogueId: String? = item.isNavidrome ? nil : videoId
+        async let catalogue: String? = catalogueId == nil ? nil : await MusicClient.lyrics(videoId: catalogueId!)
         let synced = await lrc
         let plain = await catalogue
         let result: Lyrics?

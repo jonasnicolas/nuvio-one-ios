@@ -101,7 +101,7 @@ final class MusicHomeModel: ObservableObject {
 /// Music section: Home / Search / Library tabs, browse pages, a mini
 /// player and the Now Playing screen.
 struct MusicView: View {
-    enum Tab: String, CaseIterable { case home = "Home", search = "Search", library = "Library" }
+    enum Tab: String, CaseIterable { case home = "Home", search = "Search", library = "Library", navidrome = "Navidrome" }
 
     @StateObject private var model = MusicHomeModel()
     @ObservedObject private var player = MusicPlayer.shared
@@ -119,6 +119,7 @@ struct MusicView: View {
                     case .home: home
                     case .search: search
                     case .library: MusicLibraryView()
+                    case .navidrome: NavidromeView()
                     }
                 }
                 if player.current != nil {
@@ -686,5 +687,183 @@ struct NowPlayingView: View {
         guard seconds.isFinite else { return "0:00" }
         let total = max(0, Int(seconds))
         return String(format: "%d:%02d", total / 60, total % 60)
+    }
+}
+
+/// Music > Navidrome: connect form, then newest albums and playlists.
+struct NavidromeView: View {
+    @ObservedObject private var server = Navidrome.shared
+    @State private var url = ""
+    @State private var username = ""
+    @State private var password = ""
+    @State private var error: String?
+    @State private var connecting = false
+    @State private var albums: [Navidrome.Album] = []
+    @State private var playlists: [Navidrome.Album] = []
+    @State private var loading = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if server.isConnected { library } else { form }
+            }
+            .padding(.horizontal, 26)
+            .padding(.bottom, 110)
+        }
+        .task(id: server.config?.url) { await load() }
+    }
+
+    private var form: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Connect your Navidrome server").font(Aurora.font(18, .bold)).foregroundStyle(Aurora.text)
+            Text("Your password isn't stored: only a Subsonic token made from it.")
+                .font(Aurora.font(12)).foregroundStyle(Aurora.textSecondary)
+            field("https://music.example.com", text: $url, secure: false)
+            field("Username", text: $username, secure: false)
+            field("Password", text: $password, secure: true)
+            if let error { Text(error).font(Aurora.font(12)).foregroundStyle(Aurora.accentCoral) }
+            Button {
+                connecting = true
+                Task {
+                    error = await server.connect(url: url, username: username, password: password)
+                    if error == nil { password = "" }
+                    connecting = false
+                }
+            } label: {
+                Text(connecting ? "Connecting…" : "Connect")
+                    .font(Aurora.font(14, .semibold)).foregroundStyle(Aurora.background)
+                    .padding(.horizontal, 20).frame(height: 40)
+                    .background(Aurora.text, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(connecting || url.isEmpty || username.isEmpty || password.isEmpty)
+        }
+        .frame(maxWidth: 520, alignment: .leading)
+    }
+
+    private func field(_ prompt: String, text: Binding<String>, secure: Bool) -> some View {
+        Group {
+            if secure {
+                SecureField("", text: text, prompt: Text(prompt).foregroundStyle(Aurora.textMuted))
+            } else {
+                TextField("", text: text, prompt: Text(prompt).foregroundStyle(Aurora.textMuted))
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+            }
+        }
+        .foregroundStyle(Aurora.text)
+        .padding(.horizontal, 14).frame(height: 44)
+        .background(Aurora.surfaceRaised, in: RoundedRectangle(cornerRadius: 12))
+    }
+
+    @ViewBuilder
+    private var library: some View {
+        HStack {
+            Text(server.config?.url ?? "").font(Aurora.font(12)).foregroundStyle(Aurora.textSecondary).lineLimit(1)
+            Spacer()
+            Button("Disconnect") { server.disconnect() }
+                .font(Aurora.font(12, .semibold)).foregroundStyle(Aurora.accentCoral)
+        }
+        if loading && albums.isEmpty { ProgressView().tint(Aurora.textSecondary) }
+        if !albums.isEmpty {
+            Text("Newest albums").font(Aurora.font(18, .bold)).foregroundStyle(Aurora.text)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 10) {
+                    ForEach(albums) { album in
+                        NavigationLink { NavidromeAlbumView(album: album) } label: { card(album) }
+                            .buttonStyle(.plain)
+                    }
+                }
+            }
+        }
+        if !playlists.isEmpty {
+            Text("Playlists").font(Aurora.font(18, .bold)).foregroundStyle(Aurora.text)
+            ForEach(playlists) { playlist in
+                NavigationLink { NavidromeAlbumView(album: playlist) } label: {
+                    HStack(spacing: 12) {
+                        MusicArtwork(url: playlist.cover, seed: playlist.name, corner: 8).frame(width: 48, height: 48)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(playlist.name).font(Aurora.font(15, .medium)).foregroundStyle(Aurora.text)
+                            Text("\(playlist.songCount) songs").font(Aurora.font(12)).foregroundStyle(Aurora.textSecondary)
+                        }
+                        Spacer()
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    private func card(_ album: Navidrome.Album) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            MusicArtwork(url: album.cover, seed: album.name, corner: 12).frame(width: 142, height: 142)
+            Text(album.name).font(Aurora.font(14, .semibold)).foregroundStyle(Aurora.text).lineLimit(1)
+            Text(album.artist).font(Aurora.font(10.5)).foregroundStyle(Aurora.textSecondary).lineLimit(1)
+        }
+        .padding(6)
+        .frame(width: 154, alignment: .leading)
+        .background(Aurora.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: 14))
+    }
+
+    private func load() async {
+        guard server.isConnected else { albums = []; playlists = []; return }
+        loading = true
+        async let newest = server.newestAlbums()
+        async let lists = server.playlists()
+        albums = await newest
+        playlists = await lists
+        loading = false
+    }
+}
+
+struct NavidromeAlbumView: View {
+    let album: Navidrome.Album
+    @State private var songs: [MusicItem] = []
+    @State private var loaded = false
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ZStack {
+            Aurora.background.ignoresSafeArea()
+            Aurora.wash(album.name).ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "chevron.left").font(.title3.weight(.semibold)).foregroundStyle(Aurora.text)
+                    }
+                    .buttonStyle(.plain)
+                    HStack(alignment: .bottom, spacing: 20) {
+                        MusicArtwork(url: album.cover, seed: album.name, corner: 14).frame(width: 180, height: 180)
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(album.isPlaylist ? "PLAYLIST" : "ALBUM").font(Aurora.font(10, .semibold)).tracking(1.8)
+                                .foregroundStyle(Aurora.accentTeal)
+                            Text(album.name).font(Aurora.font(28, .bold)).foregroundStyle(Aurora.text).lineLimit(2)
+                            Text(album.artist).font(Aurora.font(13)).foregroundStyle(Aurora.textSecondary)
+                            if !songs.isEmpty {
+                                HStack(spacing: 10) {
+                                    Button("Play") { MusicPlayer.shared.play(songs, from: album.name) }
+                                    Button("Shuffle") { MusicPlayer.shared.play(songs.shuffled(), from: album.name) }
+                                }
+                                .font(Aurora.font(14, .semibold))
+                                .foregroundStyle(Aurora.accent)
+                            }
+                        }
+                    }
+                    if !loaded { ProgressView().tint(Aurora.textSecondary) }
+                    ForEach(songs) { song in
+                        MusicRow(item: song, queue: songs, source: album.name)
+                    }
+                }
+                .padding(.horizontal, 26)
+                .padding(.top, 12)
+                .padding(.bottom, 110)
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .task {
+            guard !loaded else { return }
+            songs = await Navidrome.shared.songs(of: album)
+            loaded = true
+        }
     }
 }
