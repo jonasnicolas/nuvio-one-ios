@@ -23,6 +23,8 @@ struct SportsView: View {
     /// "★ My Sports" by default, or All Events when nothing is followed.
     @State private var mode: Mode = SportsFollows.shared.isEmpty ? .all : .mine
     @State private var showPicker = false
+    @State private var nextDay: Int?
+    @State private var searchingNext = false
 
     enum Mode { case mine, all, tables }
 
@@ -100,8 +102,11 @@ struct SportsView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
                 chip("All", selected: league == nil) { league = nil }
-                ForEach(SportsCatalog.leagues.filter { item in store.events.contains { $0.league == item } }) { item in
-                    chip(item.short, selected: league == item.id) { league = item.id }
+                // Every league, always (a league with no games today must
+                // still be pickable: device test, build 35, NFL on a Friday).
+                ForEach(SportsCatalog.leagues) { item in
+                    let count = store.events.filter { $0.league == item }.count
+                    chip(count > 0 ? "\(item.short) · \(count)" : item.short, selected: league == item.id) { league = item.id }
                 }
             }
             .padding(.horizontal, 20)
@@ -130,6 +135,27 @@ struct SportsView: View {
                 chip("See Everything", selected: false) { mode = .all }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if events.isEmpty, mode == .all, let picked = SportsCatalog.leagues.first(where: { $0.id == league }) {
+            VStack(spacing: 12) {
+                Text("No \(picked.short) games on \(Self.dayLabel(store.dayOffset).lowercasedIfRelative).")
+                    .font(NuvioFont.inter(size: 15)).foregroundStyle(SportsLook.dim)
+                if searchingNext {
+                    ProgressView().tint(SportsLook.dim)
+                } else if let nextDay {
+                    chip("Next: \(Self.dayLabel(nextDay))", selected: true) {
+                        store.dayOffset = nextDay
+                        Task { await store.load() }
+                    }
+                } else if !store.isLoading {
+                    Text("Nothing in the next week.").font(NuvioFont.inter(size: 13)).foregroundStyle(SportsLook.dim)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .task(id: "\(picked.id)|\(store.dayOffset)") {
+                searchingNext = true
+                nextDay = await store.nextGameDay(for: picked, after: store.dayOffset)
+                searchingNext = false
+            }
         } else if events.isEmpty {
             VStack(spacing: 8) {
                 Text(store.isLoading ? "Getting today's games." : store.failed
@@ -581,5 +607,12 @@ struct StandingsView: View {
         }
         .padding(12)
         .background(SportsLook.card, in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+
+private extension String {
+    /// "Today" -> "today" (reads naturally mid-sentence); dates unchanged.
+    var lowercasedIfRelative: String {
+        ["Today", "Tomorrow", "Yesterday"].contains(self) ? lowercased() : self
     }
 }

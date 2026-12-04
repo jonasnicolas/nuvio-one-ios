@@ -352,6 +352,18 @@ final class SportsStore: ObservableObject {
         isLoading = false
     }
 
+    /// The next day (offset from today, after `after`, up to a week ahead)
+    /// when `league` has games, for the "No NFL games on … Next: …" hint.
+    func nextGameDay(for league: SportsLeague, after: Int) async -> Int? {
+        for offset in (after + 1)...(after + 7) {
+            let day = SportsFeed.dayKey(offset: offset)
+            if let cached = cache[day], cached.contains(where: { $0.league == league }) { return offset }
+            if cache[day] != nil { continue }
+            if let events = await SportsFeed.events(league, day: day), !events.isEmpty { return offset }
+        }
+        return nil
+    }
+
     func startLiveRefresh() {
         refreshTask?.cancel()
         refreshTask = Task { [weak self] in

@@ -148,3 +148,13 @@ device-verified.
 - [ ] Library > "Downloaded tracks" lists them ("Downloaded · plays offline"); with Wi-Fi off they still play
 - [ ] The Wi-Fi switch there: on = "Downloads wait for an unmetered network."; off = "Downloads can use mobile data."
 - [ ] Long-press a downloaded song > "Remove download" deletes it
+
+### Build 36: Homeyo account (Supabase) + NFL fix
+- [ ] Settings > About shows "Backend configured: Yes"
+- [ ] Sign-in screen (or Settings > "Sign in or create account") > "Create account": enter an email + password, tap Create Account
+- [ ] Either you're signed in right away, or it says "Check your email to confirm your account, then sign in." (confirm from the email, then Sign In)
+- [ ] Settings shows "Signed in as <your email>"; Sign Out works and you can sign back in
+- [ ] Signed in: play a movie a minute, then on another device / after reinstalling and signing in, Continue Watching comes back
+- [ ] Sports > All Events: the league row always shows NFL, NBA, ... (with "· N" when they have games that day)
+- [ ] Tapping NFL on a day without NFL games says "No NFL games on …" with "Next: <day>"; tapping it jumps to that day's NFL games
+- [ ] Sports > Tables > NFL shows the divisions (AFC East, …) with W L PCT and more

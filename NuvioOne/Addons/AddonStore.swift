@@ -128,7 +128,24 @@ final class AddonStore: ObservableObject {
         addons.first { $0.id == id }
     }
 
+    /// True while this device still has the fresh-install list.
+    var hasOnlyDefaults: Bool {
+        addons.map(\.id) == Self.defaultURLs && addons.allSatisfy(\.enabled)
+    }
+
+    /// Takes the account's list (URL with query, enabled), fetching
+    /// manifests as needed. Used once on sign-in by CloudSync.
+    func adopt(_ list: [(String, Bool)]) async {
+        defaults.set(list.map { $0.0 }, forKey: urlsKey)
+        var states: [String: Bool] = [:]
+        for (url, enabled) in list { states[url] = enabled }
+        defaults.set(states, forKey: enabledKey)
+        loadTask = nil
+        await load()
+    }
+
     private func save() {
+        CloudSync.shared.pushAddons(addons)
         defaults.set(addons.map(\.id), forKey: urlsKey)
         var states: [String: Bool] = [:]
         for addon in addons { states[addon.id] = addon.enabled }

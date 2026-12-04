@@ -23,6 +23,7 @@ struct NuvioOneApp: App {
                 .environmentObject(settings)
                 .task {
                     auth.restoreSession()
+                    CloudSync.shared.attach(auth)
                 }
         }
     }

@@ -1,14 +1,17 @@
-// Build configuration for the Nuvio One iOS port.
-// Mirrors the Android source's local.properties pattern: the public repo
-// carries empty defaults; real values live in Config.local.xcconfig,
-// which is gitignored and never committed.
+// Build configuration for Homeyo (the iOS port of Nuvio One).
 //
-// The Supabase anon key is a publishable client key (it ships inside every
-// Android build), but we keep it out of the repo the same way upstream does.
+// Backend: the dedicated Supabase project "homeyo" (ublxhppdzyxqdzuwqpke,
+// us-east-1). Schema: supabase/migrations/. The anon key is Supabase's
+// public client key: it ships inside the app by design and only reaches
+// rows that row-level security allows (each signed-in user's own rows).
+//
+// xcconfig treats "//" as a comment, so URLs are written "https:/$()/…".
+// Order matters: the LAST assignment wins, so the optional local override
+// is included at the end.
 
-// Optional local overrides (Supabase URL + anon key for your build):
-#include? "Config.local.xcconfig"
-
-SUPABASE_URL =
+SUPABASE_URL = https:/$()/ublxhppdzyxqdzuwqpke.supabase.co
 SUPABASE_ANON_KEY =
 SUPABASE_FALLBACK_URL =
+
+// Optional local overrides (never committed).
+#include? "Config.local.xcconfig"

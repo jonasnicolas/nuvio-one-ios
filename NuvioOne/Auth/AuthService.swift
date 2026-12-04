@@ -1,10 +1,11 @@
 import Combine
 import Foundation
 
-/// Nuvio account sign-in against Supabase Auth, the same backend the
-/// Android app uses (see core/auth/AuthManager.kt in the source).
-/// P0 scope: email/password sign-in, session persistence, refresh, sign-out.
-/// Profile sync arrives with the phases that need it.
+/// Homeyo account on Supabase Auth (the dedicated "homeyo" project; the
+/// flow mirrors the source's core/auth/AuthManager.kt): email sign-up
+/// (/auth/v1/signup), password sign-in and refresh (/auth/v1/token),
+/// session in the Keychain, sign-out. The session's access token
+/// authorises sync (CloudSync).
 @MainActor
 final class AuthService: ObservableObject {
     enum State: Equatable {
@@ -15,6 +16,8 @@ final class AuthService: ObservableObject {
 
     @Published private(set) var state: State = .loading
     @Published private(set) var lastError: String?
+    /// Shown after sign-up when the project asks for email confirmation.
+    @Published private(set) var notice: String?
 
     private var session: SupabaseSession?
 
@@ -31,6 +34,13 @@ final class AuthService: ObservableObject {
         Task { await refreshIfNeeded() }
     }
 
+    /// The current access token (refreshed when close to expiry) and user id.
+    func credentials() async -> (token: String, userId: String)? {
+        await refreshIfNeeded()
+        guard let session, let userId = session.userId else { return nil }
+        return (session.accessToken, userId)
+    }
+
     func signOut() {
         session = nil
         KeychainStore.clear()
@@ -39,8 +49,28 @@ final class AuthService: ObservableObject {
 
     // MARK: - Supabase Auth REST
 
+    /// Email sign-up (AuthManager.signUpWithEmail): POST /auth/v1/signup.
+    /// With email confirmation off, Supabase returns a session and the user
+    /// is signed in; with it on, it returns the user only, and the app asks
+    /// them to confirm by email and then sign in.
+    func signUp(email: String, password: String) async {
+        lastError = nil
+        notice = nil
+        do {
+            let data = try await post(path: "/auth/v1/signup", body: ["email": email, "password": password])
+            if let response = try? JSONDecoder().decode(TokenResponse.self, from: data) {
+                apply(response, email: email)
+            } else {
+                notice = "Check your email to confirm your account, then sign in."
+            }
+        } catch {
+            lastError = (error as? AuthError)?.message ?? error.localizedDescription
+        }
+    }
+
     func signIn(email: String, password: String) async {
         lastError = nil
+        notice = nil
         do {
             let response = try await tokenRequest(
                 grantType: "password",
@@ -70,7 +100,8 @@ final class AuthService: ObservableObject {
             accessToken: response.accessToken,
             refreshToken: response.refreshToken,
             expiresAt: Date().addingTimeInterval(TimeInterval(response.expiresIn)),
-            email: response.user?.email ?? email
+            email: response.user?.email ?? email,
+            userId: response.user?.id ?? session?.userId
         )
         session = newSession
         if let data = try? JSONEncoder().encode(newSession) {
@@ -80,8 +111,13 @@ final class AuthService: ObservableObject {
     }
 
     private func tokenRequest(grantType: String, body: [String: String]) async throws -> TokenResponse {
+        let data = try await post(path: "/auth/v1/token?grant_type=\(grantType)", body: body)
+        return try JSONDecoder().decode(TokenResponse.self, from: data)
+    }
+
+    private func post(path: String, body: [String: String]) async throws -> Data {
         guard let base = NuvioConfig.supabaseURL, let anonKey = NuvioConfig.supabaseAnonKey,
-              let url = URL(string: "\(base)/auth/v1/token?grant_type=\(grantType)") else {
+              let url = URL(string: "\(base)\(path)") else {
             throw AuthError.notConfigured
         }
         var request = URLRequest(url: url)
@@ -94,11 +130,11 @@ final class AuthService: ObservableObject {
         guard let http = urlResponse as? HTTPURLResponse else {
             throw AuthError.network("No response from the auth server.")
         }
-        guard http.statusCode == 200 else {
-            let message = (try? JSONDecoder().decode(SupabaseError.self, from: data))?.description
-            throw AuthError.network(message ?? "Sign-in failed (HTTP \(http.statusCode)).")
+        guard (200..<300).contains(http.statusCode) else {
+            let message = (try? JSONDecoder().decode(SupabaseError.self, from: data))?.text
+            throw AuthError.network(message ?? "The account server answered HTTP \(http.statusCode).")
         }
-        return try JSONDecoder().decode(TokenResponse.self, from: data)
+        return data
     }
 }
 
@@ -107,6 +143,8 @@ struct SupabaseSession: Codable {
     let refreshToken: String
     let expiresAt: Date
     let email: String
+    /// Optional so sessions saved before sync existed still decode.
+    var userId: String?
 }
 
 private struct TokenResponse: Decodable {
@@ -116,6 +154,7 @@ private struct TokenResponse: Decodable {
     let user: User?
 
     struct User: Decodable {
+        let id: String?
         let email: String?
     }
 
@@ -127,11 +166,18 @@ private struct TokenResponse: Decodable {
     }
 }
 
+/// Supabase Auth errors come as error_description (token), msg (signup) or
+/// message.
 private struct SupabaseError: Decodable {
-    let description: String?
+    let errorDescription: String?
+    let msg: String?
+    let message: String?
+
+    var text: String? { errorDescription ?? msg ?? message }
 
     enum CodingKeys: String, CodingKey {
-        case description = "error_description"
+        case errorDescription = "error_description"
+        case msg, message
     }
 }
 
@@ -142,7 +188,7 @@ enum AuthError: Error {
     var message: String {
         switch self {
         case .notConfigured:
-            return "This build is not configured yet. Set SUPABASE_URL and SUPABASE_ANON_KEY in Config.local.xcconfig."
+            return "This build has no account server set up yet."
         case .network(let text):
             return text
         }

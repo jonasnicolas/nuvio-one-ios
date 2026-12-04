@@ -7,6 +7,7 @@ struct SignInView: View {
     @State private var email = ""
     @State private var password = ""
     @State private var isWorking = false
+    @State private var creating = false
 
     let onSkip: () -> Void
 
@@ -39,7 +40,7 @@ struct SignInView: View {
                     .nuvioText(.headline)
                     .foregroundStyle(NuvioTheme.textPrimary)
             }
-            Text("The same account as the Android and TV apps. Profiles and progress sync through it.")
+            Text("Your Homeyo account. Continue Watching and your addons sync through it.")
                 .nuvioText(.bodyCompact)
                 .foregroundStyle(NuvioTheme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -49,9 +50,15 @@ struct SignInView: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: NuvioSpacing.lg) {
-            Text("HOMEYO ACCOUNT")
-                .nuvioText(.badge)
-                .foregroundStyle(NuvioTheme.textTertiary)
+            HStack {
+                Text(creating ? "CREATE A HOMEYO ACCOUNT" : "HOMEYO ACCOUNT")
+                    .nuvioText(.badge)
+                    .foregroundStyle(NuvioTheme.textTertiary)
+                Spacer()
+                Button(creating ? "I have an account" : "Create account") { creating.toggle() }
+                    .nuvioText(.button)
+                    .foregroundStyle(NuvioTheme.accent)
+            }
 
             field(label: "Email") {
                 TextField("", text: $email, prompt: Text("Email").foregroundStyle(NuvioTheme.textTertiary))
@@ -62,7 +69,7 @@ struct SignInView: View {
             }
             field(label: "Password") {
                 SecureField("", text: $password, prompt: Text("Password").foregroundStyle(NuvioTheme.textTertiary))
-                    .textContentType(.password)
+                    .textContentType(creating ? .newPassword : .password)
             }
 
             if let error = auth.lastError {
@@ -70,11 +77,20 @@ struct SignInView: View {
                     .nuvioText(.bodyCompact)
                     .foregroundStyle(NuvioTheme.error)
             }
+            if let notice = auth.notice {
+                Text(notice)
+                    .nuvioText(.bodyCompact)
+                    .foregroundStyle(NuvioTheme.textSecondary)
+            }
 
             Button {
                 isWorking = true
                 Task {
-                    await auth.signIn(email: email, password: password)
+                    if creating {
+                        await auth.signUp(email: email, password: password)
+                    } else {
+                        await auth.signIn(email: email, password: password)
+                    }
                     isWorking = false
                 }
             } label: {
@@ -83,7 +99,7 @@ struct SignInView: View {
                         ProgressView()
                             .tint(NuvioTheme.onAccent)
                     } else {
-                        Text("Sign In")
+                        Text(creating ? "Create Account" : "Sign In")
                             .nuvioText(.button)
                     }
                 }

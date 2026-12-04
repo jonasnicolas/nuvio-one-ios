@@ -1,0 +1,163 @@
+import Combine
+import Foundation
+
+/// Account sync over Supabase PostgREST (tables in
+/// supabase/migrations/20261204000000_homeyo_init.sql, row-level security
+/// limits every call to the signed-in user's rows). The source syncs the
+/// same things through RPCs (sync_push_watch_progress, sync_push_addons…);
+/// Homeyo's own project uses plain tables.
+/// - watch_progress: pulled on sign-in and merged (newest lastWatched
+///   wins), each save / removal pushed.
+/// - addons: on sign-in, the account's list is adopted when this device
+///   still has only the defaults; otherwise the device's list is pushed.
+///   Every change is pushed.
+@MainActor
+final class CloudSync {
+    static let shared = CloudSync()
+
+    private weak var auth: AuthService?
+    private var stateWatch: AnyCancellable?
+    private var syncing = false
+
+    func attach(_ auth: AuthService) {
+        self.auth = auth
+        stateWatch = auth.$state
+            .removeDuplicates()
+            .sink { [weak self] state in
+                if case .signedIn = state { Task { await self?.syncNow() } }
+            }
+    }
+
+    func syncNow() async {
+        guard !syncing, let credentials = await auth?.credentials() else { return }
+        syncing = true
+        defer { syncing = false }
+        await pullProgress(credentials)
+        await syncAddons(credentials)
+    }
+
+    // MARK: - Watch progress
+
+    private func pullProgress(_ credentials: (token: String, userId: String)) async {
+        guard let rows = await request("GET", "watch_progress?select=*", credentials: credentials) as? [[String: Any]] else { return }
+        let remote = rows.compactMap(Self.progress(from:))
+        let merged = WatchProgressStore.shared.merge(remote)
+        if !merged.isEmpty { await pushProgress(merged, credentials) }
+    }
+
+    func pushProgress(_ entry: WatchProgress) {
+        Task {
+            guard let credentials = await auth?.credentials() else { return }
+            await pushProgress([entry], credentials)
+        }
+    }
+
+    func deleteProgress(_ entry: WatchProgress) {
+        Task {
+            guard let credentials = await auth?.credentials() else { return }
+            let id = entry.contentId.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? entry.contentId
+            _ = await request("DELETE", "watch_progress?content_id=eq.\(id)", credentials: credentials)
+        }
+    }
+
+    private func pushProgress(_ entries: [WatchProgress], _ credentials: (token: String, userId: String)) async {
+        let iso = ISO8601DateFormatter()
+        // nil must become NSNull: an Optional inside Any isn't valid JSON.
+        func value(_ optional: Any?) -> Any { optional ?? NSNull() }
+        let rows: [[String: Any]] = entries.map { entry in
+            [
+                "user_id": credentials.userId,
+                "content_id": entry.contentId,
+                "content_type": entry.contentType,
+                "name": entry.name,
+                "poster": value(entry.poster?.absoluteString),
+                "background": value(entry.background?.absoluteString),
+                "logo": value(entry.logo?.absoluteString),
+                "video_id": entry.videoId,
+                "season": value(entry.season),
+                "episode": value(entry.episode),
+                "position_ms": NSNumber(value: entry.positionMs),
+                "duration_ms": NSNumber(value: entry.durationMs),
+                "last_watched": iso.string(from: entry.lastWatched),
+                "updated_at": iso.string(from: Date()),
+            ]
+        }
+        _ = await request("POST", "watch_progress?on_conflict=user_id,content_id", credentials: credentials,
+                          body: rows, upsert: true)
+    }
+
+    private static func progress(from row: [String: Any]) -> WatchProgress? {
+        guard let contentId = row["content_id"] as? String,
+              let videoId = row["video_id"] as? String,
+              let name = row["name"] as? String else { return nil }
+        let date = (row["last_watched"] as? String).flatMap(Self.parseDate) ?? Date.distantPast
+        return WatchProgress(contentId: contentId, contentType: (row["content_type"] as? String) ?? "movie", name: name,
+                             poster: AddonJSON.url(row["poster"]), background: AddonJSON.url(row["background"]),
+                             logo: AddonJSON.url(row["logo"]), videoId: videoId,
+                             season: AddonJSON.int(row["season"]), episode: AddonJSON.int(row["episode"]),
+                             positionMs: Int64(AddonJSON.int(row["position_ms"]) ?? 0),
+                             durationMs: Int64(AddonJSON.int(row["duration_ms"]) ?? 0),
+                             lastWatched: date)
+    }
+
+    private static func parseDate(_ value: String) -> Date? {
+        let formatter = ISO8601DateFormatter()
+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = formatter.date(from: value) { return date }
+        formatter.formatOptions = [.withInternetDateTime]
+        return formatter.date(from: value)
+    }
+
+    // MARK: - Addons
+
+    private func syncAddons(_ credentials: (token: String, userId: String)) async {
+        let store = AddonStore.shared
+        await store.load()
+        guard let rows = await request("GET", "addons?select=url,position,enabled&order=position",
+                                       credentials: credentials) as? [[String: Any]] else { return }
+        let remote = rows.compactMap { row -> (String, Bool)? in
+            guard let url = row["url"] as? String else { return nil }
+            return (url, (row["enabled"] as? Bool) ?? true)
+        }
+        if !remote.isEmpty && store.hasOnlyDefaults {
+            await store.adopt(remote)
+        } else {
+            pushAddons(store.addons)
+        }
+    }
+
+    func pushAddons(_ addons: [InstalledAddon]) {
+        Task {
+            guard let credentials = await auth?.credentials() else { return }
+            // Replace the account's list with this device's.
+            _ = await request("DELETE", "addons?user_id=eq.\(credentials.userId)", credentials: credentials)
+            guard !addons.isEmpty else { return }
+            let rows: [[String: Any]] = addons.enumerated().map { index, addon in
+                ["user_id": credentials.userId, "url": addon.id, "position": index, "enabled": addon.enabled]
+            }
+            _ = await request("POST", "addons?on_conflict=user_id,url", credentials: credentials, body: rows, upsert: true)
+        }
+    }
+
+    // MARK: - HTTP
+
+    private func request(_ method: String, _ path: String, credentials: (token: String, userId: String),
+                         body: Any? = nil, upsert: Bool = false) async -> Any? {
+        guard let base = NuvioConfig.supabaseURL, let anonKey = NuvioConfig.supabaseAnonKey,
+              let url = URL(string: "\(base)/rest/v1/\(path)") else { return nil }
+        var request = URLRequest(url: url)
+        request.httpMethod = method
+        request.timeoutInterval = 20
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(credentials.token)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        if upsert { request.setValue("resolution=merge-duplicates,return=minimal", forHTTPHeaderField: "Prefer") }
+        if let body {
+            guard JSONSerialization.isValidJSONObject(body) else { return nil }
+            request.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        }
+        guard let result = try? await URLSession.shared.data(for: request),
+              let http = result.1 as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { return nil }
+        return result.0.isEmpty ? [:] : try? JSONSerialization.jsonObject(with: result.0)
+    }
+}

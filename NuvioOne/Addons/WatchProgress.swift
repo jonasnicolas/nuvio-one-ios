@@ -85,11 +85,30 @@ final class WatchProgressStore: ObservableObject {
             videoId: context.videoId, season: context.season, episode: context.episode,
             positionMs: positionMs, durationMs: durationMs, lastWatched: Date())
         save()
+        if let entry = entries[context.contentId] { CloudSync.shared.pushProgress(entry) }
     }
 
     func remove(_ entry: WatchProgress) {
         entries[entry.contentId] = nil
         save()
+        CloudSync.shared.deleteProgress(entry)
+    }
+
+    /// Merges the account's entries (newest lastWatched wins) and returns
+    /// the local entries that are newer than, or missing from, the account,
+    /// so they can be pushed.
+    func merge(_ remote: [WatchProgress]) -> [WatchProgress] {
+        let remoteById = Dictionary(remote.map { ($0.contentId, $0) }, uniquingKeysWith: { a, b in a.lastWatched > b.lastWatched ? a : b })
+        var toPush: [WatchProgress] = []
+        for (id, local) in entries {
+            if let theirs = remoteById[id], theirs.lastWatched >= local.lastWatched { continue }
+            toPush.append(local)
+        }
+        for (id, theirs) in remoteById where (entries[id]?.lastWatched ?? .distantPast) < theirs.lastWatched {
+            entries[id] = theirs
+        }
+        save()
+        return toPush
     }
 
     private func save() {

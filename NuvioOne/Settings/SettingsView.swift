@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var settings: SettingsStore
+    @State private var showSignIn = false
 
     /// The real bundle version + build number, so a tester can always
     /// say exactly which build is installed.
@@ -27,6 +28,8 @@ struct SettingsView: View {
                     case .signedOut, .loading:
                         Text("Not signed in")
                             .foregroundStyle(NuvioTheme.textSecondary)
+                        Button("Sign in or create account") { showSignIn = true }
+                            .disabled(!NuvioConfig.isConfigured)
                     }
                     LabeledContent("Profile", value: settings.profileName)
                 }
@@ -59,6 +62,13 @@ struct SettingsView: View {
             .background(NuvioTheme.background)
             .tint(NuvioTheme.accent)
             .navigationTitle("Settings")
+            .sheet(isPresented: $showSignIn) {
+                SignInView(onSkip: { showSignIn = false })
+                    .environmentObject(auth)
+                    .onChange(of: auth.state) { _, state in
+                        if case .signedIn = state { showSignIn = false }
+                    }
+            }
             .toolbarBackground(NuvioTheme.background, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
         }
