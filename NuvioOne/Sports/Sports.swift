@@ -46,6 +46,7 @@ enum SportsCatalog {
 }
 
 struct SportsTeam: Hashable {
+    let id: String?
     let name: String        // shortDisplayName ?: name ?: displayName
     let displayName: String
     let abbreviation: String?
@@ -146,7 +147,7 @@ enum SportsFeed {
             logo = AddonJSON.url((team["headshot"] as? [String: Any])?["href"]) ?? AddonJSON.url((team["flag"] as? [String: Any])?["href"])
         }
         let display = (team["displayName"] as? String) ?? (team["name"] as? String) ?? "TBD"
-        let info = SportsTeam(name: (team["shortDisplayName"] as? String) ?? (team["name"] as? String) ?? display,
+        let info = SportsTeam(id: AddonJSON.string(team["id"]), name: (team["shortDisplayName"] as? String) ?? (team["name"] as? String) ?? display,
                               displayName: display, abbreviation: team["abbreviation"] as? String,
                               location: team["location"] as? String, logo: logo,
                               color: (team["color"] as? String).flatMap { UInt32($0, radix: 16) })

@@ -113,3 +113,11 @@ device-verified.
 - [ ] League chips (NFL, NBA, ...) filter the list; "All Events · N live" counts live games
 - [ ] Tapping a game opens it with the network ("On ESPN, ...") and "WATCH ON YOUR CHANNELS" listing your Live TV channels that carry it (best match marked)
 - [ ] Tapping a listed channel plays it in the Live TV player
+
+### Build 34: Sports teams and standings
+- [ ] Sports > "Follow Teams & Leagues" (top right) opens Pick Your Teams: league chips, team tiles in team colours
+- [ ] Tapping a team adds a ★ and it shows under "FOLLOWING · N"; tapping its pill there stops following
+- [ ] "Follow all of NFL" (etc.) follows a whole league
+- [ ] "★ My Sports" shows only your teams' / leagues' games; your teams show ★ on the cards and come first in LIVE NOW
+- [ ] With nothing followed, My Sports says "You're not following any teams yet." with buttons to follow or See Everything
+- [ ] "🏆 Tables" shows standings: NFL / NBA / NHL / MLB by division (with conference), soccer tables with P W D L GD PTS, F1 with points behind
