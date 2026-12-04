@@ -155,6 +155,9 @@ struct MetaDetail {
     let cast: [String]
     let videos: [MetaVideo]
     let defaultVideoId: String?
+    /// TMDB id when the meta carries one (Cinemeta: moviedb_id); plugins
+    /// need it (their getStreams takes a TMDB id).
+    let tmdbId: String?
 
     init?(json: [String: Any], fallbackType: String) {
         guard let preview = MetaPreview(json: json, fallbackType: fallbackType) else { return nil }
@@ -162,6 +165,7 @@ struct MetaDetail {
         runtime = AddonJSON.string(json["runtime"])
         cast = AddonJSON.stringList(json["cast"]) ?? []
         defaultVideoId = (json["behaviorHints"] as? [String: Any])?["defaultVideoId"] as? String
+        tmdbId = AddonJSON.string(json["moviedb_id"]) ?? AddonJSON.string(json["tmdb_id"])
         // videos[]: id, name|title, released, thumbnail, season,
         // episode|number, overview|description. No season -> season 0.
         videos = (json["videos"] as? [[String: Any]] ?? []).compactMap { video in

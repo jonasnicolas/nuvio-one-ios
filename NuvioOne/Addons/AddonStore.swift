@@ -99,9 +99,10 @@ final class AddonStore: ObservableObject {
         }
         var addon = InstalledAddon(baseURL: base, query: query, manifest: nil, enabled: true)
         guard let url = addon.url(path: "manifest"),
-              let json = await AddonClient.fetchJSON(url) as? [String: Any],
-              let manifest = AddonManifest(json: json, addonURL: addon.id)
-        else { throw AddonError.manifest }
+              let json = await AddonClient.fetchJSON(url) as? [String: Any] else { throw AddonError.manifest }
+        // A Nuvio plugin repository (scrapers list), not a Stremio addon.
+        if json["scrapers"] != nil { throw AddonError.pluginRepository }
+        guard let manifest = AddonManifest(json: json, addonURL: addon.id) else { throw AddonError.manifest }
         addon.manifest = manifest
         storeCache(id: addon.id, json: json)
         addons.append(addon)
@@ -180,13 +181,14 @@ final class AddonStore: ObservableObject {
 }
 
 enum AddonError: LocalizedError {
-    case badURL, duplicate, manifest
+    case badURL, duplicate, manifest, pluginRepository
 
     var errorDescription: String? {
         switch self {
         case .badURL: return "That doesn't look like an addon URL."
         case .duplicate: return "That addon is already installed."
         case .manifest: return "Couldn't read the addon's manifest."
+        case .pluginRepository: return "That's a Nuvio plugin repository, not an addon. Add it in Settings > Plugins."
         }
     }
 }

@@ -165,3 +165,12 @@ device-verified.
 - [ ] OneTube header shows your account initial and "Podcast Shenaniganz" instead of "Sign in"; tapping it opens Settings
 - [ ] Settings > OneTube no longer shows "Sign in to see your subscriptions…" while signed in
 - [ ] OneTube Home's NFL / sports tiles show real titles (no "Untitled")
+
+### Build 38: Plugins (Nuvio JS providers)
+- [ ] Settings > Plugins: paste a plugin repo URL (Yoru's / Michat88's / All-in-One) > Add: "Added <name> with N providers"
+- [ ] The providers list shows each with a switch; VidEasy-type providers start off and ask before enabling
+- [ ] "Test" on a provider says "Found N streams" (The Matrix) or "No results found"
+- [ ] On a movie / episode, Play lists plugin providers' streams after the addon groups (one chip per provider, or per repo with "Group by repository")
+- [ ] Tapping a plugin stream plays it
+- [ ] Pasting a plugin repo into Settings > Addons explains it belongs in Settings > Plugins
+- [ ] A CloudStream repo (.cs3) is refused with an explanation (Android-only code)

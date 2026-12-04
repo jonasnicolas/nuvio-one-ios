@@ -53,6 +53,48 @@ final class StreamsViewModel: ObservableObject {
             }
         }
         await checkTorBoxCache()
+        await runPlugins(type: type, videoId: videoId)
+    }
+
+    /// Plugin providers after the addons (the source's group order: addons
+    /// in install order, then plugin groups as they arrive). getStreams
+    /// takes a TMDB id: from the metadata (Cinemeta's moviedb_id), else a
+    /// TMDB lookup when a key is set in Settings > Plugins.
+    private func runPlugins(type: String, videoId: String) async {
+        let plugins = PluginStore.shared
+        guard plugins.enabled, !plugins.scrapers.filter(\.enabled).isEmpty else { return }
+        let parts = videoId.split(separator: ":").map(String.init)
+        var contentId = parts.first ?? videoId
+        var season: Int?, episode: Int?
+        if parts.count >= 3, let s = Int(parts[parts.count - 2]), let e = Int(parts[parts.count - 1]) {
+            season = s; episode = e
+            contentId = parts.dropLast(2).joined(separator: ":")
+        }
+        for prefix in ["tmdb:", "movie:", "series:"] where contentId.hasPrefix(prefix) {
+            contentId = String(contentId.dropFirst(prefix.count))
+        }
+        var tmdbId: String? = !contentId.isEmpty && contentId.allSatisfy(\.isNumber) ? contentId : nil
+        if tmdbId == nil, contentId.hasPrefix("tt") {
+            tmdbId = await AddonClient.meta(type: type, id: contentId, addons: AddonStore.shared.enabledAddons)?.tmdbId
+            if tmdbId == nil { tmdbId = await TMDB.find(imdbId: contentId, key: plugins.tmdbKey, series: type != "movie") }
+        }
+        guard let tmdbId else { return }
+        pending += 1
+        var arrival = 0
+        await plugins.run(tmdbId: tmdbId, type: type, season: season, episode: episode) { [weak self] label, streams in
+            guard let self else { return }
+            let fresh = streams.filter { self.seen.insert($0.dedupeKey).inserted }
+            guard !fresh.isEmpty else { return }
+            arrival += 1
+            if let index = self.groups.firstIndex(where: { $0.addonID == "plugin:" + label }) {
+                self.groups[index].streams += fresh
+            } else {
+                self.groups.append(StreamGroup(addonID: "plugin:" + label, addonName: label,
+                                               order: 10_000 + arrival, streams: fresh))
+                self.groups.sort { $0.order < $1.order }
+            }
+        }
+        pending -= 1
     }
 
     /// TorBox cache check for every torrent stream; cached ones sort first
