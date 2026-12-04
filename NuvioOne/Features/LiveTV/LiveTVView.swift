@@ -13,6 +13,8 @@ struct LiveTVView: View {
     @State private var group = LiveTVStore.shared.lastGroup
     @State private var query = ""
     @State private var playing: LivePlayback?
+    /// Guide grid (the source's default) or the simple channel list.
+    @AppStorage("livetv.guide_view") private var guideView = true
 
     var body: some View {
         NavigationStack {
@@ -22,14 +24,14 @@ struct LiveTVView: View {
                 } else if sizeClass == .compact {
                     VStack(spacing: 0) {
                         groupMenu
-                        channelList
+                        if guideView { guide } else { channelList }
                     }
                 } else {
                     HStack(spacing: 0) {
                         groupColumn
                             .frame(width: 260)
                         Divider().overlay(NuvioTheme.border)
-                        channelList
+                        if guideView { guide } else { channelList }
                     }
                 }
             }
@@ -38,6 +40,14 @@ struct LiveTVView: View {
             .toolbarBackground(NuvioTheme.background, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Picker("View", selection: $guideView) {
+                        Text("Guide").tag(true)
+                        Text("List").tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    .frame(width: 160)
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         Task {
@@ -68,6 +78,13 @@ struct LiveTVView: View {
         let text = query.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return list }
         return store.channels.filter { $0.name.localizedCaseInsensitiveContains(text) }
+    }
+
+    private var guide: some View {
+        let list = visibleChannels
+        return GuideGridView(channels: list) { index in
+            playing = LivePlayback(channels: Array(list.prefix(GuideGridView.maxRows)), index: index)
+        }
     }
 
     // MARK: - Groups

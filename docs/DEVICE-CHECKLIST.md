@@ -121,3 +121,11 @@ device-verified.
 - [ ] "★ My Sports" shows only your teams' / leagues' games; your teams show ★ on the cards and come first in LIVE NOW
 - [ ] With nothing followed, My Sports says "You're not following any teams yet." with buttons to follow or See Everything
 - [ ] "🏆 Tables" shows standings: NFL / NBA / NHL / MLB by division (with conference), soccer tables with P W D L GD PTS, F1 with points behind
+
+### Build 35: Live TV guide grid
+- [ ] Live TV opens on the Guide (switch at the top left: Guide / List)
+- [ ] Each channel row shows its programmes on a time line with times every 30 minutes and a red "now" line
+- [ ] Swiping sideways moves through the next day; swiping up/down scrolls channels with the programmes in step
+- [ ] Tapping a programme shows it at the top (title, channel, times, description) with a Watch button
+- [ ] Tapping a channel's name (or Watch) plays it full screen
+- [ ] Channels without a guide show "No information"
