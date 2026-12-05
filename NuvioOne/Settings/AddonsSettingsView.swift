@@ -3,12 +3,15 @@ import SwiftUI
 /// Settings > Addons: installed addons in order (the order Home rows and
 /// stream groups follow), each with an enable switch; add by manifest URL
 /// (paste a configured Torrentio / MediaFusion URL, stremio:// accepted);
-/// swipe to remove; drag to reorder.
+/// swipe to remove; drag to reorder; "Refresh Addons" (or pull down)
+/// fetches every manifest again (AddonManagerScreen.kt addon_refresh_action).
 struct AddonsSettingsView: View {
     @ObservedObject private var store = AddonStore.shared
     @State private var newURL = ""
     @State private var isAdding = false
     @State private var errorText: String?
+    @State private var isRefreshing = false
+    @State private var refreshFailures = 0
 
     var body: some View {
         Form {
@@ -45,6 +48,29 @@ struct AddonsSettingsView: View {
             }
 
             Section {
+                Button {
+                    Task { await refresh() }
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Refresh Addons")
+                            Text(refreshSubtitle)
+                                .font(.footnote)
+                                .foregroundStyle(refreshFailures > 0 ? NuvioTheme.error : NuvioTheme.textSecondary)
+                        }
+                        Spacer()
+                        if isRefreshing {
+                            ProgressView().tint(NuvioTheme.textSecondary)
+                        } else {
+                            Image(systemName: "arrow.clockwise")
+                                .foregroundStyle(NuvioTheme.accent)
+                        }
+                    }
+                }
+                .disabled(isRefreshing)
+            }
+
+            Section {
                 TextField("https://…/manifest.json", text: $newURL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -71,6 +97,23 @@ struct AddonsSettingsView: View {
         .toolbarBackground(NuvioTheme.background, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task { await store.load() }
+        .refreshable { await Task { await refresh() }.value }
+    }
+
+    /// addon_refresh_default_subtitle / addon_refresh_done_subtitle.
+    private var refreshSubtitle: String {
+        if isRefreshing { return "Refreshing…" }
+        if refreshFailures == 1 { return "1 addon couldn't be reached; its saved copy is kept." }
+        if refreshFailures > 1 { return "\(refreshFailures) addons couldn't be reached; their saved copies are kept." }
+        if let last = store.lastRefresh, Date().timeIntervalSince(last) < 60 { return "Addons refreshed just now" }
+        return "Pull latest addon changes (names, catalogs, streams)"
+    }
+
+    private func refresh() async {
+        guard !isRefreshing else { return }
+        isRefreshing = true
+        refreshFailures = await store.refresh()
+        isRefreshing = false
     }
 
     private func add() async {

@@ -40,7 +40,27 @@ final class PlayerSettings: ObservableObject {
         didSet { UserDefaults.standard.set(gesturesEnabled, forKey: Keys.gesturesEnabled) }
     }
 
+    /// "Skip Intro" (skip_intro_enabled, default on): Skip Intro / Recap /
+    /// Ending buttons from AniSkip during anime episodes.
+    @Published var skipIntroEnabled: Bool {
+        didSet { UserDefaults.standard.set(skipIntroEnabled, forKey: Keys.skipIntroEnabled) }
+    }
+
+    /// "Automatic Skipping" (auto_skip_segment_types, default none): these
+    /// segments skip without a tap.
+    @Published var autoSkipSegments: Set<AutoSkipSegment> {
+        didSet {
+            UserDefaults.standard.set(autoSkipSegments.map(\.rawValue).sorted(), forKey: Keys.autoSkipSegments)
+        }
+    }
+
+    func setAutoSkip(_ segment: AutoSkipSegment, _ enabled: Bool) {
+        if enabled { autoSkipSegments.insert(segment) } else { autoSkipSegments.remove(segment) }
+    }
+
     private enum Keys {
+        static let skipIntroEnabled = "player.skipIntroEnabled"
+        static let autoSkipSegments = "player.autoSkipSegments"
         static let autoPlayNextEpisode = "player.autoPlayNextEpisode"
         static let autoSelectFirstStream = "player.autoSelectFirstStream"
         static let defaultSpeed = "player.defaultSpeed"
@@ -57,6 +77,9 @@ final class PlayerSettings: ObservableObject {
         let seek = defaults.integer(forKey: Keys.doubleTapSeekSeconds)
         doubleTapSeekSeconds = Self.seekChoices.contains(seek) ? seek : 10
         gesturesEnabled = (defaults.object(forKey: Keys.gesturesEnabled) as? Bool) ?? true
+        skipIntroEnabled = (defaults.object(forKey: Keys.skipIntroEnabled) as? Bool) ?? true
+        let storedSegments = defaults.stringArray(forKey: Keys.autoSkipSegments) ?? []
+        autoSkipSegments = Set(storedSegments.compactMap { AutoSkipSegment(rawValue: $0) })
     }
 
     /// "Normal" for 1x (player_speed_normal), else "1.25x".
@@ -66,7 +89,10 @@ final class PlayerSettings: ObservableObject {
 }
 
 /// Settings > Player (ui/screens/settings/PlaybackSettingsScreen.kt,
-/// PlaybackAutoPlaySettings.kt; titles from res/values/strings.xml).
+/// PlaybackAutoPlaySettings.kt, PlaybackPlayerSettings.kt
+/// PlaybackSkipSegmentsSection; titles from res/values/strings.xml). The
+/// source's End Credits auto-skip is left out: only IntroDB reports movie
+/// credits, and IntroDB is off.
 struct PlayerSettingsView: View {
     @ObservedObject private var settings = PlayerSettings.shared
 
@@ -96,6 +122,25 @@ struct PlayerSettingsView: View {
             }
 
             Section {
+                toggle("Skip Intro",
+                       "Show Skip Intro, Skip Recap and Skip Ending buttons in anime episodes, with timestamps from AniSkip.",
+                       isOn: $settings.skipIntroEnabled)
+            } header: {
+                Text("Skip Segments")
+            }
+
+            Section {
+                autoSkipToggle(.intro, "Intro / Opening", "Skip intros and anime openings automatically.")
+                autoSkipToggle(.recap, "Recap", "Skip recap segments automatically.")
+                autoSkipToggle(.outro, "Outro / Ending", "Skip outros and anime endings automatically.")
+            } header: {
+                Text("Automatic Skipping")
+            } footer: {
+                Text("Choose which segments skip automatically.")
+            }
+            .disabled(!settings.skipIntroEnabled)
+
+            Section {
                 toggle("Touch gestures",
                        "Double tap the sides to skip, swipe up or down on the left for brightness and on the right for volume, swipe sideways to seek.",
                        isOn: $settings.gesturesEnabled)
@@ -118,6 +163,14 @@ struct PlayerSettingsView: View {
         .navigationTitle("Player")
         .toolbarBackground(NuvioTheme.background, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    /// PlaybackPlayerSettings.kt AutoSkipToggle.
+    private func autoSkipToggle(_ segment: AutoSkipSegment, _ title: String, _ subtitle: String) -> some View {
+        toggle(title, subtitle, isOn: Binding(
+            get: { settings.autoSkipSegments.contains(segment) },
+            set: { settings.setAutoSkip(segment, $0) }
+        ))
     }
 
     private func toggle(_ title: String, _ subtitle: String, isOn: Binding<Bool>) -> some View {

@@ -494,6 +494,8 @@ struct VLCVideoSurface: UIViewRepresentable {
 /// right third to skip, vertical swipes for brightness (left) and volume
 /// (right), horizontal swipe to seek, pull down from the top edge to close.
 /// Series get an Up Next card near the end (NextEpisodeEndPromptOverlay.kt).
+/// Anime episodes get Skip Intro / Recap / Ending from AniSkip
+/// (SkipIntroButton.kt, PlayerRuntimeControllerMetadata.kt updateActiveSkipInterval).
 struct StreamPlayerView: View {
     let stream: PlayableStream
     /// Set by the stream list: plays the next episode (opens its streams).
@@ -526,6 +528,10 @@ struct StreamPlayerView: View {
     @State private var upNextCountdown: Int?
     @State private var advancing = false
     @State private var autoFailureReported = false
+    // Skip intro
+    @State private var skipIntervals: [SkipInterval] = []
+    @State private var skipAutoHidden = false
+    @State private var autoSkippedKeys: Set<String> = []
     @Environment(\.dismiss) private var dismiss
 
     struct SeekRipple: Equatable {
@@ -582,6 +588,7 @@ struct StreamPlayerView: View {
         )
         .animation(.easeInOut(duration: 0.2), value: controlsVisible)
         .animation(.easeInOut(duration: 0.2), value: upNextVisible)
+        .animation(.easeInOut(duration: 0.2), value: skipButtonVisible)
         .animation(.easeInOut(duration: 0.15), value: ripple)
         .animation(.easeInOut(duration: 0.15), value: adjust)
         .animation(.easeInOut(duration: 0.15), value: toast)
@@ -590,6 +597,9 @@ struct StreamPlayerView: View {
         .task { await begin() }
         .task { await loadNextEpisode() }
         .task(id: upNextVisible) { await runUpNextCountdown() }
+        .task { await loadSkipIntervals() }
+        .task(id: activeSkip?.key) { await runSkipAutoHide() }
+        .onChange(of: activeSkip) { _, interval in autoSkipIfWanted(interval) }
         .onChange(of: controller.started) { _, started in
             if started {
                 controlsVisible = true
@@ -634,6 +644,10 @@ struct StreamPlayerView: View {
             if upNextVisible, let nextEpisode {
                 upNextCard(nextEpisode)
                     .transition(.move(edge: .trailing).combined(with: .opacity))
+            }
+            if skipButtonVisible, let activeSkip {
+                skipButton(activeSkip)
+                    .transition(.opacity)
             }
         }
     }
@@ -787,6 +801,92 @@ struct StreamPlayerView: View {
         }
         .padding(.trailing, 24)
         // Above the scrubber when the controls are up.
+        .padding(.bottom, controlsVisible ? 96 : 32)
+    }
+
+    // MARK: - Skip intro (SkipIntroButton.kt, SkipIntroVisibilityRules.kt)
+
+    /// Segments for this episode (PlayerRuntimeControllerObservers.kt
+    /// fetchSkipIntervals), when "Skip Intro" is on.
+    @MainActor private func loadSkipIntervals() async {
+        guard settings.skipIntroEnabled, let type = stream.contentType, let videoId = stream.videoId else { return }
+        let lookup = SkipLookup(contentType: type,
+                                contentId: stream.progress?.contentId ?? videoId,
+                                videoId: videoId,
+                                season: stream.progress?.season,
+                                episode: stream.progress?.episode)
+        let found = await SkipIntroService.shared.intervals(for: lookup)
+        guard !Task.isCancelled else { return }
+        skipIntervals = found
+    }
+
+    /// The segment playback is in (findActiveSkipInterval).
+    private var activeSkip: SkipInterval? {
+        guard controller.started, failureText == nil, !skipIntervals.isEmpty else { return nil }
+        return SkipIntroRules.active(in: skipIntervals, positionMs: Int64(controller.timeMs))
+    }
+
+    /// isSkipIntroButtonVisible: shown while in a segment; after 10 s it
+    /// hides and only comes back with the controls.
+    private var skipButtonVisible: Bool {
+        activeSkip != nil && !advancing && (!skipAutoHidden || controlsVisible)
+    }
+
+    /// The 10 s auto-hide, restarted for every new segment.
+    @MainActor private func runSkipAutoHide() async {
+        skipAutoHidden = false
+        guard activeSkip != nil else { return }
+        try? await Task.sleep(nanoseconds: SkipIntroRules.autoHideSeconds * 1_000_000_000)
+        guard !Task.isCancelled else { return }
+        skipAutoHidden = true
+    }
+
+    /// Automatic Skipping: once per segment, so seeking back into a skipped
+    /// intro shows the button instead of skipping again.
+    private func autoSkipIfWanted(_ interval: SkipInterval?) {
+        guard let interval, let segment = AutoSkipSegment(intervalType: interval.type),
+              settings.autoSkipSegments.contains(segment),
+              !autoSkippedKeys.contains(interval.key)
+        else { return }
+        autoSkippedKeys.insert(interval.key)
+        skip(interval)
+        showToast(interval.buttonLabel.replacingOccurrences(of: "Skip ", with: "Skipped "))
+    }
+
+    /// skipInterval: seek to the segment's end, capped to the video.
+    private func skip(_ interval: SkipInterval) {
+        let lengthMs = Int64(controller.lengthMs)
+        var target: Int64 = interval.endTime.isFinite && interval.endTime < 1_000_000
+            ? Int64(interval.endTime * 1000) : lengthMs
+        if lengthMs > 0 { target = min(target, lengthMs) }
+        controller.seek(toMs: target)
+        if controlsVisible { scheduleHide() }
+    }
+
+    private func skipButton(_ interval: SkipInterval) -> some View {
+        VStack {
+            Spacer()
+            HStack {
+                Button { skip(interval) } label: {
+                    HStack(spacing: 8) {
+                        Image(systemName: "forward.end.fill")
+                            .font(.system(size: 15, weight: .semibold))
+                        Text(interval.buttonLabel)
+                            .font(NuvioFont.inter(size: 15, weight: .semibold))
+                    }
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .background(.black.opacity(0.72), in: RoundedRectangle(cornerRadius: 12))
+                    .overlay { RoundedRectangle(cornerRadius: 12).stroke(.white.opacity(0.2), lineWidth: 1) }
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(interval.buttonLabel)
+                Spacer()
+            }
+        }
+        .padding(.leading, 24)
+        // Above the scrubber when the controls are up, like the Up Next card.
         .padding(.bottom, controlsVisible ? 96 : 32)
     }
 

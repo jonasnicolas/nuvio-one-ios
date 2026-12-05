@@ -22,15 +22,15 @@ Status key:
 
 | Status | Count |
 |---|---|
-| Done | 49 |
-| Partial | 7 |
-| Missing | 22 |
+| Done | 65 |
+| Partial | 3 |
+| Missing | 10 |
 | Blocked | 11 |
 | N/A | 8 |
 | **Total** | **97** |
 
 Main gaps that are not blocked: player depth in the addon (VLC) player
-(speed, aspect, gestures, Up Next, autoplay), skip intro, TMDB enrichment,
+(speed, aspect, gestures, Up Next, autoplay), TMDB enrichment,
 Home catalog management, and most of Settings (theme, player defaults,
 language, licenses, developer options).
 
@@ -47,33 +47,33 @@ on the addon player, since the CSV preconditions are addon content.
 | 2. Pause and resume playback | Done | Center play/pause button, `togglePlay()` (VLCPlayer.swift). | | |
 | 3. Seek forward 10 seconds | Done | `goforward.10` button, `jump(seconds: 10)`. | | |
 | 4. Seek backward 10 seconds | Done | `gobackward.10` button, `jump(seconds: -10)`. | | |
-| 5. Adjust playback speed | Missing | No speed control in the VLC player (no `player.rate` anywhere). Add a speed menu in the controls bar. | ui/screens/player/PlayerScreen.kt (speed dialog), PlaybackSpeedAwareAudioRenderer.kt, data/local/PlayerSettingsDataStore.kt | S |
+| 5. Adjust playback speed | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | ui/screens/player/PlayerScreen.kt (speed dialog), PlaybackSpeedAwareAudioRenderer.kt, data/local/PlayerSettingsDataStore.kt | S |
 | 6. Select audio track | Done | Speaker menu from `audioTrackNames`, `selectAudio`. | | |
 | 7. Enable subtitles | Done | Captions menu lists embedded tracks, `selectSubtitle`. | | |
 | 8. Disable subtitles | Done | Captions menu "Off". | | |
 | 9. Select external subtitle track | Done | "From addons" section: `SubtitleFetcher` queries every addon with a `subtitles` resource, added as a libVLC slave. | | |
-| 10. Adjust brightness (Mobile) | Missing | No vertical-swipe gesture; only a tap layer and swipe-down-to-close. The TV source has no touch gestures, so this is new iOS work (UIScreen.main.brightness). | none in source (TV app); ui/screens/player/PlayerOverlayScaffold.kt is the tap layer | S |
-| 11. Adjust volume (Mobile) | Missing | Same as 10; right-side swipe with MPVolumeView-backed system volume and an indicator. | none in source (TV app) | S |
+| 10. Adjust brightness (Mobile) | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | none in source (TV app); ui/screens/player/PlayerOverlayScaffold.kt is the tap layer | S |
+| 11. Adjust volume (Mobile) | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | none in source (TV app) | S |
 | 12. Buffer indicator display | Done | Loading view with stage text until first frame, spinner on `isBuffering` after. | | |
 | 13. Resume playback from last position | Done | `pendingResumeMs` applied once length is known; StreamsView shows "Resume from mm:ss". | | |
-| 14. Toggle aspect ratio | Missing | No aspect / zoom control (no `videoAspectRatio` / `scaleFactor`). Source modes: Fit, Crop, Stretch, Slight zoom. | ui/screens/player/PlayerAspectScaleUtils.kt, PlayerLetterboxMask.kt | S |
+| 14. Toggle aspect ratio | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | ui/screens/player/PlayerAspectScaleUtils.kt, PlayerLetterboxMask.kt | S |
 | 15. Controls auto-hide timeout | Done | `scheduleHide()` hides after 4 s while playing (CSV says 5 s). | | |
 
 ## Player - Skip Features
 
 | Case | Status | Notes | Source files | Size |
 |---|---|---|---|---|
-| 16. Skip intro with AniSkip | Missing | No skip-segment code at all. AniSkip (api.aniskip.com) is public; needs MAL id mapping as the repository does. | data/repository/SkipIntroRepository.kt, data/remote/api/SkipIntroApi.kt, ui/screens/player/SkipIntroButton.kt, SkipIntroVisibilityRules.kt | M |
-| 17. Skip intro with IntroDB | Blocked | Missing in Swift. The source reads the IntroDB base URL from `INTRODB_API_URL` in local.properties (empty upstream, falls back to localhost), so the endpoint has to come from the owner. Code would share the AniSkip chunk. | data/remote/api/SkipIntroApi.kt (IntroDbApi), SkipIntroRepository.kt, core/di/NetworkModule.kt | S once unblocked |
-| 18. Toggle skip intro setting | Missing | No setting. Belongs with 16. | ui/screens/settings/PlaybackPlayerSettings.kt (PlaybackSkipSegmentsSection), AnimeSkipSettingsScreen.kt, AnimeSkipSettingsViewModel.kt | S |
+| 16. Skip intro with AniSkip | Done | Build 49. `Features/Streams/SkipIntro.swift`: AniSkip v2 skip-times (op, ed, recap, mixed-op, mixed-ed), merged by category in priority order behind a `SkipSegmentProvider` protocol; Skip Intro / Skip Recap / Skip Ending button bottom left in the VLC player, 10 s auto-hide, back with the controls. MAL ids: the source uses Simkl (needs a Simkl client id), so the port uses the public ARM mapping API (arm.haglund.dev): mal: and kitsu: ids for any episode, IMDb / TMDB ids for season 1 only (no TVDB episode map for later seasons). A title ARM doesn't know is not anime and gets nothing. Not device-verified. | data/repository/SkipIntroRepository.kt, data/repository/SimklIdResolver.kt, data/remote/api/SkipIntroApi.kt, ui/screens/player/SkipIntroButton.kt, SkipIntroVisibilityRules.kt | |
+| 17. Skip intro with IntroDB | Blocked | `IntroDBProvider` stub in SkipIntro.swift (endpoint shape and response parser ported, `baseURL` nil so it never runs and makes no calls). The source reads the IntroDB base URL from `INTRODB_API_URL` in local.properties (empty upstream, falls back to localhost), so the endpoint has to come from the owner; then fill `baseURL` and write `intervals(for:)`. | data/remote/api/SkipIntroApi.kt (IntroDbApi), SkipIntroRepository.kt, core/di/NetworkModule.kt | S once unblocked |
+| 18. Toggle skip intro setting | Done | Build 49. Settings > Player: Skip Intro (default on) and Automatic Skipping for Intro / Opening, Recap, Outro / Ending (default off), the source's strings. End Credits is left out (IntroDB only). | | |
 | 19. Submit intro timestamp to IntroDB | Blocked | Missing in Swift and not implemented in the Kotlin source either (IntroDbApi is GET only). Needs the IntroDB endpoint and an IntroDB API key. | none in source | M |
 
 ## Player - Gestures
 
 | Case | Status | Notes | Source files | Size |
 |---|---|---|---|---|
-| 20. Double tap to skip forward | Missing | Tap layer only handles single tap (`onTapGesture`), no `count: 2` in VLCPlayer.swift. | none in source (TV app) | S |
-| 21. Double tap to skip backward | Missing | Same as 20. | none in source (TV app) | S |
+| 20. Double tap to skip forward | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | none in source (TV app) | S |
+| 21. Double tap to skip backward | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | none in source (TV app) | S |
 | 22. Slide to seek | Done | Scrubber Slider shows the target time while dragging and seeks on release. No thumbnail preview (source: ui/screens/player/PlayerSeekThumbs.kt). | | |
 | 23. Show controls on tap | Done | Clear tap layer above the libVLC drawable toggles controls. | | |
 
@@ -88,7 +88,7 @@ on the addon player, since the CSV preconditions are addon content.
 | 28. Install community addon | Missing | Depends on 27; install itself would reuse `AddonStore.add`. | none in source | S |
 | 29. Enable and disable addon | Done | Per-addon Toggle; `enabledAddons` feeds Home, search, streams, subtitles. | | |
 | 30. Install duplicate addon with same ID | Done | Refused with "That addon is already installed." (AddonError.duplicate). | | |
-| 31. Refresh addon list | Partial | Manifests refresh automatically when older than 6 h on load; no manual refresh button or pull to refresh in AddonsSettingsView. | ui/screens/addon/AddonManagerViewModel.kt (requestAddonSyncNow) | S |
+| 31. Refresh addon list | Done | Build 49. Settings > Addons "Refresh Addons" row and pull to refresh: `AddonStore.refresh()` refetches every manifest regardless of the 6 h TTL, keeps the cached copy for addons that fail and reports how many failed. | | |
 
 ## Trakt Integration
 
@@ -119,10 +119,10 @@ integration is L.
 | 41. Save playback position automatically | Done | Every 90 s while playing and on stop (`saveProgress`), synced via CloudSync when signed in. | | |
 | 42. Display continue watching section | Done | First Home rail, `WatchProgressStore.continueWatching` (HomeView.swift). | | |
 | 43. Resume from continue watching card | Done | Card opens the stream list for the saved episode; the player resumes at `resumeMs`. | | |
-| 44. Up next episode suggestion | Missing | No next-episode prompt in the VLC player (Up Next exists only for OneTube). Needs the next video from MetaDetail plus an end-of-episode overlay. | ui/screens/player/NextEpisodeEndPromptOverlay.kt, PlayerNextEpisodeRules.kt, PostPlayOverlay.kt, PlayerAutoplaySessionRules.kt | M |
+| 44. Up next episode suggestion | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | ui/screens/player/NextEpisodeEndPromptOverlay.kt, PlayerNextEpisodeRules.kt, PostPlayOverlay.kt, PlayerAutoplaySessionRules.kt | M |
 | 45. Clear watch progress for item | Done | Long press > "Remove from Continue Watching". | | |
 | 46. Progress percentage display | Done | Accent progress bar at `entry.fraction` on each card. | | |
-| 47. Continue watching limit (30 items) | Partial | Filter is a 30-day window, no item cap. Add `.prefix(30)`. (The Kotlin source caps recent progress at 300 items; the CSV asks for 30.) | ui/screens/home/HomeViewModelContinueWatching.kt | S |
+| 47. Continue watching limit (30 items) | Done | Build 49. Home shows at most 30 cards (`.prefix(30)`). The Kotlin source caps recent progress at 300 items; the CSV asks for 30. | | |
 
 ## Home Screen
 
@@ -131,7 +131,7 @@ integration is L.
 | 48. Display catalog rows from addons | Done | One rail per `showsOnHome` catalog, loaded three at a time (HomeView.swift). | | |
 | 49. Load featured content | Done | Modern hero with backdrop, clearlogo, meta chips (`heroItem`). | | |
 | 50. Navigate to content details | Done | Poster NavigationLink to MetaDetailsView. | | |
-| 51. Pull to refresh | Missing | No `.refreshable` on Home and `HomeViewModel.load()` has no force-reload path. | ui/screens/home/HomeViewModel.kt (refreshHomeCatalogsIfStale), HomeScreen.kt | S |
+| 51. Pull to refresh | Done | Build 49. `.refreshable` on Home: forced addon manifest refresh, then the rows reload in place (old rows stay until new ones arrive). | | |
 | 52. Display This Week section | Missing | Nothing in Swift. The TV source has no "This Week" Home row; its nearest equivalent is the Next Up / airing logic in Continue Watching. Could be built from Library series plus Cinemeta `videos` released in the last 7 days. | ui/screens/home/ContinueWatchingNextUpReconciliation.kt, ContinueWatchingAiringRules.kt, ContinueWatchingReleaseRefresh.kt | M |
 | 53. Toggle This Week section | Missing | Depends on 52 (one Settings toggle). | ui/screens/settings/LayoutHomeSettings.kt | S |
 | 54. Manage catalog visibility | Missing | No per-catalog on/off; only the manifest's `showInHome` is honoured. | ui/screens/addon/CatalogOrderScreen.kt, CatalogOrderViewModel.kt (toggleCatalogEnabled, disabledHomeCatalogKeys), core/sync/HomeCatalogSettingsSyncService.kt | M |
@@ -144,7 +144,7 @@ integration is L.
 | 56. Search for content by title | Done | Every searchable catalog of enabled addons, `search=` extra (SearchView.swift). | | |
 | 57. Display search results grid | Done | One poster rail per catalog. | | |
 | 58. Navigate to result details | Done | NavigationLink to MetaDetailsView. | | |
-| 59. Clear search query | Partial | Plain TextField with no clear (x) button; text can only be deleted by hand. | ui/screens/search/SearchScreen.kt | S |
+| 59. Clear search query | Done | Build 49. Clear (x) button in the search field while it has text; empties query and results, keeps focus. | | |
 | 60. Handle no results | Done | "No results." for queries of 2+ characters. | | |
 
 ## Content Details
@@ -167,7 +167,7 @@ integration is L.
 | Case | Status | Notes | Source files | Size |
 |---|---|---|---|---|
 | 71. Display available streams | Done | Grouped per addon, title / description, size, Cached / Torrent badges (StreamsView.swift). | | |
-| 72. Auto-select first stream | Missing | No auto-play setting or selector; the user always picks. | core/player/StreamAutoPlaySelector.kt, StreamAutoPlayPolicy.kt, ui/screens/stream/DirectAutoPlayWatchdogPolicy.kt, ui/screens/settings/PlaybackAutoPlaySettings.kt | M |
+| 72. Auto-select first stream | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | core/player/StreamAutoPlaySelector.kt, StreamAutoPlayPolicy.kt, ui/screens/stream/DirectAutoPlayWatchdogPolicy.kt, ui/screens/settings/PlaybackAutoPlaySettings.kt | M |
 | 73. Filter streams by provider | Done | "All" + one chip per addon / plugin group. | | |
 | 74. Select specific stream | Done | Tap opens the player (direct URL, TorBox, or external URL). | | |
 | 75. Handle no streams available | Done | "No streams found. Install a stream addon ..." message. | | |
@@ -179,7 +179,7 @@ integration is L.
 | 76. Change app theme | Missing | `NuvioTheme` is static (default "White" palette only); no theme picker. | ui/screens/settings/ThemeSettingsScreen.kt, ThemeSettingsViewModel.kt, ui/theme/ThemeColors.kt, domain/model/AppTheme.kt, data/local/ThemeDataStore.kt | M |
 | 77. Configure TMDB API key | Partial | A TMDB key field exists, but only in Settings > Plugins and only for id lookup; no TMDB settings page and no features turn on with it. | ui/screens/settings/TmdbSettingsScreen.kt, TmdbSettingsViewModel.kt, data/local/TmdbSettingsDataStore.kt | S |
 | 78. Change app language | Missing | All strings are hard-coded English; no String Catalog. Source ships ~35 locales in res/values-*. | app/src/main/res/values-*/strings.xml, ui/util/LanguageUtils.kt, core/util/AppLocaleContext.kt | L |
-| 79. Configure player default settings | Missing | No player settings section (OneTube has its own; the addon player has none). Needs at least default speed, subtitle language, skip and autoplay switches. | ui/screens/settings/PlaybackSettingsScreen.kt, PlaybackPlayerSettings.kt, PlaybackSubtitleSettings.kt, PlaybackSettingsViewModel.kt, data/local/PlayerSettingsDataStore.kt | M |
+| 79. Configure player default settings | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | ui/screens/settings/PlaybackSettingsScreen.kt, PlaybackPlayerSettings.kt, PlaybackSubtitleSettings.kt, PlaybackSettingsViewModel.kt, data/local/PlayerSettingsDataStore.kt | M |
 | 80. Toggle TMDB enrichment | Missing | Depends on 70. | ui/screens/settings/TmdbSettingsScreen.kt (tmdb_enabled) | S |
 | 81. View legal information | Partial | About shows version and a "Based on Nuvio One (GPL-3.0)" link; no licenses / attributions screen (VLCKit, Inter, CryptoJS, solver JS). | ui/screens/settings/AboutScreen.kt, LicensesAttributionsScreen.kt | S |
 | 82. Access developer options | Missing | No debug / developer section. | ui/screens/settings/DebugSettingsScreen.kt, DebugSettingsViewModel.kt, DebugReportDialog.kt, core/diagnostics/DebugReport.kt | M |
@@ -215,7 +215,7 @@ integration is L.
 
 | Case | Status | Notes | Source files | Size |
 |---|---|---|---|---|
-| 95. Touch gesture controls | Partial | Tap toggles controls and swipe down closes; double tap seek, brightness / volume swipes are missing (cases 10, 11, 20, 21). | none in source (TV app) | S |
+| 95. Touch gesture controls | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | none in source (TV app) | S |
 | 96. Handle escape key on macOS | N/A | No Mac Catalyst target in project.yml (iOS only, device family 1,2). If wanted on iPad keyboards: Esc to close the player is S. | | |
 | 97. Orientation handling on iPad | Done | All four orientations allowed for iPad in project.yml; the player's controller is a `@StateObject` inside a fullScreenCover, so rotation keeps playback. Not yet device-verified. | | |
 
@@ -233,10 +233,10 @@ user value first.
    episode (44), auto-select first stream with a setting (72), and a
    Settings > Player page holding default speed, autoplay and subtitle
    language (79).
-3. **Skip intro via AniSkip** (M): segment fetch, Skip Intro button, and
+3. **Skip intro via AniSkip** (M, done in build 49): segment fetch, Skip Intro button, and
    the on/off setting (16, 18). IntroDB (17) plugs into the same code once
    the owner supplies the endpoint.
-4. **Home and search polish** (S each, one build): pull to refresh on Home
+4. **Home and search polish** (S each, one build; done in build 49): pull to refresh on Home
    with a forced manifest refresh, plus a refresh button in Settings >
    Addons (51, 31); clear button in the search field (59); cap Continue
    Watching at 30 (47).

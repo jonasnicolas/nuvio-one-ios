@@ -51,25 +51,46 @@ final class SearchViewModel: ObservableObject {
     }
 }
 
+/// The field has a clear (x) button while it holds text (SearchScreen.kt):
+/// it empties the query and the results and keeps the keyboard up.
 struct SearchView: View {
     @StateObject private var model = SearchViewModel()
+    @FocusState private var fieldFocused: Bool
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    TextField("", text: $model.query,
-                              prompt: Text("Search movies and shows").foregroundStyle(NuvioTheme.textTertiary))
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.search)
-                        .foregroundStyle(NuvioTheme.textPrimary)
-                        .padding(.horizontal, NuvioSpacing.lg)
-                        .frame(height: 48)
-                        .background(NuvioTheme.backgroundCard, in: RoundedRectangle(cornerRadius: 12))
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, NuvioSpacing.lg)
-                        .onChange(of: model.query) { _, _ in model.queryChanged() }
+                    HStack(spacing: NuvioSpacing.sm) {
+                        TextField("", text: $model.query,
+                                  prompt: Text("Search movies and shows").foregroundStyle(NuvioTheme.textTertiary))
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                            .submitLabel(.search)
+                            .focused($fieldFocused)
+                            .foregroundStyle(NuvioTheme.textPrimary)
+                        if !model.query.isEmpty {
+                            Button {
+                                model.query = ""
+                                fieldFocused = true
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                                    .font(.system(size: 18))
+                                    .foregroundStyle(NuvioTheme.textTertiary)
+                                    .frame(width: 32, height: 32)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel("Clear search")
+                        }
+                    }
+                    .padding(.leading, NuvioSpacing.lg)
+                    .padding(.trailing, model.query.isEmpty ? NuvioSpacing.lg : NuvioSpacing.sm)
+                    .frame(height: 48)
+                    .background(NuvioTheme.backgroundCard, in: RoundedRectangle(cornerRadius: 12))
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, NuvioSpacing.lg)
+                    .onChange(of: model.query) { _, _ in model.queryChanged() }
 
                     if model.isSearching && model.rows.isEmpty {
                         ProgressView().tint(NuvioTheme.textSecondary).padding(.horizontal, 20)

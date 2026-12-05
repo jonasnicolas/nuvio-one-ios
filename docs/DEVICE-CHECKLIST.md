@@ -283,3 +283,21 @@ device-verified.
 - [ ] With it on, the next episode starts on the same addon / quality group as the episode before
 - [ ] An auto-picked source that fails (for example a TorBox error) returns to the source list with the reason ("TorBox said: ..." kept as is)
 - [ ] After "Sources" from an auto-picked stream, the list stays (no second auto-play)
+
+### Build 49: Skip intro, Home refresh, search clear
+(Skip intro test title: Attack on Titan, Season 1 Episode 2, from Cinemeta; its opening runs in the first couple of minutes. Any episode from the Anime Kitsu addon works too.)
+- [ ] Settings > Player shows "Skip Segments" (Skip Intro, on) and "Automatic Skipping" (Intro / Opening, Recap, Outro / Ending, all off)
+- [ ] Attack on Titan S1 E2: during the opening a "Skip Intro" button shows bottom left; tapping it jumps to the end of the opening
+- [ ] Without tapping, the button hides after about 10 s; tapping the screen to show the controls brings it back while still in the opening
+- [ ] Near the end of the episode a "Skip Ending" button shows during the ending song (and "Skip Recap" on an episode that opens with a recap)
+- [ ] Automatic Skipping > Intro / Opening on: the opening skips by itself with a short "Skipped Intro" note; seeking back into it shows the button instead of skipping again
+- [ ] Skip Intro off in Settings > Player: no skip buttons on the same episode
+- [ ] A non-anime series episode (for example Breaking Bad S1 E1) and any movie show no skip button
+- [ ] Attack on Titan Season 2 from Cinemeta shows no skip button (later seasons need an episode map the port does not have yet; a photo if a button shows at the wrong time)
+- [ ] X and "Sources" still work while a skip button is showing
+- [ ] Home: pull down from the top shows the spinner, the rows reload in place (no blank skeletons), and Continue Watching stays
+- [ ] Settings > Addons has "Refresh Addons"; tapping it shows a spinner, then "Addons refreshed just now"
+- [ ] Pull down on Settings > Addons also refreshes
+- [ ] With Wi-Fi off, Refresh Addons says how many addons couldn't be reached, and they still show their names and versions
+- [ ] Search: typing shows an x in the field; tapping it empties the field and the results, and the keyboard stays up
+- [ ] Continue Watching shows at most 30 cards (only checkable with more than 30 started titles)

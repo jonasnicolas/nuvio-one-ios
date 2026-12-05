@@ -45,6 +45,9 @@ final class AddonStore: ObservableObject {
     private let cacheKey = "addon_manifest_cache_v1"
     private let cacheTTL: TimeInterval = 6 * 60 * 60
     private var loadTask: Task<Void, Never>?
+    private var refreshTask: Task<Int, Never>?
+    /// When the last forced refresh finished (addon_refresh_done_subtitle).
+    @Published private(set) var lastRefresh: Date?
 
     var enabledAddons: [InstalledAddon] { addons.filter { $0.enabled && $0.manifest != nil } }
 
@@ -52,12 +55,30 @@ final class AddonStore: ObservableObject {
     /// refreshing stale or missing ones from the network.
     func load() async {
         if let loadTask { return await loadTask.value }
-        let task = Task { await performLoad() }
+        let task = Task { _ = await performLoad() }
         loadTask = task
         await task.value
     }
 
-    private func performLoad() async {
+    /// Fetches every installed addon's manifest again, whatever its age
+    /// (AddonManagerViewModel.kt requestAddonSyncNow; Home pull to refresh).
+    /// An addon that can't be reached keeps its cached manifest. Returns how
+    /// many addons could not be refreshed.
+    @discardableResult
+    func refresh() async -> Int {
+        if let refreshTask { return await refreshTask.value }
+        if let loadTask { await loadTask.value }
+        let task = Task { await performLoad(force: true) }
+        refreshTask = task
+        let failed = await task.value
+        refreshTask = nil
+        loadTask = Task {}
+        lastRefresh = Date()
+        return failed
+    }
+
+    @discardableResult
+    private func performLoad(force: Bool = false) async -> Int {
         let urls = (defaults.stringArray(forKey: urlsKey)) ?? Self.defaultURLs
         let enabled = defaults.dictionary(forKey: enabledKey) as? [String: Bool] ?? [:]
         let cache = defaults.dictionary(forKey: cacheKey) as? [String: [String: Any]] ?? [:]
@@ -71,22 +92,28 @@ final class AddonStore: ObservableObject {
             return addon
         }
         let now = Date().timeIntervalSince1970
+        var failed = 0
         await withTaskGroup(of: (String, Data?).self) { group in
             for addon in addons {
                 let fetchedAt = (cache[addon.id]?["fetchedAt"] as? Double) ?? 0
-                guard addon.manifest == nil || now - fetchedAt > cacheTTL else { continue }
+                guard force || addon.manifest == nil || now - fetchedAt > cacheTTL else { continue }
                 let id = addon.id
                 let url = addon.url(path: "manifest")
                 group.addTask { (id, url == nil ? nil : await AddonClient.fetchData(url!)) }
             }
             for await (id, data) in group {
                 guard let data, let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-                      let index = addons.firstIndex(where: { $0.id == id }) else { continue }
-                addons[index].manifest = AddonManifest(json: json, addonURL: id)
+                      let manifest = AddonManifest(json: json, addonURL: id),
+                      let index = addons.firstIndex(where: { $0.id == id }) else {
+                    failed += 1
+                    continue
+                }
+                addons[index].manifest = manifest
                 storeCache(id: id, json: json)
             }
         }
         isLoaded = true
+        return failed
     }
 
     /// Installs an addon by its manifest URL (stremio:// accepted).

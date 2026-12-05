@@ -31,7 +31,16 @@ final class HomeViewModel: ObservableObject {
         return rows.first?.items.first
     }
 
-    func load() async {
+    /// Pull to refresh (HomeViewModel.kt refreshHomeCatalogsIfStale, forced):
+    /// fetches every addon manifest again, then reloads the rows. The rows on
+    /// screen stay until the new ones are in, so the page doesn't blank out.
+    func refresh() async {
+        guard !isLoading else { return }
+        await store.refresh()
+        await load(keepingRows: true)
+    }
+
+    func load(keepingRows: Bool = false) async {
         guard !isLoading else { return }
         isLoading = true
         errorMessage = nil
@@ -46,19 +55,39 @@ final class HomeViewModel: ObservableObject {
             isLoading = false
             return
         }
-        rows = catalogs.map { CatalogRow(catalog: $0, title: Self.title(for: $0)) }
+        let keep = keepingRows && !rows.isEmpty
+        var fresh = catalogs.map { CatalogRow(catalog: $0, title: Self.title(for: $0)) }
+        if !keep { rows = fresh }
         // MAX_CATALOG_LOAD_CONCURRENCY = 3: load in batches of three, in order.
         var index = 0
         while index < catalogs.count {
             let batch = Array(catalogs[index..<min(index + 3, catalogs.count)])
+            var loaded: [String: [MetaPreview]] = [:]
             await withTaskGroup(of: (String, [MetaPreview]).self) { group in
                 for catalog in batch {
                     guard let addon = store.addon(withID: catalog.addonURL) else { continue }
                     group.addTask { (catalog.key, await AddonClient.catalog(catalog, addon: addon)) }
                 }
-                for await (key, items) in group { apply(key: key, items: items, append: false) }
+                for await result in group {
+                    loaded[result.0] = result.1
+                    if !keep { apply(key: result.0, items: result.1, append: false) }
+                }
+            }
+            for position in fresh.indices {
+                if let items = loaded[fresh[position].id] {
+                    fresh[position] = Self.applied(items, to: fresh[position], append: false)
+                }
             }
             index += 3
+        }
+        if keep {
+            // Catalogs that never answered stay as they were on screen.
+            for position in fresh.indices where fresh[position].isLoading {
+                if let old = rows.first(where: { $0.id == fresh[position].id }), !old.items.isEmpty {
+                    fresh[position] = old
+                }
+            }
+            rows = fresh
         }
         rows.removeAll { !$0.isLoading && $0.items.isEmpty }
         if rows.isEmpty { errorMessage = "The installed addons returned no titles." }
@@ -76,7 +105,11 @@ final class HomeViewModel: ObservableObject {
 
     private func apply(key: String, items: [MetaPreview], append: Bool) {
         guard let index = rows.firstIndex(where: { $0.id == key }) else { return }
-        var row = rows[index]
+        rows[index] = Self.applied(items, to: rows[index], append: append)
+    }
+
+    private static func applied(_ items: [MetaPreview], to original: CatalogRow, append: Bool) -> CatalogRow {
+        var row = original
         let known = Set(row.items.map(\.id))
         let fresh = items.filter { !known.contains($0.id) }
         row.items = append ? row.items + fresh : items
@@ -84,7 +117,7 @@ final class HomeViewModel: ObservableObject {
         // hasMore = supportsSkip && rawCount > 0; nextSkip = skip + rawCount.
         row.hasMore = row.catalog.supportsSkip && !items.isEmpty && (!append || !fresh.isEmpty)
         row.nextSkip += items.count
-        rows[index] = row
+        return row
     }
 
     /// Catalog name, first letter capitalised, with the type suffix
@@ -123,6 +156,7 @@ struct HomeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+            .refreshable { await Task { await model.refresh() }.value }
             .background(NuvioTheme.background)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: MetaPreview.self) { item in
@@ -313,7 +347,9 @@ struct HomeView: View {
 
     @ViewBuilder
     private func continueWatching(padding: CGFloat) -> some View {
-        let entries = progress.continueWatching
+        // Capped at 30 cards (release test case 47; the source keeps up to
+        // 300 recent entries, HomeViewModelContinueWatching.kt CW_MAX_RECENT_PROGRESS_ITEMS).
+        let entries = Array(progress.continueWatching.prefix(30))
         if !entries.isEmpty {
             railHeader("Continue Watching", padding: padding)
             ScrollView(.horizontal, showsIndicators: false) {
