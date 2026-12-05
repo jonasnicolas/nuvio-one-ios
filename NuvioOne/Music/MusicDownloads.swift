@@ -109,6 +109,8 @@ final class MusicDownloads: ObservableObject {
             states[item.id] = .failed("This track can't be downloaded.")
             return
         }
+        // WebDAV files need the server's Basic auth header.
+        headers.merge(MusicWebDav.shared.headers(for: source)) { current, _ in current }
         var request = URLRequest(url: source)
         for (key, value) in headers { request.setValue(value, forHTTPHeaderField: key) }
         do {

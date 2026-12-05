@@ -234,3 +234,13 @@ device-verified.
 - [ ] Locked (parental) channels never appear in the Multiview picker
 - [ ] "Open in player" opens the focused channel in the normal player; the player's Multiview button returns to Multiview
 - [ ] The close button (top) is always visible and closes Multiview
+
+### Build 46: Music WebDAV and local files
+- [ ] Music has tabs Home, Search, Library, Local, WebDAV, Navidrome (the strip scrolls if it doesn't fit)
+- [ ] WebDAV: enter a server URL (https), username and password > Connect; it lists the root folder ("N folders · M tracks")
+- [ ] Tapping a folder opens it; Back goes up; tapping a track plays the folder from it; "Play folder" and "Shuffle" work
+- [ ] OGG / Opus files show greyed out with "… can't play on iPad"
+- [ ] Long-press a WebDAV track > Download; it then plays with Wi-Fi off
+- [ ] Local: "Choose your music folder" > pick a folder in Files; Scan lists the songs with titles, artists and artwork
+- [ ] Artists and Albums views group them; Play all / Shuffle work; after relaunching, the list shows at once
+- [ ] A plain http:// WebDAV server that refuses to connect is worth a photo (iOS may block unencrypted servers)

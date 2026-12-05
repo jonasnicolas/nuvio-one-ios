@@ -77,7 +77,8 @@ final class MusicPlayer: ObservableObject {
 
     /// Start a radio from one track (RDAMVM + videoId).
     func startRadio(from item: MusicItem) {
-        guard let videoId = item.videoId else { return }
+        // WebDAV and local files have no YouTube radio.
+        guard let videoId = item.videoId, !item.isWebDav, !item.isLocalFile else { return }
         play([item], from: "Radio")
         Task {
             let radio = await MusicClient.radio(videoId: videoId)
@@ -122,7 +123,8 @@ final class MusicPlayer: ObservableObject {
         } else if repeatMode == .all, !queue.isEmpty {
             index = 0
             loadCurrent()
-        } else if let seed = current?.videoId, radioSeed != seed, current?.isNavidrome == false {
+        } else if let seed = current?.videoId, radioSeed != seed, current?.isNavidrome == false,
+                  current?.isWebDav == false, current?.isLocalFile == false {
             radioSeed = seed
             Task {
                 let radio = await MusicClient.radio(videoId: seed)
@@ -195,8 +197,21 @@ final class MusicPlayer: ObservableObject {
         updateNowPlaying()
         // Play order (the source's): a completed download first, then
         // a direct stream, then resolve.
-        if let direct = MusicDownloads.shared.localURL(for: item) ?? item.streamURL {
-            player.replaceCurrentItem(with: AVPlayerItem(url: direct))
+        if item.isLocalFile, LocalMusic.shared.fileURL(for: item) == nil {
+            isLoading = false
+            errorMessage = "This file is no longer in your music folder."
+            return
+        }
+        if let direct = MusicDownloads.shared.localURL(for: item) ?? LocalMusic.shared.fileURL(for: item) ?? item.streamURL {
+            // WebDAV streams carry the server's Basic auth header
+            // (MusicWebDav.headersFor in the source).
+            let headers = direct.isFileURL ? [:] : MusicWebDav.shared.headers(for: direct)
+            if headers.isEmpty {
+                player.replaceCurrentItem(with: AVPlayerItem(url: direct))
+            } else {
+                let asset = AVURLAsset(url: direct, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
+                player.replaceCurrentItem(with: AVPlayerItem(asset: asset))
+            }
             try? AVAudioSession.sharedInstance().setActive(true)
             player.play()
             isLoading = false

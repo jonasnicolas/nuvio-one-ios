@@ -98,10 +98,13 @@ final class MusicHomeModel: ObservableObject {
     }
 }
 
-/// Music section: Home / Search / Library tabs, browse pages, a mini
-/// player and the Now Playing screen.
+/// Music section: Home / Search / Library tabs, the sources (Local files,
+/// WebDAV and Navidrome, in the source's MusicSidebar order), browse
+/// pages, a mini player and the Now Playing screen.
 struct MusicView: View {
-    enum Tab: String, CaseIterable { case home = "Home", search = "Search", library = "Library", navidrome = "Navidrome" }
+    enum Tab: String, CaseIterable {
+        case home = "Home", search = "Search", library = "Library", local = "Local", webdav = "WebDAV", navidrome = "Navidrome"
+    }
 
     @StateObject private var model = MusicHomeModel()
     @ObservedObject private var player = MusicPlayer.shared
@@ -119,6 +122,8 @@ struct MusicView: View {
                     case .home: home
                     case .search: search
                     case .library: MusicLibraryView()
+                    case .local: LocalMusicView()
+                    case .webdav: WebDavView()
                     case .navidrome: NavidromeView()
                     }
                 }
@@ -143,20 +148,24 @@ struct MusicView: View {
                 .font(Aurora.font(26, .bold))
                 .foregroundStyle(Aurora.text)
                 .padding(.trailing, 12)
-            ForEach(Tab.allCases, id: \.self) { item in
-                Button {
-                    tab = item
-                } label: {
-                    Text(item.rawValue)
-                        .font(Aurora.font(14, tab == item ? .semibold : .regular))
-                        .foregroundStyle(tab == item ? Aurora.background : Aurora.text)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 7)
-                        .background(tab == item ? Aurora.accent : Aurora.surfaceRaised, in: Capsule())
+            // Scrolls when the tabs don't fit (portrait iPhone).
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Tab.allCases, id: \.self) { item in
+                        Button {
+                            tab = item
+                        } label: {
+                            Text(item.rawValue)
+                                .font(Aurora.font(14, tab == item ? .semibold : .regular))
+                                .foregroundStyle(tab == item ? Aurora.background : Aurora.text)
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 7)
+                                .background(tab == item ? Aurora.accent : Aurora.surfaceRaised, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
-                .buttonStyle(.plain)
             }
-            Spacer()
         }
         .padding(.horizontal, 26)
         .padding(.vertical, 14)
@@ -294,12 +303,18 @@ struct MusicRow: View {
         .contextMenu {
             if item.isPlayable {
                 Button("Play next") { player.playNext(item) }
-                Button("Start radio") { player.startRadio(from: item) }
+                // WebDAV and local files have no YouTube radio.
+                if !item.isWebDav && !item.isLocalFile {
+                    Button("Start radio") { player.startRadio(from: item) }
+                }
                 Button(library.isLiked(item) ? "Remove from Liked" : "Like") { library.toggleLike(item) }
-                if MusicDownloads.shared.isDownloaded(item) {
-                    Button("Remove download", role: .destructive) { MusicDownloads.shared.remove(item) }
-                } else {
-                    Button("Download") { MusicDownloads.shared.download([item]) }
+                // Local files are already on the device.
+                if !item.isLocalFile {
+                    if MusicDownloads.shared.isDownloaded(item) {
+                        Button("Remove download", role: .destructive) { MusicDownloads.shared.remove(item) }
+                    } else {
+                        Button("Download") { MusicDownloads.shared.download([item]) }
+                    }
                 }
             }
         }
@@ -563,7 +578,9 @@ struct NowPlayingView: View {
                     if let item = player.current {
                         chip(library.isLiked(item) ? "Liked" : "Like", library.isLiked(item) ? "heart.fill" : "heart",
                              on: library.isLiked(item)) { library.toggleLike(item) }
-                        chip("Radio", "dot.radiowaves.left.and.right", on: false) { player.startRadio(from: item) }
+                        if !item.isWebDav && !item.isLocalFile {
+                            chip("Radio", "dot.radiowaves.left.and.right", on: false) { player.startRadio(from: item) }
+                        }
                     }
                     chip(player.shuffle ? "Shuffle on" : "Shuffle", "shuffle", on: player.shuffle) { player.toggleShuffle() }
                     chip(player.repeatMode == .off ? "Repeat" : player.repeatMode == .all ? "Repeat all" : "Repeat one",
