@@ -312,6 +312,24 @@ Migrations are applied by lil Joos (runs Jonas's Supabase dashboard).
   credentials from Jonas). Next in plan order: P3 Live TV depth (Stalker
   portals in progress, then catch-up).
 
+## 4j. Update, builds 42-44, 2026-12-05 (P3 Live TV depth)
+
+- 42: Stalker / Ministra portals (LiveTV/StalkerClient.swift actor,
+  StalkerWire, StalkerModels; Settings form; create_link at play time;
+  now/next from get_epg_info). libVLC can't send the portal's Cookie /
+  Authorization to the stream, so portals needing those on the stream
+  itself may not play. Portal VOD / series / archive not ported.
+- 43: catch-up for Xtream and M3U (LiveTV/CatchupURLBuilder.swift = full
+  CatchupUrlBuilder.kt, M3U catchup attributes, Xtream tv_archive, server
+  zone from server_info / ZoneFinder rules). Guide grid starts 6 h back
+  on catch-up sources; past shows replay with fallbacks; "Back to live".
+- 44: parental PIN (ParentalControls.kt): Keychain PIN, adult-name
+  auto-lock (default on), manual group locks via long-press, session
+  unlocks; locked channels leave All / Favorites / Recent / search.
+- Next in plan order: P3 multiview (multiview/*.kt, ~3.8k lines; several
+  libVLC players on iPad), recordings are limited by iOS background rules
+  (scope later); then P4 Music depth, P5 Sports depth.
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
