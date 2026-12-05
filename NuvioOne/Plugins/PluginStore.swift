@@ -102,6 +102,24 @@ final class PluginStore: ObservableObject {
         _ = try await download(manifestURL: repo.url, repoId: repo.id, keepToggles: toggles)
     }
 
+    /// Developer options > Re-download plugin code: deletes the stored
+    /// scraper scripts and fetches every repository again (toggles kept).
+    /// Returns how many repositories failed.
+    @discardableResult
+    func redownloadAllCode() async -> Int {
+        try? FileManager.default.removeItem(at: Self.codeDirectory)
+        try? FileManager.default.createDirectory(at: Self.codeDirectory, withIntermediateDirectories: true)
+        var failed = 0
+        for repo in repos {
+            do {
+                try await refresh(repo)
+            } catch {
+                failed += 1
+            }
+        }
+        return failed
+    }
+
     func remove(_ repo: PluginRepo) {
         for scraper in scrapers(in: repo) { try? FileManager.default.removeItem(at: Self.codeURL(scraper.id)) }
         scrapers.removeAll { $0.repoId == repo.id }

@@ -284,8 +284,14 @@ enum TMDBClient {
 
     /// GET; nil without a key, on any network error or a non-2xx status.
     static func fetch(path: String, query: [URLQueryItem], key: String) async -> Data? {
-        guard !key.isEmpty, let urlRequest = TMDBClient.request(path: path, query: query, key: key),
-              let result = try? await URLSession.shared.data(for: urlRequest),
+        guard !key.isEmpty, let urlRequest = TMDBClient.request(path: path, query: query, key: key) else { return nil }
+        let started = Date()
+        let result = try? await URLSession.shared.data(for: urlRequest)
+        if let url = urlRequest.url {
+            // Developer options > Network logging (host and status only).
+            DebugLog.shared.network(url, status: (result?.1 as? HTTPURLResponse)?.statusCode ?? 0, started: started)
+        }
+        guard let result,
               let http = result.1 as? HTTPURLResponse, (200..<300).contains(http.statusCode)
         else { return nil }
         return result.0
@@ -338,6 +344,14 @@ actor TMDBCache {
         inFlight[cacheKey] = nil
         if let result { remember(result, for: cacheKey) }
         return result
+    }
+
+    /// Developer options > Clear TMDB cache: memory and Caches/tmdb.
+    func clear() {
+        memory.removeAll()
+        if let directory = Self.directory {
+            try? FileManager.default.removeItem(at: directory)
+        }
     }
 
     private func remember(_ data: Data, for cacheKey: String) {

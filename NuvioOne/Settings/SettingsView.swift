@@ -4,6 +4,8 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var settings: SettingsStore
+    /// Redraws this screen (tint, backgrounds) when the theme changes.
+    @ObservedObject private var themeStore = ThemeStore.shared
     @State private var showSignIn = false
 
     /// The real bundle version + build number, so a tester can always
@@ -35,6 +37,7 @@ struct SettingsView: View {
                 }
 
                 Section("Sections") {
+                    NavigationLink("Appearance") { AppearanceSettingsView() }
                     NavigationLink("Home") { HomeSettingsView() }
                     NavigationLink("Player") { PlayerSettingsView() }
                     NavigationLink("Addons") { AddonsSettingsView() }
@@ -60,6 +63,8 @@ struct SettingsView: View {
                     Link(destination: URL(string: "https://github.com/zoga2o3-ops/Nuvio-One")!) {
                         LabeledContent("Based on", value: "Nuvio One (GPL-3.0)")
                     }
+                    NavigationLink("Licenses & Attribution") { LicensesView() }
+                    NavigationLink("Developer options") { DeveloperOptionsView() }
                 }
             }
             .foregroundStyle(NuvioTheme.textPrimary)

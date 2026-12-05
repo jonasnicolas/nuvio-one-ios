@@ -11,22 +11,28 @@ extension Color {
     }
 }
 
-/// The default "White" theme, resolved exactly as a fresh install of the
-/// Android app shows it. Sources: ui/theme/ThemeColors.kt (White palette),
-/// ui/theme/Color.kt (NuvioColorScheme), ui/theme/PrimitiveTokens.kt.
-/// Full citation trail in DESIGN-SPEC.md sections 1-2.
+/// App colors. Theme-dependent tokens (surfaces, accent, focus, selection)
+/// are computed and read the active palette chosen in Settings > Appearance
+/// (ThemeStore.swift); the rest are fixed, as in the source's
+/// NuvioColorScheme. Sources: ui/theme/Color.kt (NuvioColorScheme),
+/// ui/theme/ThemeColors.kt (palettes), ui/theme/PrimitiveTokens.kt.
+/// Full citation trail for the default "White" values in DESIGN-SPEC.md
+/// sections 1-2. A theme change re-renders the shell through RootView,
+/// which observes ThemeStore.shared.
 enum NuvioTheme {
-    // Surfaces
-    static let background = Color(hex: 0x0D0D0D)
-    static let backgroundElevated = Color(hex: 0x1A1A1A)
-    static let backgroundCard = Color(hex: 0x222222)
-    static let surface = Color(hex: 0x1E1E1E)
-    static let surfaceVariant = Color(hex: 0x2D2D2D)
-    static let panel = Color(hex: 0x1A1A1A)
+    private static var colors: NuvioColorSet { ThemeStore.activeColors }
+
+    // Surfaces (palette; AMOLED mode turns them pure black)
+    static var background: Color { colors.background }
+    static var backgroundElevated: Color { colors.backgroundElevated }
+    static var backgroundCard: Color { colors.backgroundCard }
+    static var surface: Color { colors.surface }
+    static var surfaceVariant: Color { colors.surfaceVariant }
+    static var panel: Color { colors.panel }
     static let overlay = Color(hex: 0x000000, alpha: 0.85)
-    static let field = Color(hex: 0x222222)
-    static let menu = Color(hex: 0x1E1E1E)
-    static let modal = Color(hex: 0x1A1A1A)
+    static var field: Color { colors.field }
+    static var menu: Color { colors.menu }
+    static var modal: Color { colors.modal }
     static let playerOverlay = Color(hex: 0x000000, alpha: 0.80)
 
     // Brand / primary (theme-independent)
@@ -34,10 +40,10 @@ enum NuvioTheme {
     static let primaryVariant = Color(hex: 0x6F6F6F)
     static let onPrimary = Color(hex: 0xFFFFFF)
 
-    // Accent (the White theme's "secondary")
-    static let accent = Color(hex: 0xF5F5F5)
-    static let accentVariant = Color(hex: 0xE0E0E0)
-    static let onAccent = Color(hex: 0x111111)
+    // Accent (the theme's "secondary")
+    static var accent: Color { colors.accent }
+    static var accentVariant: Color { colors.accentVariant }
+    static var onAccent: Color { colors.onAccent }
 
     // Text
     static let textPrimary = Color(hex: 0xFFFFFF)
@@ -49,33 +55,33 @@ enum NuvioTheme {
 
     // Borders and dividers
     static let border = Color(hex: 0x333333)
-    static let borderFocused = Color(hex: 0xFFFFFF)
+    static var borderFocused: Color { colors.focusRing }
     static let borderMuted = Color(hex: 0x333333, alpha: 0.58)
     static let divider = Color(hex: 0x333333)
 
     // Focus and selection
-    static let focusRing = Color(hex: 0xFFFFFF)
-    static let focusBackground = Color(hex: 0x303030)
+    static var focusRing: Color { colors.focusRing }
+    static var focusBackground: Color { colors.focusBackground }
     static let focusContent = Color(hex: 0xFFFFFF)
     static let focusScrim = Color(hex: 0x000000, alpha: 0.32)
-    static let selectionBackground = Color(hex: 0xF5F5F5)
-    static let selectionForeground = Color(hex: 0x111111)
-    static let selectionBorder = Color(hex: 0xE0E0E0)
-    static let selectionMutedBackground = Color(hex: 0x303030)
+    static var selectionBackground: Color { colors.accent }
+    static var selectionForeground: Color { colors.onAccent }
+    static var selectionBorder: Color { colors.accentVariant }
+    static var selectionMutedBackground: Color { colors.focusBackground }
     static let selectionMutedForeground = Color(hex: 0xFFFFFF)
 
     // Scrims and media
     static let scrim = Color(hex: 0x000000, alpha: 0.62)
     static let imageScrim = Color(hex: 0x000000, alpha: 0.58)
     static let videoControlsScrim = Color(hex: 0x000000, alpha: 0.72)
-    static let posterFallback = Color(hex: 0x222222)
+    static var posterFallback: Color { colors.backgroundCard }
     static let glassPanelTop = Color(hex: 0x4A4F59, alpha: 0.84)
     static let glassPanelMiddle = Color(hex: 0x3F454F, alpha: 0.80)
     static let glassPanelBottom = Color(hex: 0x40474F, alpha: 0.78)
-    static let glow = Color(hex: 0xFFFFFF, alpha: 0.32)
+    static var glow: Color { colors.glow }
 
     // Disabled
-    static let disabledContainer = Color(hex: 0x2D2D2D, alpha: 0.42)
+    static var disabledContainer: Color { colors.disabledContainer }
     static let disabledContent = Color(hex: 0x4D4D4D)
     static let disabledBorder = Color(hex: 0x333333, alpha: 0.48)
     static let disabledOverlay = Color(hex: 0x000000, alpha: 0.42)

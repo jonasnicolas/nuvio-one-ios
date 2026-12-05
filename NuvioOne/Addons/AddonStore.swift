@@ -180,6 +180,14 @@ final class AddonStore: ObservableObject {
         defaults.set(states, forKey: enabledKey)
     }
 
+    /// Developer options > Clear addon manifest cache: forgets every cached
+    /// manifest and fetches them again. Returns how many addons failed.
+    @discardableResult
+    func clearManifestCache() async -> Int {
+        defaults.removeObject(forKey: cacheKey)
+        return await refresh()
+    }
+
     private func storeCache(id: String, json: [String: Any]) {
         var cache = defaults.dictionary(forKey: cacheKey) as? [String: [String: Any]] ?? [:]
         // Round-trip through JSON so only plist-safe values are stored.

@@ -346,3 +346,26 @@ device-verified.
 - [ ] Close and reopen a details page you already opened: TMDB parts show at once (cached), also after relaunching the app
 - [ ] Airplane mode (or a wrong key) with enrichment on: details still open with the addon data, no error, nothing hangs
 - [ ] Plugins still find streams with the key set only in Settings > TMDB (a plugin that needs a TMDB key)
+
+### Build 52: Themes, licenses, developer options
+- [ ] Settings > Sections starts with "Appearance"; it shows a Color Theme row: Custom, White, Crimson, Ocean, Violet, Emerald, Amber, Rose, with a check on White on a fresh install
+- [ ] Tap Crimson: the Settings switches turn red at once, the sidebar's selected icon (or the bottom bar's) turns red, and the check moves to Crimson
+- [ ] Go to Home: the hero buttons, selection highlights and progress bars use the red accent; Ocean and Violet also tint the background slightly
+- [ ] Quit and relaunch the app: the chosen theme is still applied from the first screen
+- [ ] Tap Custom: a sheet with a color picker, a hex field and a preview opens; type #3DDC84 then Return: the preview turns green; "Save theme" applies it and Custom is checked
+- [ ] Custom with a very light color (#FFF59D): text on accent buttons turns black and stays readable
+- [ ] AMOLED Mode on: backgrounds turn pure black; "Pure Black Surfaces" appears and, when on, cards and panels turn black too; off again restores them
+- [ ] "Reset to default theme" brings back White with AMOLED off
+- [ ] Back to White: the app looks exactly as in build 51
+- [ ] Settings > About shows "Licenses & Attribution" and "Developer options" under "Based on"
+- [ ] Licenses & Attribution lists App license, Bundled code (MobileVLCKit, SmartTube and MediaServiceCore, yt-dlp ejs solver, meriyah, astring, crypto-js, Inter) and Data and services
+- [ ] Each Bundled code entry opens a page with its full license text (GPL-3.0 for the app, LGPL-2.1 for MobileVLCKit, SIL Open Font License for Inter); no entry says "The license text is missing from this build"
+- [ ] A license page's link opens the project's website in Safari
+- [ ] Developer options > Debug report shows a report with a Report ID, app version, device, addons (hosts only) and no email address, addon URL path or key
+- [ ] The share button offers the report to Mail / Notes / Files; "Copy" puts it on the clipboard
+- [ ] Network logging on, open Home: "Logged requests" goes up when you come back; the debug report's NETWORK LOG lists hosts with HTTP status and ms; "Clear network log" empties it
+- [ ] "Clear addon manifest cache": Home still loads its catalogs afterwards; the footer says "Addon manifests reloaded"
+- [ ] "Clear TMDB cache" (with TMDB enrichment on): its size drops to Zero KB; reopening a title loads TMDB data again
+- [ ] "Clear image cache": posters reload when Home is opened again
+- [ ] "Clear Live TV caches": Live TV reloads channels from the provider on its next refresh, and channels still play
+- [ ] With a plugin repository installed, "Re-download plugin code": plugins still find streams afterwards and their on / off switches are unchanged

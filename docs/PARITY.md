@@ -22,17 +22,15 @@ Status key:
 
 | Status | Count |
 |---|---|
-| Done | 72 |
-| Partial | 1 |
-| Missing | 5 |
+| Done | 75 |
+| Partial | 0 |
+| Missing | 3 |
 | Blocked | 11 |
 | N/A | 8 |
 | **Total** | **97** |
 
-Main gaps that are not blocked: player depth in the addon (VLC) player
-(speed, aspect, gestures, Up Next, autoplay)
-and most of Settings (theme, player defaults,
-language, licenses, developer options).
+Main gaps that are not blocked: community addons (27, 28) and app
+language (78).
 
 The addon player is `Features/Streams/VLCPlayer.swift` (`StreamPlayerView`,
 `VLCPlayerController`). OneTube uses a separate AVKit player
@@ -176,13 +174,13 @@ integration is L.
 
 | Case | Status | Notes | Source files | Size |
 |---|---|---|---|---|
-| 76. Change app theme | Missing | `NuvioTheme` is static (default "White" palette only); no theme picker. | ui/screens/settings/ThemeSettingsScreen.kt, ThemeSettingsViewModel.kt, ui/theme/ThemeColors.kt, domain/model/AppTheme.kt, data/local/ThemeDataStore.kt | M |
+| 76. Change app theme | Done | Build 52. Settings > Appearance (AppearanceSettingsView.swift, Theme/ThemeStore.swift): the source's non-supporter themes Custom (single color, picker + hex), White, Crimson, Ocean, Violet, Emerald, Amber, Rose with their full palettes (accent, focus, surfaces), plus AMOLED Mode and Pure Black Surfaces; saved locally and applied app-wide (NuvioTheme colors are computed from ThemeStore; RootView redraws). Not ported: supporter themes and gradient custom themes (Nuvio membership), settings style, launcher artwork, ambient mode, font picker (only Inter bundled); the theme is not synced. Not device-verified. | ui/screens/settings/ThemeSettingsScreen.kt, ThemeSettingsViewModel.kt, ui/theme/ThemeColors.kt, domain/model/AppTheme.kt, data/local/ThemeDataStore.kt | |
 | 77. Configure TMDB API key | Done | Build 51. Settings > TMDB: one shared key (API key v3 or API Read Access Token v4, sent as Bearer), "Check key", moved over from the old Settings > Plugins key on first launch; Settings > Plugins edits the same key. The source builds its key in and has no field. | ui/screens/settings/TmdbSettingsScreen.kt, TmdbSettingsViewModel.kt, data/local/TmdbSettingsDataStore.kt | |
 | 78. Change app language | Missing | All strings are hard-coded English; no String Catalog. Source ships ~35 locales in res/values-*. | app/src/main/res/values-*/strings.xml, ui/util/LanguageUtils.kt, core/util/AppLocaleContext.kt | L |
 | 79. Configure player default settings | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | ui/screens/settings/PlaybackSettingsScreen.kt, PlaybackPlayerSettings.kt, PlaybackSubtitleSettings.kt, PlaybackSettingsViewModel.kt, data/local/PlayerSettingsDataStore.kt | M |
 | 80. Toggle TMDB enrichment | Done | Build 51. Settings > TMDB: "Enable TMDB Enrichment" (default off, as in the source), "Enable on Modern Home", Language (the source's list), and the field switches Artwork, Basic Info, Details, Credits, Productions, Networks, Episodes, Trailers, More Like This, Collections; switches apply to an open details screen at once. Not ported: Enrich Continue Watching, Season Posters. | ui/screens/settings/TmdbSettingsScreen.kt (tmdb_enabled) | |
-| 81. View legal information | Partial | About shows version and a "Based on Nuvio One (GPL-3.0)" link; no licenses / attributions screen (VLCKit, Inter, CryptoJS, solver JS). | ui/screens/settings/AboutScreen.kt, LicensesAttributionsScreen.kt | S |
-| 82. Access developer options | Missing | No debug / developer section. | ui/screens/settings/DebugSettingsScreen.kt, DebugSettingsViewModel.kt, DebugReportDialog.kt, core/diagnostics/DebugReport.kt | M |
+| 81. View legal information | Done | Build 52. Settings > About > Licenses & Attribution (LicensesView.swift): app license (GPL-3.0, zoga2o3-ops / Nuvio One), bundled code with full texts in Resources/Licenses (MobileVLCKit LGPL-2.1, SmartTube / MediaServiceCore MIT (liskovsoft), yt-dlp ejs solver Unlicense, meriyah ISC, astring MIT, crypto-js MIT, Inter OFL-1.1) and data and service credits (TMDB, TorBox, Stremio addons, SponsorBlock, AniSkip / ARM, LRCLIB, sports APIs). Not device-verified. | ui/screens/settings/AboutScreen.kt, LicensesAttributionsScreen.kt | |
+| 82. Access developer options | Done | Build 52. Settings > About > Developer options (DeveloperOptionsView.swift, DebugReport.swift), a plain entry (the source shows Debug only in debug builds, no unlock gesture): redacted debug report (the source's DebugReport.kt fields that apply, plus a network log) shown, copied or shared instead of uploaded; Network logging switch (host, status, time of addon and TMDB requests); clear addon manifest cache, TMDB cache, image cache, Live TV channel and guide caches; re-download plugin code; build info. Not ported: member tier, account tab, sync code and Compose highlighter flags, fake library generator, manual sign-in, settings reset (would risk pushing an empty state through cloud sync). Not device-verified. | ui/screens/settings/DebugSettingsScreen.kt, DebugSettingsViewModel.kt, DebugReportDialog.kt, core/diagnostics/DebugReport.kt | |
 
 ## Plugin System
 
@@ -248,7 +246,7 @@ user value first.
 7. **This Week** (M, done in build 50): recently aired episodes of Library series, with its
    Settings toggle (52, 53). Pairs naturally with local mark-as-watched,
    the non-Trakt half of 37 / 38.
-8. **Settings completeness** (M): licenses and attributions screen (81),
+8. **Settings completeness** (M, done in build 52): licenses and attributions screen (81),
    developer options with a debug report (82), theme picker driving
    `NuvioTheme` (76).
 9. **Community addons** (M): browse and install from a curated list (27,

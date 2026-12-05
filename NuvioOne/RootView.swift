@@ -8,6 +8,11 @@ import UIKit
 /// TV-only, so the compact bar is the touch adaptation of the same rail).
 struct RootView: View {
     @EnvironmentObject private var auth: AuthService
+    /// Settings > Appearance: a theme change re-runs this body (NuvioTheme
+    /// colors are computed from ThemeStore), and the chrome below is keyed
+    /// on the revision so it redraws too. Sections are rebuilt whenever they
+    /// are switched to, so they pick the new colors up on their own.
+    @ObservedObject private var themeStore = ThemeStore.shared
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var continuedWithoutAccount = false
     @State private var selection: AppSection = .home
@@ -54,6 +59,7 @@ struct RootView: View {
             SidebarRail(selection: $selection, onExpand: {
                 withAnimation(NuvioMotion.sidebarAnimation) { sidebarExpanded = true }
             })
+            .id(themeStore.revision)
 
             if sidebarExpanded {
                 NuvioTheme.focusScrim
@@ -64,6 +70,7 @@ struct RootView: View {
                 SidebarDrawer(selection: $selection, onClose: {
                     withAnimation(NuvioMotion.sidebarAnimation) { sidebarExpanded = false }
                 })
+                .id(themeStore.revision)
                 .transition(.move(edge: .leading))
             }
         }
@@ -77,6 +84,7 @@ struct RootView: View {
             sectionContent
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             BottomBar(selection: $selection)
+                .id(themeStore.revision)
         }
         .background(NuvioTheme.background)
     }
