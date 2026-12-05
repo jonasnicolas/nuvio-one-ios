@@ -39,6 +39,7 @@ struct SettingsView: View {
                     NavigationLink("TorBox") { TorBoxSettingsView() }
                     NavigationLink("Plugins") { PluginsSettingsView() }
                     NavigationLink("Live TV") { LiveTVSettingsView() }
+                    NavigationLink("Sports") { SportsSettingsView() }
                     NavigationLink("OneTube") { OneTubeSettingsView() }
                 }
 

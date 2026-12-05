@@ -211,11 +211,22 @@ enum SportsFeed {
 
     /// yyyyMMdd in America/New_York, offset from today.
     static func dayKey(offset: Int) -> String {
+        dayKey(for: Calendar.current.date(byAdding: .day, value: offset, to: Date()) ?? Date())
+    }
+
+    /// yyyyMMdd in America/New_York for a moment.
+    static func dayKey(for date: Date) -> String {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "America/New_York") ?? .current
-        let date = calendar.date(byAdding: .day, value: offset, to: Date()) ?? Date()
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d%02d%02d", parts.year ?? 2026, parts.month ?? 1, parts.day ?? 1)
+    }
+
+    /// The day tab (offset from today, -7...7) holding a game starting at
+    /// `date`, for opening a game from a reminder.
+    static func dayOffset(for date: Date) -> Int? {
+        let key = dayKey(for: date)
+        return (-7...7).first { dayKey(offset: $0) == key }
     }
 }
 
@@ -325,10 +336,42 @@ final class SportsStore: ObservableObject {
     @Published var dayOffset = 0
     private var cache: [String: [SportsEvent]] = [:]
     private var refreshTask: Task<Void, Never>?
+    /// The newest scoreboard of the day shown, before Score Delay.
+    private var raw: [SportsEvent] = []
+    /// Score Delay (SportsScoreDelay.kt, applied in SportsRepository.events).
+    private let scoreDelay = SportsScoreDelay()
+    private var delayTask: Task<Void, Never>?
+
+    /// The game with this id as shown (Score Delay applied), if loaded.
+    func event(id: String) -> SportsEvent? { events.first { $0.id == id } }
+
+    /// Publishes `list` through Score Delay, and lets reminders for
+    /// followed teams catch up with the day's games.
+    private func publish(_ list: [SportsEvent]) {
+        raw = list
+        reapplyScoreDelay()
+        SportsReminders.shared.syncAuto(with: list)
+    }
+
+    /// Shows the delayed scoreboard again (a held-back change came due, or
+    /// the setting changed), and waits for the next held-back change
+    /// (watchDelayedScores, SportsRepository.kt).
+    func reapplyScoreDelay() {
+        let seconds = SportsSettings.shared.scoreDelaySeconds
+        events = scoreDelay.apply(raw, delay: TimeInterval(seconds))
+        delayTask?.cancel()
+        guard let due = scoreDelay.nextChangeAt else { return }
+        let wait = max(0, due.timeIntervalSinceNow) + 0.05
+        delayTask = Task { [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            self?.reapplyScoreDelay()
+        }
+    }
 
     func load(force: Bool = false) async {
         let day = SportsFeed.dayKey(offset: dayOffset)
-        if !force, let cached = cache[day] { events = cached; return }
+        if !force, let cached = cache[day] { publish(cached); return }
         isLoading = true
         var collected: [SportsEvent] = []
         var anyAnswer = false
@@ -347,7 +390,7 @@ final class SportsStore: ObservableObject {
         guard day == SportsFeed.dayKey(offset: dayOffset) else { return }
         collected.sort { $0.start < $1.start }
         cache[day] = collected
-        events = collected
+        publish(collected)
         failed = !anyAnswer
         isLoading = false
     }

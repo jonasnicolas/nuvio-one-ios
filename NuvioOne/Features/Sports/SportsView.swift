@@ -13,11 +13,19 @@ enum SportsLook {
 /// Sports section: day tabs (Yesterday / Today / Tomorrow / weekday),
 /// "All Events" + league chips, sections LIVE NOW / COMING UP (SCHEDULE
 /// on future days) / FINISHED (RESULTS) with counts, game cards; a game
-/// opens "WATCH ON YOUR CHANNELS" with channels matched from Live TV.
+/// opens its page (GameSheet: channels matched from Live TV, scoring,
+/// details, highlights). Upcoming games carry a "Remind me" bell
+/// (SportsScreen.kt's Remind me action, SportsReminders), and a tapped
+/// reminder opens its game here (SportsLaunch).
 struct SportsView: View {
     @ObservedObject private var store = SportsStore.shared
     @ObservedObject private var live = LiveTVStore.shared
     @ObservedObject private var follows = SportsFollows.shared
+    @ObservedObject private var settings = SportsSettings.shared
+    @ObservedObject private var reminders = SportsReminders.shared
+    @ObservedObject private var launch = SportsLaunch.shared
+    @State private var showSettings = false
+    @State private var notice: String?
     @State private var league: String?
     @State private var selected: SportsEvent?
     /// "★ My Sports" by default, or All Events when nothing is followed.
@@ -41,6 +49,14 @@ struct SportsView: View {
                             .foregroundStyle(.white)
                     }
                     .buttonStyle(.plain)
+                    Button { showSettings = true } label: {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 16, weight: .semibold))
+                            .foregroundStyle(.white)
+                            .frame(width: 36, height: 36)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Sports settings")
                 }
                 .padding(.horizontal, 20)
                 modeChips
@@ -61,11 +77,54 @@ struct SportsView: View {
                 store.startLiveRefresh()
             }
             .onDisappear { store.stopLiveRefresh() }
+            .task(id: launch.request?.token) { await openRequestedGame() }
+            .onChange(of: follows.teams.count + follows.leagues.count) { _, _ in
+                reminders.syncAuto(with: store.events)
+            }
+            .overlay(alignment: .bottom) { SportsNotice(text: notice) }
             .sheet(item: $selected) { event in
                 GameSheet(event: event)
             }
             .sheet(isPresented: $showPicker) { TeamPickerView() }
+            .sheet(isPresented: $showSettings) {
+                NavigationStack {
+                    SportsSettingsView()
+                        .toolbar { Button("Done") { showSettings = false } }
+                }
+            }
         }
+    }
+
+    /// A tapped reminder (SportsLaunch): its day, then its game page.
+    private func openRequestedGame() async {
+        guard let request = launch.request else { return }
+        launch.request = nil
+        if let start = request.start, let offset = SportsFeed.dayOffset(for: start), offset != store.dayOffset {
+            store.dayOffset = offset
+            await store.load()
+        } else if store.events.isEmpty {
+            await store.load()
+        }
+        if let event = store.event(id: request.eventId) {
+            if mode == .tables { mode = .all }
+            selected = event
+        }
+    }
+
+    /// Remind me / cancel (SportsRepository.toggleReminder), with the
+    /// source's short message.
+    private func toggleReminder(_ event: SportsEvent) {
+        Task {
+            let message = await reminders.toggle(event)
+            await showNotice(message)
+        }
+    }
+
+    @MainActor
+    private func showNotice(_ message: String) async {
+        notice = message
+        try? await Task.sleep(nanoseconds: 2_500_000_000)
+        if notice == message { notice = nil }
     }
 
     private var dayTabs: some View {
@@ -195,8 +254,18 @@ struct SportsView: View {
             }
             .padding(.top, 12)
             ForEach(events) { event in
-                Button { selected = event } label: { GameCard(event: event) }
-                    .buttonStyle(.plain)
+                let upcoming = event.state == .pre && event.start > Date()
+                Button { selected = event } label: {
+                    GameCard(event: event, hideScores: settings.hideScores,
+                             reminded: reminders.isReminded(event), bellSlot: upcoming)
+                }
+                .buttonStyle(.plain)
+                .overlay(alignment: .trailing) {
+                    if upcoming {
+                        ReminderBell(on: reminders.isReminded(event)) { toggleReminder(event) }
+                            .padding(.trailing, 10)
+                    }
+                }
             }
         }
     }
@@ -221,153 +290,6 @@ struct SportsView: View {
         default:
             let date = Calendar.current.date(byAdding: .day, value: offset, to: Date()) ?? Date()
             return date.formatted(.dateTime.weekday(.abbreviated).day())
-        }
-    }
-}
-
-/// GameCard (SportsDesign.kt): league mark, two team bands with the team
-/// colour, logo, name, record and score (losing side dimmed), and a status
-/// column with LIVE / FINAL / time and the network.
-struct GameCard: View {
-    let event: SportsEvent
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Text(event.league.short)
-                .font(NuvioFont.inter(size: 11, weight: .bold))
-                .foregroundStyle(SportsLook.dim)
-                .frame(width: 48)
-            VStack(spacing: 4) {
-                let order = event.league.homeFirst ? [event.home, event.away] : [event.away, event.home]
-                ForEach(Array(order.compactMap { $0 }.enumerated()), id: \.offset) { _, side in
-                    teamBand(side)
-                }
-                if event.home == nil && event.away == nil {
-                    Text(event.title).font(NuvioFont.inter(size: 14, weight: .semibold)).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            statusColumn.frame(width: 118, alignment: .trailing)
-        }
-        .padding(10)
-        .background(SportsLook.card, in: RoundedRectangle(cornerRadius: 14))
-    }
-
-    private func teamBand(_ side: SportsSide) -> some View {
-        let loser = event.state == .post && !side.winner && (event.home?.winner == true || event.away?.winner == true)
-        let color = Color(hex: side.team.color ?? SportsLook.neutral)
-        return HStack(spacing: 8) {
-            AsyncImage(url: side.team.logo) { image in
-                image.resizable().aspectRatio(contentMode: .fit)
-            } placeholder: {
-                Circle().fill(color.opacity(0.6))
-            }
-            .frame(width: 30, height: 30)
-            Text(side.team.name).font(NuvioFont.inter(size: 13, weight: .semibold)).foregroundStyle(.white).lineLimit(1)
-            if let teamId = side.team.id,
-               SportsFollows.shared.teams.contains(where: { $0.id == "\(event.league.id)|\(teamId)" }) {
-                Text("★").font(NuvioFont.inter(size: 12)).foregroundStyle(Color(hex: 0xFFD54A))
-            }
-            if let record = side.record {
-                Text(record).font(NuvioFont.inter(size: 11)).foregroundStyle(SportsLook.dim)
-            }
-            Spacer()
-            if let score = side.score {
-                Text(score).font(NuvioFont.inter(size: 22, weight: .bold)).monospacedDigit().foregroundStyle(.white)
-            }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 3)
-        .background(LinearGradient(colors: [color.opacity(0.35), .clear], startPoint: .leading, endPoint: .trailing),
-                    in: RoundedRectangle(cornerRadius: 8))
-        .opacity(loser ? 0.55 : 1)
-    }
-
-    private var statusColumn: some View {
-        VStack(alignment: .trailing, spacing: 4) {
-            switch event.state {
-            case .live:
-                Text("● LIVE").font(NuvioFont.inter(size: 11, weight: .bold)).foregroundStyle(.white)
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(SportsLook.live, in: RoundedRectangle(cornerRadius: 4))
-                Text(event.status).font(NuvioFont.inter(size: 11)).foregroundStyle(.white).lineLimit(2)
-                    .multilineTextAlignment(.trailing)
-            case .post:
-                Text("FINAL").font(NuvioFont.inter(size: 12, weight: .bold)).foregroundStyle(SportsLook.dim)
-            case .off:
-                Text(event.status).font(NuvioFont.inter(size: 11, weight: .semibold)).foregroundStyle(SportsLook.dim)
-            case .pre:
-                Text(event.start.formatted(date: .omitted, time: .shortened))
-                    .font(NuvioFont.inter(size: 14, weight: .semibold)).foregroundStyle(.white)
-            }
-            if let network = event.broadcasts.first {
-                Text(network).font(NuvioFont.inter(size: 10, weight: .medium)).foregroundStyle(.white)
-                    .lineLimit(1)
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(SportsLook.cardRaised, in: Capsule())
-            }
-        }
-    }
-}
-
-/// The game page: matchup, status, networks, "WATCH ON YOUR CHANNELS".
-struct GameSheet: View {
-    let event: SportsEvent
-    @State private var playing: LivePlayback?
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        let matches = SportsMatcher.match(event, channels: LiveTVStore.shared.channels)
-        NavigationStack {
-            List {
-                Section {
-                    GameCard(event: event).listRowBackground(Color.clear)
-                    if !event.broadcasts.isEmpty {
-                        Text("On " + event.broadcasts.prefix(4).joined(separator: ", "))
-                            .font(.footnote).foregroundStyle(SportsLook.dim)
-                    }
-                }
-                Section("WATCH ON YOUR CHANNELS") {
-                    if matches.isEmpty {
-                        Text(LiveTVStore.shared.channels.isEmpty
-                             ? "Add a playlist in Live TV settings to watch games from here."
-                             : "No channel found for \(event.title).")
-                            .foregroundStyle(SportsLook.dim)
-                    }
-                    ForEach(Array(matches.enumerated()), id: \.element.id) { index, match in
-                        Button {
-                            playing = LivePlayback(channels: matches.map(\.channel), index: index)
-                        } label: {
-                            HStack {
-                                AsyncImage(url: match.channel.logo) { image in
-                                    image.resizable().aspectRatio(contentMode: .fit)
-                                } placeholder: { Color.clear }
-                                .frame(width: 48, height: 28)
-                                VStack(alignment: .leading) {
-                                    Text(match.channel.name).foregroundStyle(.white)
-                                    if let now = EPGStore.shared.now(for: match.channel) {
-                                        Text(now.title).font(.caption).foregroundStyle(SportsLook.dim).lineLimit(1)
-                                    }
-                                }
-                                Spacer()
-                                if match.sure {
-                                    Text("Best match").font(.caption2.bold()).foregroundStyle(.black)
-                                        .padding(.horizontal, 6).padding(.vertical, 2)
-                                        .background(Color.white, in: Capsule())
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-            .scrollContentBackground(.hidden)
-            .background(NuvioTheme.background)
-            .navigationTitle(event.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { Button("Done") { dismiss() } }
-            .fullScreenCover(item: $playing) { playback in
-                LiveTVPlayerView(channels: playback.channels, index: playback.index)
-            }
         }
     }
 }

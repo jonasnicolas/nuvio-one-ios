@@ -28,6 +28,10 @@ struct RootView: View {
         }
         .preferredColorScheme(.dark)
         .background(NuvioTheme.background)
+        // A tapped game reminder (SportsReminders) lands in Sports.
+        .onReceive(SportsLaunch.shared.$request) { request in
+            if request != nil { selection = .sports }
+        }
     }
 
     @ViewBuilder

@@ -244,3 +244,12 @@ device-verified.
 - [ ] Local: "Choose your music folder" > pick a folder in Files; Scan lists the songs with titles, artists and artwork
 - [ ] Artists and Albums views group them; Play all / Shuffle work; after relaunching, the list shows at once
 - [ ] A plain http:// WebDAV server that refuses to connect is worth a photo (iOS may block unencrypted servers)
+
+### Build 47: Sports reminders, score delay, game details, highlights
+- [ ] An upcoming game card has a bell; tapping it asks once for notification permission, then says "We'll remind you before it starts"
+- [ ] The notification arrives 15 minutes before the start; tapping it opens Sports on that game
+- [ ] Tapping the bell again says "Reminder cancelled"
+- [ ] Settings > Sports: Hide Scores, Score Delay, Remind Me About My Teams, How Early
+- [ ] Hide Scores on: no scores anywhere, live games say "Started <time>"
+- [ ] Tapping a game opens its page: pre-game form / win chance, then (live or finished) scoring plays, team stats, top performers, table, match info
+- [ ] A finished game shows "OFFICIAL & YOUTUBE" highlights; YouTube ones play in OneTube's player, others play directly

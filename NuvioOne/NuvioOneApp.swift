@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import UserNotifications
 
 @main
 struct NuvioOneApp: App {
@@ -14,6 +15,10 @@ struct NuvioOneApp: App {
         // (device report, build 20: silent mode muted every video). The
         // default soloAmbient category obeys the switch; .playback does not.
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+        // Sports game reminders: shown while the app is open, and a tapped
+        // one opens its game (set before launch finishes so a reminder that
+        // launches the app is handled too).
+        UNUserNotificationCenter.current().delegate = SportsNotificationDelegate.shared
     }
 
     var body: some Scene {
