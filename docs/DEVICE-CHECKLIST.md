@@ -439,3 +439,7 @@ device-verified.
 - [ ] Install WatchHub (or Public Domain Movies): spinner, then "Installed"; back in Addons it is listed at the bottom.
 - [ ] Remove it in Addons, return to the community list: Install is offered again.
 - [ ] Airplane mode, tap Install: the row shows "Couldn't read the addon's manifest."
+
+### Build 57: Spotify parked
+- [ ] Music shows the tabs Home, Search, Library, Local, WebDAV, Navidrome, and no Spotify tab (skip the build 55 Spotify checks)
+

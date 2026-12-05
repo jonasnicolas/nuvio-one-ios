@@ -105,6 +105,13 @@ final class MusicHomeModel: ObservableObject {
 struct MusicView: View {
     enum Tab: String, CaseIterable {
         case home = "Home", search = "Search", library = "Library", local = "Local", webdav = "WebDAV", navidrome = "Navidrome", spotify = "Spotify"
+
+        /// Spotify import is parked (Jonas, no Premium: the Web API stays
+        /// blocked). The code stays; flip this to bring the tab back.
+        static let spotifyEnabled = false
+
+        /// The tabs the strip shows.
+        static var visible: [Tab] { allCases.filter { $0 != .spotify || spotifyEnabled } }
     }
 
     @StateObject private var model = MusicHomeModel()
@@ -156,7 +163,7 @@ struct MusicView: View {
             // Scrolls when the tabs don't fit (portrait iPhone).
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(Tab.allCases, id: \.self) { item in
+                    ForEach(Tab.visible, id: \.self) { item in
                         Button {
                             tab = item
                         } label: {
