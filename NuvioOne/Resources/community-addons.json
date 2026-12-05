@@ -1,0 +1,69 @@
+{
+  "_comment": "Curated list of public Stremio addons shown in Settings > Addons > Browse community addons. To add one, append an object to \"addons\" with: id (the addon's manifest id when known, else a unique slug), name, description, manifestURL (the full https://.../manifest.json), types (movie, series, anime, channel, tv, other) and tags (free words used by search). Only add addons with a stable public manifest URL that need no configuration; no torrent scrapers. If the Info.plist key COMMUNITY_ADDONS_URL is set, a JSON file in this same format is fetched from there instead, and this bundled copy is the fallback.",
+  "addons": [
+    {
+      "id": "com.linvo.cinemeta",
+      "name": "Cinemeta",
+      "description": "The official Stremio metadata addon: popular, new and featured movies and series, with details, cast and episode lists.",
+      "manifestURL": "https://v3-cinemeta.strem.io/manifest.json",
+      "types": ["movie", "series"],
+      "tags": ["official", "metadata", "catalogs"]
+    },
+    {
+      "id": "org.stremio.opensubtitlesv3",
+      "name": "OpenSubtitles v3",
+      "description": "Subtitles in many languages from OpenSubtitles, for movies and series.",
+      "manifestURL": "https://opensubtitles-v3.strem.io/manifest.json",
+      "types": ["movie", "series"],
+      "tags": ["official", "subtitles"]
+    },
+    {
+      "id": "watchhub",
+      "name": "WatchHub",
+      "description": "Shows where a movie or series is available to watch legally on streaming services and stores.",
+      "manifestURL": "https://watchhub.strem.io/manifest.json",
+      "types": ["movie", "series"],
+      "tags": ["official", "legal", "streaming services"]
+    },
+    {
+      "id": "publicdomainmovies",
+      "name": "Public Domain Movies",
+      "description": "Classic films that are in the public domain, free to stream.",
+      "manifestURL": "https://caching.stremio.net/publicdomainmovies.now.sh/manifest.json",
+      "types": ["movie"],
+      "tags": ["official", "free", "classics"]
+    },
+    {
+      "id": "youtube-channels",
+      "name": "YouTube",
+      "description": "Browse and watch YouTube channels as Stremio channels.",
+      "manifestURL": "https://v3-channels.strem.io/manifest.json",
+      "types": ["channel"],
+      "tags": ["official", "youtube", "free"]
+    },
+    {
+      "id": "community.anime.kitsu",
+      "name": "Anime Kitsu",
+      "description": "Anime catalogs and metadata from Kitsu: trending, airing, popular and highest rated anime with episode lists.",
+      "manifestURL": "https://anime-kitsu.strem.fun/manifest.json",
+      "types": ["anime", "movie", "series"],
+      "tags": ["anime", "metadata", "catalogs"]
+    },
+    {
+      "id": "streaming-catalogs",
+      "name": "Streaming Catalogs",
+      "description": "Catalogs of what is on Netflix, Disney+, Prime Video, HBO Max, Apple TV+ and other services.",
+      "manifestURL": "https://7a82163c306e-stremio-netflix-catalog-addon.baby-beamup.club/manifest.json",
+      "types": ["movie", "series"],
+      "tags": ["catalogs", "netflix", "disney", "prime"]
+    },
+    {
+      "id": "tmdb-addon",
+      "name": "The Movie Database",
+      "description": "Metadata and catalogs from TMDB, with localized titles and descriptions.",
+      "manifestURL": "https://94c8cb9f702d-tmdb-addon.baby-beamup.club/manifest.json",
+      "types": ["movie", "series"],
+      "tags": ["metadata", "catalogs", "tmdb"]
+    }
+  ]
+}

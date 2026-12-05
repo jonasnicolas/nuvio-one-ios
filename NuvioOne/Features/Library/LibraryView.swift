@@ -59,6 +59,16 @@ struct LibraryView: View {
             }
             .background(NuvioTheme.background)
             .navigationTitle("Library")
+            .toolbar {
+                // Trakt watchlist + collection (TraktListView).
+                ToolbarItem(placement: .topBarTrailing) {
+                    NavigationLink {
+                        TraktListView()
+                    } label: {
+                        Label("Trakt", systemImage: "list.bullet.rectangle")
+                    }
+                }
+            }
             .toolbarBackground(NuvioTheme.background, for: .navigationBar)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .navigationDestination(for: MetaPreview.self) { item in

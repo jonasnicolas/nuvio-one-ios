@@ -93,6 +93,8 @@ targets:
         SUPABASE_FALLBACK_URL: "$(SUPABASE_FALLBACK_URL)"
         # Spotify PKCE client id (public; no client secret is ever used).
         SPOTIFY_CLIENT_ID: "48232d95ddee48c18f4cbb4faca6d674"
+        # Trakt PKCE client id (public; Trakt issues no client secret for this app).
+        TRAKT_CLIENT_ID: "_OQXopat8OVpLkfmk96bhhEZp3C4VhZEvpAAhWWXwsw"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jonasnicolas.nuvioone

@@ -55,9 +55,27 @@ final class WatchedStore: ObservableObject {
     }
 
     /// Marks every item given (already-watched ones keep their time).
-    /// Returns how many were newly marked.
+    /// Returns how many were newly marked. While Trakt is connected the new
+    /// marks also go to Trakt's history (unless `pushToTrakt` is false).
     @discardableResult
-    func mark(_ marks: [WatchedItem]) -> Int {
+    func mark(_ marks: [WatchedItem], pushToTrakt: Bool = true) -> Int {
+        var added: [WatchedItem] = []
+        for mark in marks where items[mark.id] == nil {
+            items[mark.id] = mark
+            added.append(mark)
+        }
+        guard !added.isEmpty else { return 0 }
+        save()
+        CloudSync.shared.pushWatched(added)
+        if pushToTrakt { TraktSync.shared.pushAdded(added) }
+        return added.count
+    }
+
+    /// Trakt import: adds the marks this device doesn't have (union; local
+    /// marks are never removed or re-dated) without sending them back to
+    /// Trakt. Returns how many were added.
+    @discardableResult
+    func importMarks(_ marks: [WatchedItem]) -> Int {
         var added: [WatchedItem] = []
         for mark in marks where items[mark.id] == nil {
             items[mark.id] = mark
@@ -79,6 +97,7 @@ final class WatchedStore: ObservableObject {
         guard !removed.isEmpty else { return 0 }
         save()
         CloudSync.shared.deleteWatched(removed)
+        TraktSync.shared.pushRemoved(removed)
         return removed.count
     }
 
@@ -87,8 +106,10 @@ final class WatchedStore: ObservableObject {
     func markCompleted(_ context: ProgressContext) {
         let key = WatchedItem.key(contentId: context.contentId, season: context.season, episode: context.episode)
         guard items[key] == nil else { return }
+        // The Trakt scrobble stop already adds this play to Trakt's history.
         mark([WatchedItem(contentId: context.contentId, contentType: context.contentType, title: context.name,
-                          season: context.season, episode: context.episode, watchedAt: Date())])
+                          season: context.season, episode: context.episode, watchedAt: Date())],
+             pushToTrakt: !TraktSync.scrobbleCovers(contentId: context.contentId))
     }
 
     /// Continue Watching drops an entry whose movie / episode was marked

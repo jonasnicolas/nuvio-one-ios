@@ -393,6 +393,12 @@ Migrations are applied by lil Joos (runs Jonas's Supabase dashboard).
 - Build 55 (delivered): Spotify import. Music/Spotify.swift (SpotifyAuth PKCE,
   SpotifyAPI, SpotifyImport, SpotifyImporter), Features/Music/SpotifyView.swift,
   MusicLibrary.playlists (UserDefaults music.playlists).
+- Build 56: Trakt (Trakt/Trakt.swift, Features/Trakt/*; PKCE only, Trakt
+  issues no secret; redirect homeyo://trakt-callback must be on the Trakt app),
+  IntroDB lookup (tries api.introdb.app/segments, /intro, introdb.app/segments;
+  Developer options shows the last lookup) + Mark intro / Submit helper
+  (copies times, opens introdb.app), community addons from
+  Resources/community-addons.json (curated list, edit to add).
 
 ## 5. Open defects (build 18, device-verified failures)
 

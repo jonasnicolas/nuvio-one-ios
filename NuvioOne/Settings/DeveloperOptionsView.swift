@@ -18,6 +18,7 @@ struct DeveloperOptionsView: View {
     @State private var working = false
     @State private var sizes: [DeveloperCaches.SizeEntry] = []
     @State private var logCount = 0
+    @State private var introDBStatus = IntroDBDiagnostics.shared.lastOutcome
 
     var body: some View {
         Form {
@@ -76,6 +77,20 @@ struct DeveloperOptionsView: View {
                 }
             }
 
+            Section {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Last IntroDB lookup")
+                    Text(introDBStatus)
+                        .font(.footnote.monospaced())
+                        .foregroundStyle(NuvioTheme.textSecondary)
+                        .textSelection(.enabled)
+                }
+            } header: {
+                Text("Skip Intro")
+            } footer: {
+                Text("Each IntroDB address tried for the last title played, with its HTTP status and how many segments came back.")
+            }
+
             Section("Info") {
                 LabeledContent("Version", value: SettingsView.versionText)
                 LabeledContent("Bundle", value: Bundle.main.bundleIdentifier ?? "unknown")
@@ -102,6 +117,7 @@ struct DeveloperOptionsView: View {
     private func refreshInfo() {
         sizes = DeveloperCaches.sizes()
         logCount = DebugLog.shared.snapshot().count
+        introDBStatus = IntroDBDiagnostics.shared.lastOutcome
     }
 
     private func sizeText(_ name: String) -> String {

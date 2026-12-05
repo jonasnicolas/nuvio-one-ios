@@ -82,6 +82,8 @@ final class VLCPlayerController: NSObject, ObservableObject {
     private var lastNowPlayingPush = Date.distantPast
     private var reportedPlaying = false
     private var reportedLength: Int32 = 0
+    /// Trakt scrobble start / pause / stop (no-op unless Trakt is connected).
+    private let traktScrobbler = TraktScrobbler()
 
     /// `networkCachingMs` and `extraOptions` let Multiview ask for a smaller
     /// buffer and a capped adaptive resolution per tile (MultiviewPlaybackSession.kt:
@@ -116,6 +118,7 @@ final class VLCPlayerController: NSObject, ObservableObject {
     }
 
     func stop() {
+        traktScrobbler.stop(timeMs: timeMs, lengthMs: lengthMs)
         saveProgress()
         timer = nil
         player.stop()
@@ -302,6 +305,8 @@ final class VLCPlayerController: NSObject, ObservableObject {
         if player.isPlaying, Date().timeIntervalSince(lastSave) >= 90 {
             saveProgress()
         }
+        traktScrobbler.update(progress: progress, playing: player.isPlaying, ended: player.state == .ended,
+                              timeMs: timeMs, lengthMs: lengthMs)
         if remoteActive,
            isPlaying != reportedPlaying || lengthMs != reportedLength
             || Date().timeIntervalSince(lastNowPlayingPush) >= 10 {
@@ -1115,6 +1120,11 @@ struct StreamPlayerView: View {
                     .foregroundStyle(.white)
                     .lineLimit(1)
                 Spacer()
+                IntroMarkMenu(stream: stream,
+                              currentMs: { Int64(controller.timeMs) },
+                              onMessage: { showToast($0) }) {
+                    icon("flag")
+                }
                 speedMenu
                 Button { cycleAspect() } label: { icon("aspectratio") }
                     .accessibilityLabel("Aspect ratio, \(controller.aspect.label)")

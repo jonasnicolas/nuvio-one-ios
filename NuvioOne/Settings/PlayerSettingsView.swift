@@ -92,7 +92,7 @@ final class PlayerSettings: ObservableObject {
 /// PlaybackAutoPlaySettings.kt, PlaybackPlayerSettings.kt
 /// PlaybackSkipSegmentsSection; titles from res/values/strings.xml). The
 /// source's End Credits auto-skip is left out: only IntroDB reports movie
-/// credits, and IntroDB is off.
+/// credits, and its endpoint is still unverified (see Developer options).
 struct PlayerSettingsView: View {
     @ObservedObject private var settings = PlayerSettings.shared
 
@@ -123,7 +123,7 @@ struct PlayerSettingsView: View {
 
             Section {
                 toggle("Skip Intro",
-                       "Show Skip Intro, Skip Recap and Skip Ending buttons in anime episodes, with timestamps from AniSkip.",
+                       "Show Skip Intro, Skip Recap and Skip Ending buttons, with timestamps from IntroDB (movies and shows) and AniSkip (anime).",
                        isOn: $settings.skipIntroEnabled)
             } header: {
                 Text("Skip Segments")

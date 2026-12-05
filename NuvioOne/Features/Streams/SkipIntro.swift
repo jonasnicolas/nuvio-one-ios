@@ -114,25 +114,61 @@ protocol SkipSegmentProvider: Sendable {
     func intervals(for lookup: SkipLookup) async -> [SkipInterval]
 }
 
-/// IntroDB (data/remote/api/SkipIntroApi.kt IntroDbApi: GET
-/// {base}/segments?imdb_id=&season=&episode=&is_movie=). The source reads its
-/// base URL from INTRODB_API_URL in local.properties and turns IntroDB off
-/// when it is empty (introDbConfigured). The address is not public, so this
-/// stays off: no network calls until `baseURL` is filled in and `intervals`
-/// is written (parse with `parse(_:movie:)`).
+/// IntroDB (introdb.app; data/remote/api/SkipIntroApi.kt IntroDbApi). The
+/// source reads the base URL from INTRODB_API_URL; the owner confirmed the
+/// service is introdb.app, but the exact read path is unverified, so
+/// `IntroDBClient` tries a few candidates in order and uses the first that
+/// answers HTTP 200 with JSON. Asked for every title with an IMDb id
+/// (movies too); its results take priority over AniSkip.
 struct IntroDBProvider: SkipSegmentProvider {
-    static let baseURL: URL? = nil
-
     var name: String { "introdb" }
-    var isEnabled: Bool { Self.baseURL != nil }
+    var isEnabled: Bool { true }
 
     func intervals(for lookup: SkipLookup) async -> [SkipInterval] {
-        []
+        guard let imdb = Self.imdbId(lookup.videoId) ?? Self.imdbId(lookup.contentId) else { return [] }
+        if lookup.isMovie {
+            return await IntroDBClient.shared.segments(imdb: imdb, season: nil, episode: nil, movie: true)
+        }
+        // tt123:1:5 carries the season and episode; else the progress context's.
+        let parts = lookup.videoId.split(separator: ":").map(String.init)
+        var seasonNumber = lookup.season
+        var episodeNumber = lookup.episode
+        if parts.count >= 3, let s = Int(parts[1]), let e = Int(parts[2]) {
+            seasonNumber = s
+            episodeNumber = e
+        }
+        guard let season = seasonNumber, let episode = episodeNumber else { return [] }
+        return await IntroDBClient.shared.segments(imdb: imdb, season: season, episode: episode, movie: false)
+    }
+
+    static func imdbId(_ id: String) -> String? {
+        let first = id.split(separator: ":").first.map(String.init) ?? ""
+        guard first.hasPrefix("tt"), first.count > 2, first.dropFirst(2).allSatisfy(\.isNumber) else { return nil }
+        return first
+    }
+
+    /// Accepts the Android shape (intro / recap / outro / post_credits
+    /// objects), a `data` wrapper, a one-element array, or a bare object
+    /// with the intro's start and end.
+    static func parseAny(_ value: Any, movie: Bool) -> [SkipInterval] {
+        if let list = value as? [Any] {
+            guard let first = list.first else { return [] }
+            return parseAny(first, movie: movie)
+        }
+        guard let json = value as? [String: Any] else { return [] }
+        if let inner = json["data"] as? [String: Any] { return parseAny(inner, movie: movie) }
+        if let inner = json["data"] as? [Any] { return parseAny(inner, movie: movie) }
+        let named = ["intro", "recap", "outro", "post_credits"]
+        if named.contains(where: { json[$0] is [String: Any] }) {
+            return parse(json, movie: movie)
+        }
+        if let bare = segment(json, "intro") { return [bare] }
+        return []
     }
 
     /// IntroDbSegmentsResponse.toSkipIntervals: intro / recap / outro for
     /// episodes; movie-credits (trimmed so it never covers the post-credits
-    /// scene) and post-credits for movies.
+    /// scene) and post-credits for movies. A movie's intro is kept too.
     static func parse(_ json: [String: Any], movie: Bool) -> [SkipInterval] {
         if !movie {
             return [segment(json["intro"], "intro"), segment(json["recap"], "recap"),
@@ -147,15 +183,115 @@ struct IntroDBProvider: SkipSegmentProvider {
                                type: current.type, provider: current.provider)
                 : nil
         }
-        return [credits, scene].compactMap { $0 }
+        return [segment(json["intro"], "intro"), credits, scene].compactMap { $0 }
     }
 
+    /// start_sec / end_sec, start / end (seconds) or start_ms / end_ms.
     private static func segment(_ value: Any?, _ type: String) -> SkipInterval? {
         guard let object = value as? [String: Any] else { return nil }
-        let start = (object["start_sec"] as? Double) ?? (object["start_ms"] as? Double).map { $0 / 1000 }
-        let end = (object["end_sec"] as? Double) ?? (object["end_ms"] as? Double).map { $0 / 1000 }
+        let start = number(object["start_sec"]) ?? number(object["start"]) ?? number(object["start_ms"]).map { $0 / 1000 }
+        let end = number(object["end_sec"]) ?? number(object["end"]) ?? number(object["end_ms"]).map { $0 / 1000 }
         guard let start, let end, start.isFinite, end.isFinite, start >= 0, end > start else { return nil }
         return SkipInterval(startTime: start, endTime: end, type: type, provider: "introdb")
+    }
+
+    private static func number(_ value: Any?) -> Double? {
+        if let number = value as? NSNumber { return number.doubleValue }
+        if let text = value as? String { return Double(text) }
+        return nil
+    }
+}
+
+/// The last IntroDB request and what came back, for Settings > Developer
+/// options ("Last IntroDB lookup").
+final class IntroDBDiagnostics: @unchecked Sendable {
+    static let shared = IntroDBDiagnostics()
+
+    private let lock = NSLock()
+    private var text = "No lookup yet. Play something with Skip Intro on."
+
+    var lastOutcome: String {
+        lock.lock()
+        defer { lock.unlock() }
+        return text
+    }
+
+    func record(_ value: String) {
+        lock.lock()
+        text = value
+        lock.unlock()
+    }
+}
+
+/// Fetches IntroDB segments, trying each candidate endpoint in order, and
+/// remembers answers per title / episode for the session.
+actor IntroDBClient {
+    static let shared = IntroDBClient()
+
+    private var cache: [String: [SkipInterval]] = [:]
+
+    func segments(imdb: String, season: Int?, episode: Int?, movie: Bool) async -> [SkipInterval] {
+        let key = movie ? "movie:\(imdb)" : "\(imdb):\(season ?? 0):\(episode ?? 0)"
+        if let cached = cache[key] { return cached }
+        var attempts: [String] = []
+        for url in Self.candidates(imdb: imdb, season: season, episode: episode, movie: movie) {
+            var request = URLRequest(url: url)
+            request.timeoutInterval = 10
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+            do {
+                let (data, response) = try await URLSession.shared.data(for: request)
+                let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+                guard status == 200 else {
+                    attempts.append("\(url.absoluteString) -> HTTP \(status)")
+                    continue
+                }
+                guard let json = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) else {
+                    attempts.append("\(url.absoluteString) -> HTTP 200, not JSON")
+                    continue
+                }
+                let found = IntroDBProvider.parseAny(json, movie: movie)
+                let noun = found.count == 1 ? "segment" : "segments"
+                attempts.append("\(url.absoluteString) -> HTTP 200, \(found.count) \(noun)")
+                IntroDBDiagnostics.shared.record(Self.summary(key: key, attempts: attempts))
+                cache[key] = found
+                return found
+            } catch {
+                attempts.append("\(url.absoluteString) -> \(error.localizedDescription)")
+            }
+        }
+        IntroDBDiagnostics.shared.record(Self.summary(key: key, attempts: attempts))
+        return []
+    }
+
+    private static func summary(key: String, attempts: [String]) -> String {
+        let time = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .short)
+        return "\(time) \(key)\n" + attempts.joined(separator: "\n")
+    }
+
+    /// 1. api.introdb.app/segments (the Android client's query), 2. the
+    /// site's documented api.introdb.app/intro?imdb=, 3. introdb.app/segments.
+    static func candidates(imdb: String, season: Int?, episode: Int?, movie: Bool) -> [URL] {
+        var segmentItems = [URLQueryItem(name: "imdb_id", value: imdb)]
+        var introItems = [URLQueryItem(name: "imdb", value: imdb)]
+        if let season, let episode {
+            segmentItems.append(URLQueryItem(name: "season", value: String(season)))
+            segmentItems.append(URLQueryItem(name: "episode", value: String(episode)))
+            introItems.append(URLQueryItem(name: "season", value: String(season)))
+            introItems.append(URLQueryItem(name: "episode", value: String(episode)))
+        }
+        if movie { segmentItems.append(URLQueryItem(name: "is_movie", value: "true")) }
+        let shapes: [(String, [URLQueryItem])] = [
+            ("https://api.introdb.app/segments", segmentItems),
+            ("https://api.introdb.app/intro", introItems),
+            ("https://introdb.app/segments", segmentItems),
+        ]
+        var urls: [URL] = []
+        for shape in shapes {
+            var components = URLComponents(string: shape.0)
+            components?.queryItems = shape.1
+            if let url = components?.url { urls.append(url) }
+        }
+        return urls
     }
 }
 

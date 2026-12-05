@@ -71,6 +71,19 @@ struct AddonsSettingsView: View {
             }
 
             Section {
+                NavigationLink {
+                    CommunityAddonsView()
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Browse community addons")
+                        Text("Popular public addons you can install with one tap")
+                            .font(.footnote)
+                            .foregroundStyle(NuvioTheme.textSecondary)
+                    }
+                }
+            }
+
+            Section {
                 TextField("https://…/manifest.json", text: $newURL)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()

@@ -217,6 +217,12 @@ enum LicenseCatalog {
             url: "https://aniskip.com"
         ),
         LicenseEntry(
+            id: "introdb",
+            title: "IntroDB",
+            body: "Skip Intro, Recap and Credits times for movies and shows come from the IntroDB community database. Not affiliated with or endorsed by IntroDB.",
+            url: "https://introdb.app"
+        ),
+        LicenseEntry(
             id: "lrclib",
             title: "LRCLIB",
             body: "Synced lyrics in Music come from LRCLIB. Not affiliated with or endorsed by LRCLIB.",

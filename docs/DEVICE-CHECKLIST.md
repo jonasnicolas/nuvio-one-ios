@@ -403,3 +403,39 @@ device-verified.
 - [ ] Quit and relaunch: still signed in to Spotify, and the imported playlists are still there
 - [ ] Sign out: the card goes back to "Sign in with Spotify" and your account's playlists disappear; imported playlists stay
 - [ ] Any Spotify failure (e.g. an account playlist Spotify refuses, or a revoked sign-in) shows a red line starting with "Spotify said: …" with Spotify's own reason and an HTTP code
+
+### Build 56: Trakt, IntroDB, community addons
+
+**Trakt** (needs homeyo://trakt-callback in the Trakt app redirect URIs)
+- [ ] Settings > Sections shows a "Trakt" row (after TorBox); it opens a Trakt page with a "Connect Trakt" button.
+- [ ] Tap Connect Trakt: a trakt.tv sign-in sheet opens over the app; sign in and tap Yes / Allow. The sheet closes by itself and the page shows "Connected as <your Trakt username>".
+- [ ] Cancelling the sign-in sheet returns to the page with no error; denying on trakt.tv shows "Trakt said: access denied...".
+- [ ] Right after connecting, a sync runs by itself: the Watch history section shows "Imported N from Trakt, sent M to Trakt" and a Last sync time.
+- [ ] Import: a movie and an episode that are watched on trakt.tv (but not in Homeyo) show as watched in Homeyo's details screen after "Import watch history from Trakt". Nothing that was already watched in Homeyo disappears.
+- [ ] Push: mark a movie watched in Homeyo, then check trakt.tv > History: it is there within a few seconds. "Send watch history to Trakt" sends older Homeyo marks Trakt didn't have, and pressing it twice does not create duplicate plays on trakt.tv.
+- [ ] Mark an episode watched (episode row, mark previous, mark season): the episodes appear in trakt.tv History. Mark it unwatched: it disappears from trakt.tv History.
+- [ ] Mark a movie watched / unwatched from its details page: trakt.tv History follows.
+- [ ] Scrobble: play a movie or episode from Cinemeta (IMDb id) with "Scrobble while watching" on. Within a couple of seconds trakt.tv (your profile) shows "Watching now" with that title. Pause in Homeyo: the Watching now banner goes away / shows paused. Resume: it comes back.
+- [ ] Close the player after watching 80% or more (or let it end): the title is added to trakt.tv History once (not twice) and shows watched in Homeyo. Closing before 80% adds nothing to History.
+- [ ] Library tab: the toolbar has a "Trakt" button; it opens the Trakt page with a Watchlist / Collection switch.
+- [ ] Watchlist shows the posters of the movies and shows on your trakt.tv watchlist (newest first); tapping one opens the normal details screen with streams.
+- [ ] Collection shows your trakt.tv collection the same way. Pull down refreshes either list. Settings > Trakt > Lists opens the same screens.
+- [ ] Turning off "Send watched marks to Trakt" stops marks/unmarks reaching trakt.tv; turning off "Scrobble while watching" stops Watching now.
+- [ ] Disconnect Trakt (confirm dialog): the page goes back to "Connect Trakt"; the Library > Trakt screen says to connect Trakt; trakt.tv > Settings > Connected Apps no longer lists an active Homeyo token. Watched marks already in Homeyo stay.
+- [ ] Every Trakt error shown on screen starts with "Trakt said: " and includes Trakt's message and/or HTTP status (e.g. "Trakt said: ... (HTTP 403 Forbidden: invalid API key or unapproved app)."). Take a photo of any error.
+
+**IntroDB and community addons**
+- [ ] Settings > Player: Skip Intro is on. Play a popular series episode with an IMDb id (e.g. Game of Thrones S1E1 from Cinemeta), past the intro start. A "Skip Intro" button appears if IntroDB has data.
+- [ ] Settings > About > Developer options > "Last IntroDB lookup": photo it. It lists each address tried (api.introdb.app/segments, api.introdb.app/intro, introdb.app/segments) with its HTTP status, and the segment count for the one that answered 200.
+- [ ] Play a movie (Cinemeta id), then check "Last IntroDB lookup" again: it shows a movie:tt... lookup.
+- [ ] Anime episode (Anime Kitsu): Skip Intro from AniSkip still works when IntroDB has nothing.
+- [ ] Player top bar: a flag button opens "Mark intro". Tap "Intro starts here" at one point, seek, tap "Intro ends here": a toast shows each time; the menu shows both times.
+- [ ] "Submit to IntroDB" (enabled only when both are set): Safari opens introdb.app, the toast "Times copied. Paste them on introdb.app." shows, and pasting gives title, IMDb id, season/episode and start/end as mm:ss and seconds.
+- [ ] "Clear marks" empties both marks.
+- [ ] Settings > About > Licenses lists IntroDB.
+- [ ] Settings > Addons: "Browse community addons" opens a list of 8 addons with descriptions and type chips.
+- [ ] Search "anime" shows Anime Kitsu; search "subtitles" shows OpenSubtitles v3.
+- [ ] Cinemeta and OpenSubtitles v3 show "Installed" on a default install.
+- [ ] Install WatchHub (or Public Domain Movies): spinner, then "Installed"; back in Addons it is listed at the bottom.
+- [ ] Remove it in Addons, return to the community list: Install is offered again.
+- [ ] Airplane mode, tap Install: the row shows "Couldn't read the addon's manifest."
