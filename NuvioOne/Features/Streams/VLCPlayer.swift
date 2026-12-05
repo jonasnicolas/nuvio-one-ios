@@ -27,6 +27,9 @@ final class VLCPlayerController: NSObject, ObservableObject {
     @Published private(set) var failed = false
     /// True once the first frame is on screen (time has advanced).
     @Published private(set) var started = false
+    /// The stream ended after it had been playing (a live stream that dropped).
+    /// Multiview reconnects on it (MultiviewPlaybackSession.kt scheduleReconnect).
+    @Published private(set) var endedAfterPlaying = false
     @Published private(set) var phase = "Opening stream…"
     @Published private(set) var audioTracks: [Track] = []
     @Published private(set) var subtitleTracks: [Track] = []
@@ -41,12 +44,21 @@ final class VLCPlayerController: NSObject, ObservableObject {
     private var lastSave = Date()
     private var loadedExternal = Set<String>()
     private var sawPlayback = false
+    /// Multiview's sound arbitration (MultiviewPlaybackSession.kt setAudible): nil
+    /// leaves the audio alone (every other player); true / false keeps this player
+    /// unmuted / muted, re-applied on every poll.
+    private var wantsAudio: Bool?
 
+    /// `networkCachingMs` and `extraOptions` let Multiview ask for a smaller
+    /// buffer and a capped adaptive resolution per tile (MultiviewPlaybackSession.kt:
+    /// setBufferDurationsMs(1_500, ...) and setMaxVideoSize(1280, 720)).
     func start(url: URL, headers: [String: String], drawable: UIView,
-               progress: ProgressContext? = nil, resumeMs: Int64? = nil) {
+               progress: ProgressContext? = nil, resumeMs: Int64? = nil,
+               networkCachingMs: Int = 3000, extraOptions: [String] = []) {
         self.progress = progress
         pendingResumeMs = resumeMs
         failed = false
+        endedAfterPlaying = false
         sawPlayback = false
         started = false
         phase = "Opening stream…"
@@ -59,9 +71,11 @@ final class VLCPlayerController: NSObject, ObservableObject {
         if let referer = headers.first(where: { $0.key.lowercased() == "referer" })?.value {
             media.addOption(":http-referrer=\(referer)")
         }
-        media.addOption(":network-caching=3000")
+        media.addOption(":network-caching=\(networkCachingMs)")
+        for option in extraOptions { media.addOption(option) }
         player.media = media
         player.drawable = drawable
+        if let wantsAudio { applyAudio(wantsAudio) }
         player.play()
         timer = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
             .sink { [weak self] _ in self?.poll() }
@@ -78,6 +92,20 @@ final class VLCPlayerController: NSObject, ObservableObject {
         guard let progress, lengthMs > 0, timeMs > 0 else { return }
         WatchProgressStore.shared.record(progress, positionMs: Int64(timeMs), durationMs: Int64(lengthMs))
         lastSave = Date()
+    }
+
+    /// Mutes or unmutes this player and keeps it that way (Multiview: only the
+    /// tile with the sound is audible).
+    func setAudible(_ audible: Bool) {
+        wantsAudio = audible
+        applyAudio(audible)
+    }
+
+    private func applyAudio(_ audible: Bool) {
+        // Typed as an optional so this compiles whichever way the header's
+        // nullability imports `audio`.
+        let audio: VLCAudio? = player.audio
+        if let audio, audio.isMuted == audible { audio.isMuted = !audible }
     }
 
     func togglePlay() {
@@ -132,6 +160,8 @@ final class VLCPlayerController: NSObject, ObservableObject {
         isBuffering = state == .opening || state == .buffering
         if player.isPlaying { sawPlayback = true }
         if state == .error || (state == .ended && !sawPlayback) { failed = true }
+        if state == .ended && sawPlayback && !endedAfterPlaying { endedAfterPlaying = true }
+        if let wantsAudio { applyAudio(wantsAudio) }
         timeMs = player.time.intValue
         if !started {
             if timeMs > 0 { started = true }

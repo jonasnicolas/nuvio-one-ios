@@ -223,3 +223,14 @@ device-verified.
 - [ ] Tapping a locked group asks for the PIN; the right PIN opens it until Homeyo is closed; a wrong one says "Wrong PIN, try again"
 - [ ] Long-press a group > "Lock with PIN" locks it; long-press > "Remove parental lock" asks for the PIN and removes it
 - [ ] "Change PIN" needs the current PIN; "Turn Off Parental Controls" needs the PIN and unlocks everything
+
+### Build 45: Live TV Multiview
+- [ ] Live TV toolbar has a Multiview button (four squares); it opens Multiview with the channel picker on pane 1
+- [ ] Long-press a channel (list or guide) > "Add to Multiview" says it was added; opening Multiview puts it in a pane
+- [ ] The layout button offers 1 to 4 panes (side by side, stacked, 2+1, big left, 2x2, wide top); panes keep playing when the layout changes
+- [ ] Only one pane has sound ("SOUND" tag); tapping another pane moves the sound there
+- [ ] Double-tap a pane: it fills the screen; swipe left / right flips panes; double-tap again returns to the grid
+- [ ] Long-press a pane: Change, Full screen, Retry, Clear, Remove pane
+- [ ] Locked (parental) channels never appear in the Multiview picker
+- [ ] "Open in player" opens the focused channel in the normal player; the player's Multiview button returns to Multiview
+- [ ] The close button (top) is always visible and closes Multiview

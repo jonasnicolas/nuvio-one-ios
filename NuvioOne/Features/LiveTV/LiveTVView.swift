@@ -20,6 +20,15 @@ struct LiveTVView: View {
     /// Parental PIN prompt: the group to open, or to remove the lock from.
     @State private var pinPrompt: PinPrompt?
     @State private var pinEntry = ""
+    /// Multiview (MultiviewScreen.kt), opened from the toolbar or the player.
+    @State private var multiviewOpen = false
+    /// The live player's Multiview button: Multiview opens once the player has closed.
+    @State private var multiviewAfterPlayer = false
+    /// Multiview's "Open in player": the single player opens once Multiview has closed.
+    @State private var playAfterMultiview: LivePlayback?
+    /// "Added to Multiview (1 of 4)." and the like (LiveTvNotice).
+    @State private var notice: String?
+    @State private var noticeTask: Task<Void, Never>?
 
     private struct PinPrompt: Identifiable {
         let group: ChannelGroup
@@ -47,6 +56,32 @@ struct LiveTVView: View {
                     }
                 }
             }
+            .overlay(alignment: .bottom) {
+                if let notice {
+                    Text(notice)
+                        .font(NuvioFont.inter(size: 14, weight: .medium))
+                        .foregroundStyle(NuvioTheme.textPrimary)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(NuvioTheme.backgroundCard, in: Capsule())
+                        .overlay { Capsule().strokeBorder(NuvioTheme.border, lineWidth: 1) }
+                        .padding(.bottom, 24)
+                        .transition(.opacity)
+                        .allowsHitTesting(false)
+                }
+            }
+            .animation(.easeInOut(duration: 0.2), value: notice)
+            .fullScreenCover(isPresented: $multiviewOpen, onDismiss: {
+                if let next = playAfterMultiview {
+                    playAfterMultiview = nil
+                    playing = next
+                }
+            }) {
+                MultiviewView(onOpenSingle: { channels, index in
+                    playAfterMultiview = LivePlayback(channels: channels, index: index)
+                    multiviewOpen = false
+                })
+            }
             .background(NuvioTheme.background)
             .navigationTitle("Live TV")
             .toolbarBackground(NuvioTheme.background, for: .navigationBar)
@@ -59,6 +94,14 @@ struct LiveTVView: View {
                     }
                     .pickerStyle(.segmented)
                     .frame(width: 160)
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    // The guide's top-row Multiview button (GuideGearPanel.kt GuideMultiviewButton).
+                    Button { multiviewOpen = true } label: {
+                        Image(systemName: "rectangle.split.2x2")
+                    }
+                    .accessibilityLabel("Multiview")
+                    .disabled(store.channels.isEmpty)
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -100,8 +143,19 @@ struct LiveTVView: View {
             } message: {
                 if pinPrompt?.wrong == true { Text("Wrong PIN, try again") }
             }
-            .fullScreenCover(item: $playing) { playback in
-                LiveTVPlayerView(channels: playback.channels, index: playback.index, catchup: playback.catchup)
+            .fullScreenCover(item: $playing, onDismiss: {
+                if multiviewAfterPlayer {
+                    multiviewAfterPlayer = false
+                    multiviewOpen = true
+                }
+            }) { playback in
+                LiveTVPlayerView(channels: playback.channels, index: playback.index, catchup: playback.catchup,
+                                 onMultiview: { channel in
+                                     // LiveTvPlayerScreen.kt openMultiview: this channel starts in a pane.
+                                     MultiviewQueue.add(channel.key)
+                                     multiviewAfterPlayer = true
+                                     playing = nil
+                                 })
             }
         }
     }
@@ -120,7 +174,8 @@ struct LiveTVView: View {
             channels: list,
             onPlay: { index in playing = LivePlayback(channels: rows, index: index) },
             onCatchup: { index, program in playing = LivePlayback(channels: rows, index: index, catchup: program) },
-            onSchedule: { channel in scheduleFor = channel }
+            onSchedule: { channel in scheduleFor = channel },
+            onAddToMultiview: { channel in announce(MultiviewQueue.addAndDescribe(channel.key)) }
         )
     }
 
@@ -236,6 +291,17 @@ struct LiveTVView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { pinPrompt = again }
     }
 
+    /// Shows a short notice at the bottom for 3 s.
+    private func announce(_ message: String) {
+        notice = message
+        noticeTask?.cancel()
+        noticeTask = Task {
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            guard !Task.isCancelled else { return }
+            notice = nil
+        }
+    }
+
     private func select(_ id: String) {
         if let item = store.groups.first(where: { $0.id == id }), item.locked {
             pinEntry = ""
@@ -287,6 +353,7 @@ struct LiveTVView: View {
                                 store.toggleFavorite(channel)
                             }
                             Button("Show schedule") { scheduleFor = channel }
+                            Button("Add to Multiview") { announce(MultiviewQueue.addAndDescribe(channel.key)) }
                         }
                     }
                 }
@@ -491,12 +558,17 @@ struct LiveTVPlayerView: View {
     /// A Stalker portal's own failure text (StalkerGateway.failureMessage).
     @State private var resolveMessage: String?
     @Environment(\.dismiss) private var dismiss
+    /// The play bar's Multiview button (LiveTvPlayerScreen.kt openMultiview): Multiview,
+    /// starting with this channel. Nil where Multiview isn't offered.
+    private let onMultiview: ((LiveChannel) -> Void)?
 
     /// Each catch-up link gets this long to show a picture before the next is tried.
     private static let replayLinkTimeout: UInt64 = 15_000_000_000
 
-    init(channels: [LiveChannel], index: Int, catchup: EPGProgram? = nil) {
+    init(channels: [LiveChannel], index: Int, catchup: EPGProgram? = nil,
+         onMultiview: ((LiveChannel) -> Void)? = nil) {
         self.channels = channels
+        self.onMultiview = onMultiview
         _index = State(initialValue: index)
         _replay = State(initialValue: catchup)
     }
@@ -556,6 +628,11 @@ struct LiveTVPlayerView: View {
                             iconButton("chevron.up") { zap(-1) }
                             iconButton("chevron.down") { zap(+1) }
                         }
+                    }
+                    // Live channels only, like multiviewEligible (no catch-up).
+                    if let onMultiview, replay == nil {
+                        iconButton("rectangle.split.2x2") { onMultiview(channel) }
+                            .accessibilityLabel("Multiview")
                     }
                     iconButton("xmark.circle.fill") { dismiss() }
                 }

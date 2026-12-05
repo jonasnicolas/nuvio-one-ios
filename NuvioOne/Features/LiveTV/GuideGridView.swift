@@ -18,6 +18,8 @@ struct GuideGridView: View {
     var onCatchup: ((Int, EPGProgram) -> Void)? = nil
     /// Opens the channel's schedule (long-press on the channel cell).
     var onSchedule: ((LiveChannel) -> Void)? = nil
+    /// Long-press "Add to Multiview" (LiveTvGuideScreen.kt iptv_gear_add_multiview).
+    var onAddToMultiview: ((LiveChannel) -> Void)? = nil
 
     @ObservedObject private var epg = EPGStore.shared
     @ObservedObject private var store = LiveTVStore.shared
@@ -56,6 +58,9 @@ struct GuideGridView: View {
                                     .contextMenu {
                                         if let onSchedule {
                                             Button("Show schedule") { onSchedule(channel) }
+                                        }
+                                        if let onAddToMultiview {
+                                            Button("Add to Multiview") { onAddToMultiview(channel) }
                                         }
                                     }
                             }
