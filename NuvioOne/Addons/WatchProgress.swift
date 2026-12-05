@@ -46,7 +46,8 @@ struct WatchProgress: Codable, Identifiable, Hashable {
 /// playing and on stop (PlayerRuntimeControllerPlaybackEvents.kt). The
 /// source also syncs to Supabase; that waits for the backend values
 /// (defect 3). Continue Watching = unfinished entries from the last
-/// 30 days, newest first (HomeViewModel.kt).
+/// 30 days, newest first (HomeViewModel.kt), minus the movies and episodes
+/// marked watched after they were last played (WatchedStore).
 @MainActor
 final class WatchProgressStore: ObservableObject {
     static let shared = WatchProgressStore()
@@ -65,8 +66,10 @@ final class WatchProgressStore: ObservableObject {
 
     var continueWatching: [WatchProgress] {
         let cutoff = Date().addingTimeInterval(-Self.window)
+        let watched = WatchedStore.shared
         return entries.values
             .filter { !$0.isCompleted && $0.lastWatched > cutoff && $0.positionMs > 5_000 }
+            .filter { !watched.hides($0) }
             .sorted { $0.lastWatched > $1.lastWatched }
     }
 
@@ -85,7 +88,11 @@ final class WatchProgressStore: ObservableObject {
             videoId: context.videoId, season: context.season, episode: context.episode,
             positionMs: positionMs, durationMs: durationMs, lastWatched: Date())
         save()
-        if let entry = entries[context.contentId] { CloudSync.shared.pushProgress(entry) }
+        if let entry = entries[context.contentId] {
+            CloudSync.shared.pushProgress(entry)
+            // Finished (90%): into the watched history, as markAsCompleted does.
+            if entry.isCompleted { WatchedStore.shared.markCompleted(context) }
+        }
     }
 
     func remove(_ entry: WatchProgress) {

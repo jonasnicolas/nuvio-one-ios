@@ -21,6 +21,8 @@ final class HomeViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     private let store = AddonStore.shared
+    private let layout = HomeLayoutSettings.shared
+    private var needsRelayout = false
 
     /// Hero: without a hero-catalog selection the source falls back to the
     /// Home rows; first item that has a backdrop.
@@ -45,12 +47,14 @@ final class HomeViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
         await store.load()
-        let addons = store.enabledAddons
-        let catalogs = addons.flatMap { addon in
-            (addon.manifest?.catalogs ?? []).filter(\.showsOnHome)
-        }
+        // Settings > Home: saved order, switched-off catalogs left out
+        // (CatalogOrderViewModel.kt, disabledHomeCatalogKeys).
+        let eligible = HomeLayoutSettings.eligibleCatalogs(from: store.enabledAddons)
+        let catalogs = layout.homeCatalogs(eligible)
         if catalogs.isEmpty {
-            errorMessage = "No catalog addons are installed. Add one in Settings > Addons."
+            errorMessage = eligible.isEmpty
+                ? "No catalog addons are installed. Add one in Settings > Addons."
+                : "Every Home catalog is switched off. Turn some on in Settings > Home."
             rows = []
             isLoading = false
             return
@@ -92,6 +96,29 @@ final class HomeViewModel: ObservableObject {
         rows.removeAll { !$0.isLoading && $0.items.isEmpty }
         if rows.isEmpty { errorMessage = "The installed addons returned no titles." }
         isLoading = false
+        if needsRelayout {
+            needsRelayout = false
+            await relayout()
+        }
+    }
+
+    /// After a change in Settings > Home: reorders / drops the rows already
+    /// loaded at once, and reloads (keeping the rows on screen) only when a
+    /// switched-on catalog isn't loaded yet.
+    func relayout() async {
+        guard !isLoading else {
+            needsRelayout = true
+            return
+        }
+        let catalogs = layout.homeCatalogs(HomeLayoutSettings.eligibleCatalogs(from: store.enabledAddons))
+        var byKey: [String: CatalogRow] = [:]
+        for row in rows { byKey[row.id] = row }
+        if !catalogs.isEmpty && catalogs.allSatisfy({ byKey[$0.key] != nil }) {
+            rows = catalogs.compactMap { byKey[$0.key] }
+            errorMessage = nil
+        } else {
+            await load(keepingRows: true)
+        }
     }
 
     /// Loads the next page when a row scrolls to its end (skip paging).
@@ -142,7 +169,18 @@ final class HomeViewModel: ObservableObject {
 struct HomeView: View {
     @StateObject private var model = HomeViewModel()
     @ObservedObject private var progress = WatchProgressStore.shared
+    @ObservedObject private var watched = WatchedStore.shared
+    @ObservedObject private var library = LibraryStore.shared
+    @ObservedObject private var layout = HomeLayoutSettings.shared
+    @StateObject private var thisWeek = ThisWeekModel()
     @State private var path: [MetaPreview] = []
+
+    /// Reloads This Week when the followed series change (sorted, so
+    /// progress saves that only reorder them don't trigger a reload).
+    private var thisWeekKey: String {
+        guard layout.showThisWeek else { return "" }
+        return ThisWeekModel.trackedSeriesIds().sorted().joined(separator: ",")
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -156,13 +194,21 @@ struct HomeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .refreshable { await Task { await model.refresh() }.value }
+            .refreshable {
+                await Task {
+                    await model.refresh()
+                    await loadThisWeek(force: true)
+                }.value
+            }
             .background(NuvioTheme.background)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: MetaPreview.self) { item in
                 MetaDetailsView(preview: item)
             }
             .task { await model.load() }
+            .task(id: thisWeekKey) { await loadThisWeek() }
+            .onChange(of: layout.orderKeys) { Task { await model.relayout() } }
+            .onChange(of: layout.disabledKeys) { Task { await model.relayout() } }
         }
     }
 
@@ -304,6 +350,9 @@ struct HomeView: View {
         let railPadding: CGFloat = width < 700 ? 20 : 52
         return VStack(alignment: .leading, spacing: 0) {
             continueWatching(padding: railPadding)
+            if layout.showThisWeek {
+                thisWeekRail(padding: railPadding)
+            }
             if let error = model.errorMessage, model.rows.isEmpty {
                 errorState(error, padding: railPadding)
             } else if model.rows.isEmpty {
@@ -378,6 +427,122 @@ struct HomeView: View {
             }
             .padding(.bottom, NuvioSpacing.Rail.rowGap)
         }
+    }
+
+    // MARK: - This Week (same CARD geometry as Continue Watching)
+
+    private func loadThisWeek(force: Bool = false) async {
+        guard layout.showThisWeek else { return }
+        await thisWeek.load(force: force)
+    }
+
+    @ViewBuilder
+    private func thisWeekRail(padding: CGFloat) -> some View {
+        if !thisWeek.episodes.isEmpty {
+            railHeader("This Week", padding: padding)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: NuvioSpacing.md) {
+                    ForEach(thisWeek.episodes) { item in
+                        if item.hasAired {
+                            NavigationLink {
+                                StreamsView(type: "series", videoId: item.video.id,
+                                            title: "\(item.show.name) S\(item.video.season) E\(item.video.episode ?? 0)",
+                                            context: item.context)
+                            } label: {
+                                thisWeekCard(item)
+                            }
+                            .buttonStyle(.plain)
+                            .contextMenu { thisWeekMenu(item) }
+                        } else {
+                            NavigationLink(value: item.show) {
+                                thisWeekCard(item)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                }
+                .padding(.horizontal, padding)
+            }
+            .padding(.bottom, NuvioSpacing.Rail.rowGap)
+        }
+    }
+
+    @ViewBuilder
+    private func thisWeekMenu(_ item: ThisWeekEpisode) -> some View {
+        let key = WatchedItem.key(contentId: item.show.id, season: item.video.season, episode: item.video.episode)
+        if watched.items[key] != nil {
+            Button("Mark as unwatched") { _ = watched.unmark(keys: [key]) }
+        } else {
+            Button("Mark as watched") {
+                _ = watched.mark([WatchedItem(contentId: item.show.id, contentType: "series", title: item.show.name,
+                                              season: item.video.season, episode: item.video.episode,
+                                              watchedAt: Date())])
+            }
+        }
+        Button("Show details") { path.append(item.show) }
+    }
+
+    private func thisWeekCard(_ item: ThisWeekEpisode) -> some View {
+        let isWatched = watched.isWatched(contentId: item.show.id, season: item.video.season,
+                                          episode: item.video.episode)
+        return VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .bottomLeading) {
+                NuvioTheme.backgroundCard
+                AsyncImage(url: item.video.thumbnail ?? item.show.background ?? item.show.poster) { image in
+                    image.resizable().aspectRatio(contentMode: .fill)
+                } placeholder: {
+                    Color.clear
+                }
+                .frame(width: 209.4, height: 118.3)
+                .clipped()
+                LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .center, endPoint: .bottom)
+                if let logo = item.show.logo {
+                    AsyncImage(url: logo) { image in
+                        image.resizable().aspectRatio(contentMode: .fit)
+                    } placeholder: {
+                        Color.clear
+                    }
+                    .frame(maxWidth: 209.4 * 0.62, maxHeight: 118.3 * 0.34, alignment: .leading)
+                    .padding(.leading, 10)
+                    .padding(.bottom, 12)
+                }
+                if !item.hasAired {
+                    Text("Upcoming")
+                        .nuvioText(.badge)
+                        .foregroundStyle(NuvioTheme.onAccent)
+                        .padding(.horizontal, NuvioSpacing.sm)
+                        .padding(.vertical, NuvioSpacing.xxs)
+                        .background(NuvioTheme.accent, in: Capsule())
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .padding(NuvioSpacing.sm)
+                }
+                if isWatched {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(NuvioTheme.textPrimary)
+                        .shadow(radius: 2)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        .padding(NuvioSpacing.sm)
+                        .accessibilityLabel("Watched")
+                }
+            }
+            .frame(width: 209.4, height: 118.3)
+            .clipShape(RoundedRectangle(cornerRadius: NuvioRadius.posterCard))
+
+            Text(item.show.name)
+                .nuvioText(.cardTitle)
+                .foregroundStyle(NuvioTheme.textPrimary)
+                .lineLimit(1)
+                .padding(.horizontal, NuvioSpacing.xs)
+                .padding(.top, NuvioSpacing.sm)
+            Text(item.subtitle)
+                .nuvioText(.metadata)
+                .foregroundStyle(NuvioTheme.textSecondary)
+                .lineLimit(1)
+                .padding(.horizontal, NuvioSpacing.xs)
+                .padding(.top, NuvioSpacing.xxs)
+        }
+        .frame(width: 209.4)
     }
 
     private func continueCard(_ entry: WatchProgress) -> some View {

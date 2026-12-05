@@ -14,6 +14,12 @@ import Foundation
 /// - plugin_repos / plugin_providers (migration 20261205000000): the same
 ///   rule as addons. Providers are keyed by repository URL + manifest id.
 ///   Pushes are debounced (1 s) so a run of switch taps sends one update.
+/// - library_items (migration 20261205010000): union on sign-in.
+/// - watched_items (migration 20261206000000): union on sign-in, each mark
+///   and unmark pushed.
+/// - home_catalog_settings (migration 20261206000000): one row per account;
+///   the newer of the device's and the account's copy wins on sign-in,
+///   changes pushed (debounced 1 s).
 @MainActor
 final class CloudSync {
     static let shared = CloudSync()
@@ -39,6 +45,8 @@ final class CloudSync {
         await syncAddons(credentials)
         await syncPlugins(credentials)
         await syncLibrary(credentials)
+        await syncWatched(credentials)
+        await syncHomeLayout(credentials)
     }
 
     // MARK: - Watch progress
@@ -259,6 +267,105 @@ final class CloudSync {
                            releaseInfo: row["release_info"] as? String, imdbRating: AddonJSON.string(row["imdb_rating"]),
                            genres: row["genres"] as? [String] ?? [],
                            addedAt: (row["added_at"] as? String).flatMap(Self.parseDate) ?? Date())
+    }
+
+    // MARK: - Watched (migration 20261206000000)
+
+    /// Union on sign-in (each mark once, the earliest time kept); marks and
+    /// unmarks are pushed as they happen.
+    private func syncWatched(_ credentials: (token: String, userId: String)) async {
+        guard let rows = await request("GET", "watched_items?select=*", credentials: credentials) as? [[String: Any]] else { return }
+        let remote = rows.compactMap(Self.watchedItem(from:))
+        let missing = WatchedStore.shared.merge(remote)
+        if !missing.isEmpty { await pushWatched(missing, credentials) }
+    }
+
+    func pushWatched(_ items: [WatchedItem]) {
+        Task {
+            guard let credentials = await auth?.credentials() else { return }
+            await pushWatched(items, credentials)
+        }
+    }
+
+    func deleteWatched(_ items: [WatchedItem]) {
+        Task {
+            guard let credentials = await auth?.credentials() else { return }
+            for item in items {
+                let key = item.id.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? item.id
+                _ = await request("DELETE", "watched_items?item_key=eq.\(key)", credentials: credentials)
+            }
+        }
+    }
+
+    private func pushWatched(_ items: [WatchedItem], _ credentials: (token: String, userId: String)) async {
+        let iso = ISO8601DateFormatter()
+        // nil must become NSNull: an Optional inside Any isn't valid JSON.
+        func value(_ optional: Int?) -> Any {
+            if let optional { return NSNumber(value: optional) }
+            return NSNull()
+        }
+        let rows: [[String: Any]] = items.map { item in
+            [
+                "user_id": credentials.userId,
+                "item_key": item.id,
+                "content_id": item.contentId,
+                "content_type": item.contentType,
+                "title": item.title,
+                "season": value(item.season),
+                "episode": value(item.episode),
+                "watched_at": iso.string(from: item.watchedAt),
+            ]
+        }
+        _ = await request("POST", "watched_items?on_conflict=user_id,item_key", credentials: credentials,
+                          body: rows, upsert: true)
+    }
+
+    private static func watchedItem(from row: [String: Any]) -> WatchedItem? {
+        guard let contentId = row["content_id"] as? String else { return nil }
+        return WatchedItem(contentId: contentId, contentType: (row["content_type"] as? String) ?? "movie",
+                           title: (row["title"] as? String) ?? "",
+                           season: AddonJSON.int(row["season"]), episode: AddonJSON.int(row["episode"]),
+                           watchedAt: (row["watched_at"] as? String).flatMap(Self.parseDate) ?? Date())
+    }
+
+    // MARK: - Home catalogs (migration 20261206000000)
+
+    private var homeLayoutPush: Task<Void, Never>?
+
+    /// The newer copy wins: the account's row is adopted when this device
+    /// never changed its Home layout or changed it earlier; otherwise the
+    /// device's copy is pushed.
+    private func syncHomeLayout(_ credentials: (token: String, userId: String)) async {
+        guard let rows = await request("GET", "home_catalog_settings?select=*", credentials: credentials) as? [[String: Any]] else { return }
+        let settings = HomeLayoutSettings.shared
+        if let row = rows.first,
+           let remoteDate = (row["updated_at"] as? String).flatMap(Self.parseDate),
+           settings.updatedAt.map({ $0 < remoteDate }) ?? true {
+            settings.adopt(order: row["order_keys"] as? [String] ?? [],
+                           disabled: row["disabled_keys"] as? [String] ?? [],
+                           showThisWeek: (row["show_this_week"] as? Bool) ?? true,
+                           updatedAt: remoteDate)
+        } else if let local = settings.updatedAt {
+            pushHomeLayout(order: settings.orderKeys, disabled: settings.disabledKeys.sorted(),
+                           showThisWeek: settings.showThisWeek, updatedAt: local)
+        }
+    }
+
+    func pushHomeLayout(order: [String], disabled: [String], showThisWeek: Bool, updatedAt: Date) {
+        homeLayoutPush?.cancel()
+        homeLayoutPush = Task {
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            guard !Task.isCancelled, let credentials = await auth?.credentials() else { return }
+            let row: [String: Any] = [
+                "user_id": credentials.userId,
+                "order_keys": order,
+                "disabled_keys": disabled,
+                "show_this_week": showThisWeek,
+                "updated_at": ISO8601DateFormatter().string(from: updatedAt),
+            ]
+            _ = await request("POST", "home_catalog_settings?on_conflict=user_id", credentials: credentials,
+                              body: [row], upsert: true)
+        }
     }
 
     // MARK: - HTTP

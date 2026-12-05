@@ -22,16 +22,16 @@ Status key:
 
 | Status | Count |
 |---|---|
-| Done | 65 |
+| Done | 68 |
 | Partial | 3 |
-| Missing | 10 |
+| Missing | 7 |
 | Blocked | 11 |
 | N/A | 8 |
 | **Total** | **97** |
 
 Main gaps that are not blocked: player depth in the addon (VLC) player
 (speed, aspect, gestures, Up Next, autoplay), TMDB enrichment,
-Home catalog management, and most of Settings (theme, player defaults,
+and most of Settings (theme, player defaults,
 language, licenses, developer options).
 
 The addon player is `Features/Streams/VLCPlayer.swift` (`StreamPlayerView`,
@@ -107,8 +107,8 @@ integration is L.
 | 34. Sync watch history to Trakt | Blocked | Same credentials. | data/repository/TraktTrackingHistoryWriter.kt, TraktTrackingProvider.kt | M |
 | 35. Import watch history from Trakt | Blocked | Same credentials. | data/repository/TraktProgressService.kt, TraktTrackingProgressProvider.kt, ui/screens/home/HomeViewModelContinueWatching.kt | M |
 | 36. Scrobble during playback | Blocked | Same credentials. | data/repository/TraktScrobbleService.kt, TraktTrackingScrobbler.kt, ui/screens/player/PlayerRuntimeControllerScrobble.kt, PlayerScrobblePolicy.kt | M |
-| 37. Mark episode as watched | Blocked | Trakt half needs credentials. Local mark-as-watched is also missing (no watched state in WatchProgressStore or details episode rows) and could be built first without Trakt. | ui/screens/detail/EpisodeOptionsOverlay.kt, EpisodeWatchedProjection.kt, data/repository/TraktEpisodeMapping.kt | M |
-| 38. Mark movie as watched | Blocked | As 37. | ui/screens/home/HomeViewModelLibraryActions.kt, TraktTrackingHistoryWriter.kt | S |
+| 37. Mark episode as watched | Blocked | Trakt half needs credentials. Local half done in build 50: long press an episode > Mark as watched / unwatched, Mark previous in this season as watched; season menu (...) > Mark season as watched / unwatched, Mark previous seasons as watched; check mark on watched episodes; finishing an episode in the player (90%) marks it. `WatchedStore` (Addons/WatchedStore.swift), synced to watched_items (migration 20261206000000). | ui/screens/detail/EpisodeOptionsOverlay.kt, EpisodeWatchedProjection.kt, data/repository/TraktEpisodeMapping.kt | M |
+| 38. Mark movie as watched | Blocked | Trakt half needs credentials. Local half done in build 50: "Mark as watched" / "Mark as unwatched" button on a movie's details ("Marked as watched" note), Continue Watching drops it, synced as for 37. | ui/screens/home/HomeViewModelLibraryActions.kt, TraktTrackingHistoryWriter.kt | S |
 | 39. View Trakt watchlist | Blocked | Library is LOCAL only (Features/Library). | data/repository/TraktLibraryService.kt, ui/screens/library/LibraryViewModel.kt, LibraryProviderOrder.kt | M |
 | 40. View Trakt collection | Blocked | As 39. | data/repository/TraktLibraryService.kt, ui/screens/library/LibraryScreen.kt | S |
 
@@ -132,9 +132,9 @@ integration is L.
 | 49. Load featured content | Done | Modern hero with backdrop, clearlogo, meta chips (`heroItem`). | | |
 | 50. Navigate to content details | Done | Poster NavigationLink to MetaDetailsView. | | |
 | 51. Pull to refresh | Done | Build 49. `.refreshable` on Home: forced addon manifest refresh, then the rows reload in place (old rows stay until new ones arrive). | | |
-| 52. Display This Week section | Missing | Nothing in Swift. The TV source has no "This Week" Home row; its nearest equivalent is the Next Up / airing logic in Continue Watching. Could be built from Library series plus Cinemeta `videos` released in the last 7 days. | ui/screens/home/ContinueWatchingNextUpReconciliation.kt, ContinueWatchingAiringRules.kt, ContinueWatchingReleaseRefresh.kt | M |
-| 53. Toggle This Week section | Missing | Depends on 52 (one Settings toggle). | ui/screens/settings/LayoutHomeSettings.kt | S |
-| 54. Manage catalog visibility | Missing | No per-catalog on/off; only the manifest's `showInHome` is honoured. | ui/screens/addon/CatalogOrderScreen.kt, CatalogOrderViewModel.kt (toggleCatalogEnabled, disabledHomeCatalogKeys), core/sync/HomeCatalogSettingsSyncService.kt | M |
+| 52. Display This Week section | Done | Build 50. "This Week" rail under Continue Watching (Features/Home/ThisWeek.swift): episodes of followed series (Library, watch progress, shows with watched episodes; up to 40) from each show's addon meta `videos[].released`, aired in the last 7 days (newest first) then airing in the next 7 ("Upcoming" badge). Aired cards open the sources, upcoming ones the details; watched ones carry a check. The TV source has no such row, so this follows the CSV. Not device-verified. | ui/screens/home/ContinueWatchingNextUpReconciliation.kt, ContinueWatchingAiringRules.kt, ContinueWatchingReleaseRefresh.kt | |
+| 53. Toggle This Week section | Done | Build 50. Settings > Home > This Week switch (default on), synced with the Home catalog settings. | ui/screens/settings/LayoutHomeSettings.kt | |
+| 54. Manage catalog visibility | Done | Build 50. Settings > Home lists every Home-eligible catalog of the enabled addons in Home order with a switch ("Disabled on Home") and Edit to drag; Reset puts back addon order with all on. Home follows it at once (`HomeLayoutSettings`, `HomeViewModel.relayout`). Saved on the device and synced to home_catalog_settings (migration 20261206000000). Not ported: "Follow addons order" and collections. | ui/screens/addon/CatalogOrderScreen.kt, CatalogOrderViewModel.kt (toggleCatalogEnabled, disabledHomeCatalogKeys), core/sync/HomeCatalogSettingsSyncService.kt | |
 | 55. Load more content in catalog | Done | `loadMore` on the last card's `onAppear`, skip paging. | | |
 
 ## Search
@@ -240,12 +240,12 @@ user value first.
    with a forced manifest refresh, plus a refresh button in Settings >
    Addons (51, 31); clear button in the search field (59); cap Continue
    Watching at 30 (47).
-5. **Catalog visibility** (M): per-catalog show / hide on Home, stored and
+5. **Catalog visibility** (M, done in build 50): per-catalog show / hide on Home, stored and
    synced like addons (54).
 6. **TMDB enrichment** (L): Settings > TMDB page with the key and the
    enable switch (77, 80), metadata enrichment on details and Home (70),
    cast with photos (65).
-7. **This Week** (M): recently aired episodes of Library series, with its
+7. **This Week** (M, done in build 50): recently aired episodes of Library series, with its
    Settings toggle (52, 53). Pairs naturally with local mark-as-watched,
    the non-Trakt half of 37 / 38.
 8. **Settings completeness** (M): licenses and attributions screen (81),

@@ -35,6 +35,7 @@ struct SettingsView: View {
                 }
 
                 Section("Sections") {
+                    NavigationLink("Home") { HomeSettingsView() }
                     NavigationLink("Player") { PlayerSettingsView() }
                     NavigationLink("Addons") { AddonsSettingsView() }
                     NavigationLink("TorBox") { TorBoxSettingsView() }

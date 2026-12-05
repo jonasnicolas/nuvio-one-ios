@@ -301,3 +301,27 @@ device-verified.
 - [ ] With Wi-Fi off, Refresh Addons says how many addons couldn't be reached, and they still show their names and versions
 - [ ] Search: typing shows an x in the field; tapping it empties the field and the results, and the keyboard stays up
 - [ ] Continue Watching shows at most 30 cards (only checkable with more than 30 started titles)
+
+### Build 50: Home catalogs, This Week, watched
+(Account sync for this build needs supabase/migrations/20261206000000_homeyo_watched.sql applied in the homeyo SQL Editor. This Week needs a followed series with an episode out this week or next: add a currently airing show to the Library.)
+- [ ] Settings shows a "Home" row; it opens a page with a "This Week" switch and a "Home Catalogs" list in the same order as the Home rows
+- [ ] Switch a catalog off: its row says "Disabled on Home"; back on Home that row is gone (no reload of the other rows)
+- [ ] Switch it back on: the row returns in its place
+- [ ] Tap Edit, drag a catalog to the top, tap Done: Home shows that row first, also after closing and reopening the app
+- [ ] Switch every catalog off: Home says "Every Home catalog is switched off. Turn some on in Settings > Home."
+- [ ] "Reset order and show all" asks first, then puts every row back in addon order and on
+- [ ] Turn an addon off in Settings > Addons: its catalogs leave the Home list; on again, they come back where they were
+- [ ] Home shows a "This Week" row under Continue Watching with episodes of followed series, cards reading "S2 E5 · Aired Tue" (newest first) then "Airs Fri" ones with an "Upcoming" badge
+- [ ] Tapping an aired This Week card opens its sources; an upcoming one opens the show's details
+- [ ] Long press an aired This Week card: "Mark as watched" adds a check to the card; "Mark as unwatched" removes it
+- [ ] Settings > Home > This Week off: the row is gone from Home; on again, it comes back
+- [ ] A movie's details show "Mark as watched"; tapping it shows "Marked as watched" and the button turns into "Mark as unwatched"
+- [ ] A movie in Continue Watching, marked watched on its details: it leaves Continue Watching; playing it again brings it back
+- [ ] Long press an episode on a series' details: "Mark as watched" puts a check on its thumbnail and shows "Episode marked as watched"
+- [ ] Long press a watched episode: "Mark as unwatched" removes the check
+- [ ] Long press episode 5: "Mark previous in this season as watched" checks episodes 1 to 4 ("Previous episodes marked as watched: 4")
+- [ ] The "..." button after the season chips: "Mark season as watched" checks every aired episode of the season; then the menu says "Mark season as unwatched" and clears them
+- [ ] On Season 3, "..." > "Mark previous seasons as watched" checks every episode of Seasons 1 and 2
+- [ ] The episode last played in Continue Watching, marked watched: the card leaves Continue Watching
+- [ ] Finish an episode in the player (past 90%): its row on the details page gets a check
+- [ ] Signed in: watched checks and Settings > Home choices show up on a second device after signing in there (or after deleting and reinstalling the app)

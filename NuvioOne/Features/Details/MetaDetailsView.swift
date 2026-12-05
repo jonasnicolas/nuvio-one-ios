@@ -3,7 +3,11 @@ import SwiftUI
 /// Movie / show details (the source's MetaDetailsScreen: HeroSection, then
 /// SeasonTabs + episode list). Meta comes from the first addon whose `meta`
 /// resource matches (Cinemeta by default). "Play" opens the stream list for
-/// the movie, or for the default episode of a series.
+/// the movie, or for the default episode of a series. Watched state
+/// (MetaDetailsViewModel.kt toggleMovieWatched / toggleEpisodeWatched /
+/// markSeasonWatched / markPreviousEpisodesWatched): a "Mark as watched"
+/// button for a movie, a check on watched episodes, a long press menu per
+/// episode and a season menu, all in WatchedStore.
 struct MetaDetailsView: View {
     let preview: MetaPreview
 
@@ -11,7 +15,9 @@ struct MetaDetailsView: View {
     @State private var loadFailed = false
     @State private var season: Int?
     @ObservedObject private var library = LibraryStore.shared
+    @ObservedObject private var watched = WatchedStore.shared
     @State private var libraryNotice: String?
+    @State private var noticeTask: Task<Void, Never>?
 
     private var item: MetaPreview { detail?.preview ?? preview }
     private var isSeries: Bool { item.type == "series" || !(detail?.videos.isEmpty ?? true) }
@@ -25,6 +31,7 @@ struct MetaDetailsView: View {
                         HStack(spacing: NuvioSpacing.md) {
                             playButton
                             libraryButton
+                            if !isSeries { movieWatchedButton }
                         }
                         if let libraryNotice {
                             Text(libraryNotice)
@@ -196,11 +203,7 @@ struct MetaDetailsView: View {
         let saved = library.contains(id: item.id, type: item.type)
         return Button {
             let added = library.toggle(item)
-            withAnimation { libraryNotice = added ? "Added to library" : "Removed from library" }
-            Task {
-                try? await Task.sleep(nanoseconds: 2_000_000_000)
-                withAnimation { libraryNotice = nil }
-            }
+            showNotice(added ? "Added to library" : "Removed from library")
         } label: {
             Label(saved ? "Remove from library" : "Add to library",
                   systemImage: saved ? "bookmark.fill" : "bookmark")
@@ -214,30 +217,136 @@ struct MetaDetailsView: View {
         .accessibilityLabel(saved ? "Remove from library" : "Add to library")
     }
 
+    /// The confirmation line under the buttons, for 2 s.
+    private func showNotice(_ text: String) {
+        withAnimation { libraryNotice = text }
+        noticeTask?.cancel()
+        noticeTask = Task {
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard !Task.isCancelled else { return }
+            withAnimation { libraryNotice = nil }
+        }
+    }
+
+    // MARK: - Watched
+
+    /// hero_mark_watched / hero_mark_unwatched (movies and other one-item
+    /// titles; detail_movie_marked_watched / _unwatched confirmation).
+    private var movieWatchedButton: some View {
+        let done = watched.isWatched(contentId: item.id)
+        return Button {
+            if done {
+                watched.unmark(keys: [WatchedItem.key(contentId: item.id, season: nil, episode: nil)])
+                showNotice("Marked as unwatched")
+            } else {
+                watched.mark([WatchedItem(contentId: item.id, contentType: item.type, title: item.name,
+                                          season: nil, episode: nil, watchedAt: Date())])
+                showNotice("Marked as watched")
+            }
+        } label: {
+            Label(done ? "Mark as unwatched" : "Mark as watched",
+                  systemImage: done ? "checkmark.circle.fill" : "checkmark.circle")
+                .nuvioText(.button)
+                .foregroundStyle(NuvioTheme.textPrimary)
+                .padding(.horizontal, NuvioSpacing.lg)
+                .frame(height: NuvioSize.Button.defaultHeight)
+                .background(NuvioTheme.backgroundCard, in: RoundedRectangle(cornerRadius: NuvioRadius.button))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func isWatched(_ video: MetaVideo) -> Bool {
+        watched.isWatched(contentId: item.id, season: video.season, episode: video.episode)
+    }
+
+    private func watchedKey(_ video: MetaVideo) -> String {
+        WatchedItem.key(contentId: item.id, season: video.season, episode: video.episode)
+    }
+
+    private func watchedItem(_ video: MetaVideo) -> WatchedItem {
+        WatchedItem(contentId: item.id, contentType: "series", title: item.name,
+                    season: video.season, episode: video.episode, watchedAt: Date())
+    }
+
+    /// Only episodes that have aired can be marked in bulk (an unknown
+    /// release date counts as aired).
+    private func hasAired(_ video: MetaVideo) -> Bool {
+        guard let released = video.released, let date = ThisWeekModel.parseDate(released) else { return true }
+        return date <= Date()
+    }
+
+    /// toggleEpisodeWatched.
+    private func toggleWatched(_ video: MetaVideo) {
+        guard video.episode != nil else { return }
+        if isWatched(video) {
+            watched.unmark(keys: [watchedKey(video)])
+            showNotice("Episode marked as unwatched")
+        } else {
+            watched.mark([watchedItem(video)])
+            showNotice("Episode marked as watched")
+        }
+    }
+
+    /// markPreviousEpisodesWatched: every aired episode before this one in
+    /// its season.
+    private func markPrevious(_ video: MetaVideo, in detail: MetaDetail) {
+        let previous = detail.episodes(in: video.season).filter { other in
+            guard let number = other.episode, let target = video.episode else { return false }
+            return number < target && hasAired(other)
+        }
+        let marked = watched.mark(previous.map { watchedItem($0) })
+        showNotice(marked == 0 ? "All previous episodes already watched"
+                               : "Previous episodes marked as watched: \(marked)")
+    }
+
+    /// markSeasonWatched / markSeasonUnwatched.
+    private func markSeason(_ number: Int, watchedState: Bool, in detail: MetaDetail) {
+        let numbered = detail.episodes(in: number).filter { $0.episode != nil }
+        if watchedState {
+            let marked = watched.mark(numbered.filter { hasAired($0) }.map { watchedItem($0) })
+            showNotice(marked == 0 ? "All episodes already watched" : "Episodes marked as watched: \(marked)")
+        } else {
+            let removed = watched.unmark(keys: numbered.map { watchedKey($0) })
+            showNotice(removed == 0 ? "No watched episodes in this season" : "Episodes marked as unwatched: \(removed)")
+        }
+    }
+
+    /// markPreviousSeasonsWatched: every aired episode of the seasons
+    /// before this one (Specials left out).
+    private func markPreviousSeasons(before number: Int, in detail: MetaDetail) {
+        let earlier = detail.videos.filter { $0.season > 0 && $0.season < number && $0.episode != nil && hasAired($0) }
+        let marked = watched.mark(earlier.map { watchedItem($0) })
+        showNotice(marked == 0 ? "All previous seasons already watched" : "Episodes marked as watched: \(marked)")
+    }
+
     // MARK: - Seasons + episodes
 
     private func episodes(_ detail: MetaDetail) -> some View {
         VStack(alignment: .leading, spacing: NuvioSpacing.md) {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: NuvioSpacing.sm) {
-                    ForEach(detail.seasons, id: \.self) { number in
-                        let selected = number == (season ?? detail.defaultSeason)
-                        Button {
-                            season = number
-                        } label: {
-                            Text(number == 0 ? "Specials" : "Season \(number)")
-                                .nuvioText(.button)
-                                .foregroundStyle(selected ? NuvioTheme.onAccent : NuvioTheme.textPrimary)
-                                .padding(.horizontal, NuvioSpacing.lg)
-                                .padding(.vertical, NuvioSpacing.sm)
-                                .background(selected ? NuvioTheme.accent : NuvioTheme.backgroundCard,
-                                            in: Capsule())
+            let current = season ?? detail.defaultSeason ?? 1
+            HStack(spacing: NuvioSpacing.sm) {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: NuvioSpacing.sm) {
+                        ForEach(detail.seasons, id: \.self) { number in
+                            let selected = number == (season ?? detail.defaultSeason)
+                            Button {
+                                season = number
+                            } label: {
+                                Text(number == 0 ? "Specials" : "Season \(number)")
+                                    .nuvioText(.button)
+                                    .foregroundStyle(selected ? NuvioTheme.onAccent : NuvioTheme.textPrimary)
+                                    .padding(.horizontal, NuvioSpacing.lg)
+                                    .padding(.vertical, NuvioSpacing.sm)
+                                    .background(selected ? NuvioTheme.accent : NuvioTheme.backgroundCard,
+                                                in: Capsule())
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
                 }
+                seasonMenu(current, in: detail)
             }
-            ForEach(detail.episodes(in: season ?? detail.defaultSeason ?? 1)) { video in
+            ForEach(detail.episodes(in: current)) { video in
                 NavigationLink {
                     StreamsView(type: "series", videoId: video.id,
                                 title: "\(item.name) S\(video.season) E\(video.episode ?? 0)",
@@ -246,8 +355,53 @@ struct MetaDetailsView: View {
                     episodeRow(video)
                 }
                 .buttonStyle(.plain)
+                .contextMenu {
+                    if video.episode != nil {
+                        Button {
+                            toggleWatched(video)
+                        } label: {
+                            Label(isWatched(video) ? "Mark as unwatched" : "Mark as watched",
+                                  systemImage: isWatched(video) ? "eye.slash" : "checkmark.circle")
+                        }
+                        if (video.episode ?? 0) > 1 {
+                            Button {
+                                markPrevious(video, in: detail)
+                            } label: {
+                                Label("Mark previous in this season as watched", systemImage: "checkmark.circle")
+                            }
+                        }
+                    }
+                }
             }
         }
+    }
+
+    /// The season's watched actions (EpisodeOptionsOverlay.kt season items).
+    private func seasonMenu(_ number: Int, in detail: MetaDetail) -> some View {
+        let numbered = detail.episodes(in: number).filter { $0.episode != nil }
+        let allWatched = !numbered.isEmpty && numbered.allSatisfy { isWatched($0) }
+        return Menu {
+            Button {
+                markSeason(number, watchedState: !allWatched, in: detail)
+            } label: {
+                Label(allWatched ? "Mark season as unwatched" : "Mark season as watched",
+                      systemImage: allWatched ? "eye.slash" : "checkmark.circle")
+            }
+            if number > 1 {
+                Button {
+                    markPreviousSeasons(before: number, in: detail)
+                } label: {
+                    Label("Mark previous seasons as watched", systemImage: "checkmark.circle")
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(NuvioTheme.textPrimary)
+                .frame(width: 36, height: 36)
+                .background(NuvioTheme.backgroundCard, in: Circle())
+        }
+        .accessibilityLabel("Season options")
     }
 
     private func episodeRow(_ video: MetaVideo) -> some View {
@@ -259,6 +413,16 @@ struct MetaDetailsView: View {
             }
             .frame(width: 160, height: 90)
             .clipShape(RoundedRectangle(cornerRadius: 8))
+            .overlay(alignment: .topTrailing) {
+                if isWatched(video) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 18))
+                        .foregroundStyle(NuvioTheme.textPrimary)
+                        .shadow(radius: 2)
+                        .padding(NuvioSpacing.xs)
+                        .accessibilityLabel("Watched")
+                }
+            }
 
             VStack(alignment: .leading, spacing: NuvioSpacing.xs) {
                 Text("E\(video.episode ?? 0) · \(video.title)")
