@@ -366,6 +366,21 @@ Migrations are applied by lil Joos (runs Jonas's Supabase dashboard).
   Remaining: settings completeness (52, in progress), community addons
   (owner must name a list source), localization (large).
 
+## 4m. Update, builds 52-53, 2026-12-05 (themes, dev tools, languages)
+
+- Build 52: ThemeStore + Settings > Appearance (8 palettes, custom hex, AMOLED,
+  pure black surfaces), Licenses & Attribution (Resources/Licenses), Developer
+  options (DebugReport, network log, cache clears).
+- Build 53: NuvioOne/Resources/<lang>.lproj/Localizable.strings for 37 locales,
+  generated from the Android values-*/strings.xml by exact English match
+  (~390 strings). Swift literals in Text/Button/NavigationLink/navigationTitle
+  localize automatically; String variables do not. To widen coverage, wrap
+  runtime strings in String(localized:) and regenerate. Settings > Language opens
+  UIApplication.openSettingsURLString (iOS per-app language).
+- After 53, PARITY.md has only owner-blocked items left: Trakt (credentials),
+  IntroDB (address), Last.fm / Spotify (keys), community addon list (27, 28,
+  source decision), VPN (on hold by Jonas).
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
