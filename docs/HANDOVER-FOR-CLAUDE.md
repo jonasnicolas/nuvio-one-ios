@@ -294,6 +294,24 @@ subviews swallow touches. Fixed in 39:
   title) are visible while loading, on failure ("Choose another
   source"), and in the controls bar.
 
+## 4i. Update, builds 40-41, 2026-12-05 (Jonas away; build on, batch test later)
+
+Owner instruction: keep building in plan order without waiting on device
+tests; Jonas batch-tests 39 onward when home (photos of problems only).
+Migrations are applied by lil Joos (runs Jonas's Supabase dashboard).
+- 40: plugin repos + provider switches sync (CloudSync.syncPlugins, rule
+  as addons: a device with no repos adopts, otherwise pushes; 1 s
+  debounce). Migration 20261205000000_homeyo_plugins.sql (plugin_repos,
+  plugin_providers keyed by repo URL + manifest provider id).
+- 41: Library (LOCAL mode of the source's LibraryScreen): details "Add to
+  library" toggle, sidebar Library section, type tabs with counts, local
+  sort options, genre filter, long-press remove. Sync: migration
+  20261205010000_homeyo_library.sql (library_items; union on sign-in,
+  per-item push/delete).
+- Not ported: Trakt / Simkl / MDBList library sources (need Trakt API app
+  credentials from Jonas). Next in plan order: P3 Live TV depth (Stalker
+  portals in progress, then catch-up).
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
