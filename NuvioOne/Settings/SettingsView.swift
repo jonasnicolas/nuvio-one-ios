@@ -38,6 +38,7 @@ struct SettingsView: View {
                     NavigationLink("Home") { HomeSettingsView() }
                     NavigationLink("Player") { PlayerSettingsView() }
                     NavigationLink("Addons") { AddonsSettingsView() }
+                    NavigationLink("TMDB") { TMDBSettingsView() }
                     NavigationLink("TorBox") { TorBoxSettingsView() }
                     NavigationLink("Plugins") { PluginsSettingsView() }
                     NavigationLink("Live TV") { LiveTVSettingsView() }

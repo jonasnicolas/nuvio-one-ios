@@ -50,8 +50,10 @@ final class PluginStore: ObservableObject {
     /// "Group plugin providers by repository" (default off).
     @Published var groupByRepo: Bool { didSet { defaults.set(groupByRepo, forKey: "plugins.group_by_repo") } }
     /// Optional TMDB key: exposed to scripts as TMDB_API_KEY, and used for
-    /// IMDb -> TMDB when the metadata has no TMDB id.
-    @Published var tmdbKey: String { didSet { defaults.set(tmdbKey, forKey: "plugins.tmdb_key") } }
+    /// IMDb -> TMDB when the metadata has no TMDB id. One key for the app:
+    /// it lives in Settings > TMDB (TMDBSettings; the old "plugins.tmdb_key"
+    /// value is moved there on first read).
+    var tmdbKey: String { TMDBConfig.current().apiKey }
 
     private let defaults = UserDefaults.standard
     private static let agent = "NuvioTV/1.0"
@@ -62,7 +64,6 @@ final class PluginStore: ObservableObject {
     private init() {
         enabled = defaults.object(forKey: "plugins.enabled") as? Bool ?? true
         groupByRepo = defaults.object(forKey: "plugins.group_by_repo") as? Bool ?? false
-        tmdbKey = defaults.string(forKey: "plugins.tmdb_key") ?? ""
         if let data = defaults.data(forKey: "plugins.repos"), let decoded = try? JSONDecoder().decode([PluginRepo].self, from: data) {
             repos = decoded
         }
@@ -322,20 +323,5 @@ private final class NoRedirect: NSObject, URLSessionTaskDelegate {
     func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
         completionHandler(nil)
-    }
-}
-
-/// IMDb -> TMDB (TmdbService.ensureTmdbId): GET /3/find/{imdbId}
-/// ?external_source=imdb_id, movie_results[0] or tv_results[0]. Needs a key.
-enum TMDB {
-    static func find(imdbId: String, key: String, series: Bool) async -> String? {
-        guard !key.isEmpty,
-              let url = URL(string: "https://api.themoviedb.org/3/find/\(imdbId)?external_source=imdb_id&api_key=\(key)"),
-              let json = await AddonClient.fetchJSON(url) as? [String: Any] else { return nil }
-        let first = series ? ["tv_results", "movie_results"] : ["movie_results", "tv_results"]
-        for key in first {
-            if let item = (json[key] as? [[String: Any]])?.first, let id = AddonJSON.string(item["id"]) { return id }
-        }
-        return nil
     }
 }

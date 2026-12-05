@@ -122,6 +122,22 @@ struct MetaPreview: Identifiable, Hashable {
     let imdbRating: String?
     let genres: [String]
 
+    /// For previews built outside the addon protocol (TMDB enrichment,
+    /// recommendations and collections in TMDB.swift).
+    init(id: String, type: String, name: String, poster: URL?, background: URL?, logo: URL?,
+         description: String?, releaseInfo: String?, imdbRating: String?, genres: [String]) {
+        self.id = id
+        self.type = type
+        self.name = name
+        self.poster = poster
+        self.background = background
+        self.logo = logo
+        self.description = description
+        self.releaseInfo = releaseInfo
+        self.imdbRating = imdbRating
+        self.genres = genres
+    }
+
     init?(json: [String: Any], fallbackType: String? = nil) {
         guard let id = json["id"] as? String,
               let type = (json["type"] as? String) ?? fallbackType

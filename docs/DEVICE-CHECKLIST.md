@@ -325,3 +325,24 @@ device-verified.
 - [ ] The episode last played in Continue Watching, marked watched: the card leaves Continue Watching
 - [ ] Finish an episode in the player (past 90%): its row on the details page gets a check
 - [ ] Signed in: watched checks and Settings > Home choices show up on a second device after signing in there (or after deleting and reinstalling the app)
+
+### Build 51: TMDB enrichment
+(Needs your own free TMDB key: sign in at themoviedb.org, open Settings > API, request a key, then copy the "API Key" or the "API Read Access Token". Test titles: The Matrix (movie, in a collection) and Breaking Bad (series), from Cinemeta.)
+- [ ] Settings shows a "TMDB" row; it opens "TMDB Enrichment" with a key field, "Check key", "Enable TMDB Enrichment" (off), "Enable on Modern Home", Language and a "Fields" list
+- [ ] A key typed earlier in Settings > Plugins already shows in Settings > TMDB (and the other way round: change it in one, the other shows the change)
+- [ ] Paste the API Key, tap "Check key": "Key works"; a wrong key says "TMDB didn't accept this key"
+- [ ] The API Read Access Token (the long "eyJ..." one) also says "Key works"
+- [ ] With enrichment off, the field switches are greyed out and The Matrix details look as before (names-only "Cast:" line)
+- [ ] Enrichment on: The Matrix details show the addon data at once, then the TMDB logo / backdrop, an age rating chip, a "TMDB 8.2"-style chip, a "Released · US · EN" line and "Director: Lana Wachowski, Lilly Wachowski"
+- [ ] The Matrix shows a "Creator and Cast" row with round photos, names and characters (Keanu Reeves / Neo), scrolling sideways
+- [ ] The Matrix shows Trailer cards; tapping one opens the trailer in YouTube
+- [ ] The Matrix shows "Production" logos, "The Matrix Collection" in release order and "More like this" with "Powered by TMDB"
+- [ ] Tapping a "More like this" card opens its details with Play working (the addon meta loads by its IMDb id)
+- [ ] Breaking Bad shows "Creator: Vince Gilligan", a "Network" row with the AMC logo, and episode titles / stills from TMDB
+- [ ] Language set to French (or German): reopening a title shows the French title, description and genres, and a French logo where TMDB has one
+- [ ] Switch Credits off, go back to the open details: the cast row is gone; on again, it returns without a reload
+- [ ] Switch Artwork off: the addon's own backdrop and logo come back
+- [ ] "Enable on Modern Home" on: the Home hero shows the TMDB logo, backdrop and description; off: the addon's hero comes back
+- [ ] Close and reopen a details page you already opened: TMDB parts show at once (cached), also after relaunching the app
+- [ ] Airplane mode (or a wrong key) with enrichment on: details still open with the addon data, no error, nothing hangs
+- [ ] Plugins still find streams with the key set only in Settings > TMDB (a plugin that needs a TMDB key)

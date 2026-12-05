@@ -22,15 +22,15 @@ Status key:
 
 | Status | Count |
 |---|---|
-| Done | 68 |
-| Partial | 3 |
-| Missing | 7 |
+| Done | 72 |
+| Partial | 1 |
+| Missing | 5 |
 | Blocked | 11 |
 | N/A | 8 |
 | **Total** | **97** |
 
 Main gaps that are not blocked: player depth in the addon (VLC) player
-(speed, aspect, gestures, Up Next, autoplay), TMDB enrichment,
+(speed, aspect, gestures, Up Next, autoplay)
 and most of Settings (theme, player defaults,
 language, licenses, developer options).
 
@@ -155,12 +155,12 @@ integration is L.
 | 62. Display series metadata | Done | Same hero; seasons shown as chips (no explicit "N seasons" text). | | |
 | 63. Select season | Done | Season chips update the episode list. | | |
 | 64. Display episode list | Done | Episode rows with thumbnail, number, title, overview, date. | | |
-| 65. View cast information | Partial | Names only ("Cast: a, b, c", first 6); no photos. `MetaDetail.cast` is `[String]`. Photos come with TMDB enrichment. | ui/screens/detail/CastSection.kt, core/tmdb/TmdbMetadataService.kt | S (after 70) |
+| 65. View cast information | Done | Build 51. With TMDB enrichment on (Credits field): "Creator and Cast" rail of round photos with name and character; Director (movies) or Creator (series) first, else Writer, and a "Director: / Creator:" line. Without TMDB the addon's names line stays ("Cast: a, b, c"). No person detail screen (source: ui/screens/cast/CastDetailScreen.kt). Not device-verified. | ui/screens/detail/CastSection.kt, core/tmdb/TmdbMetadataService.kt | |
 | 66. View IMDB rating | Done | "IMDb x.x" chip from `imdbRating`. | | |
 | 67. Play content from details | Done | Play / Play SxEy opens StreamsView. | | |
 | 68. Add to library | Done | Library toggle with confirmation (LibraryStore, synced). | | |
 | 69. Remove from library | Done | Same toggle, or long press in Library. | | |
-| 70. TMDB enrichment | Missing | No TMDB metadata calls; `TMDB.find` only maps IMDb to TMDB ids for plugins. Works with the user's own key (field already in Settings > Plugins); a bundled default key (`TMDB_API_KEY` in the source build) would need the owner. | core/tmdb/TmdbMetadataService.kt, MetaPreviewEnricher.kt, TmdbService.kt, data/remote/api/TmdbApi.kt | L |
+| 70. TMDB enrichment | Done | Build 51. `Addons/TMDB.swift` (TmdbService / TmdbMetadataService / MetaPreviewEnricher): one details request per title with append_to_response (credits, images, videos, ratings, recommendations, external ids), cached in memory and on disk (Caches/tmdb, 24 h; id lookups 30 days). Details: logo and backdrop, localized title, description, genres, TMDB rating chip, runtime, age rating, status / country / language, cast with photos, production companies and networks with logos, YouTube trailers (open in YouTube), the movie's collection, "More like this" (Powered by TMDB; cards open via their IMDb id, TMDB data if no addon knows them), episode titles / overviews / stills. Home hero with "Enable on Modern Home". Addon data shows first; no key, no network or a TMDB error leaves it untouched. Uses the user's own key (no key is built in). Not ported: CJK English-name fallback, alternative titles, per-item localized backdrops for recommendations, Continue Watching enrichment, season posters, person and company browse screens. Not device-verified. | core/tmdb/TmdbMetadataService.kt, MetaPreviewEnricher.kt, TmdbService.kt, data/remote/api/TmdbApi.kt | |
 
 ## Stream Selection
 
@@ -177,10 +177,10 @@ integration is L.
 | Case | Status | Notes | Source files | Size |
 |---|---|---|---|---|
 | 76. Change app theme | Missing | `NuvioTheme` is static (default "White" palette only); no theme picker. | ui/screens/settings/ThemeSettingsScreen.kt, ThemeSettingsViewModel.kt, ui/theme/ThemeColors.kt, domain/model/AppTheme.kt, data/local/ThemeDataStore.kt | M |
-| 77. Configure TMDB API key | Partial | A TMDB key field exists, but only in Settings > Plugins and only for id lookup; no TMDB settings page and no features turn on with it. | ui/screens/settings/TmdbSettingsScreen.kt, TmdbSettingsViewModel.kt, data/local/TmdbSettingsDataStore.kt | S |
+| 77. Configure TMDB API key | Done | Build 51. Settings > TMDB: one shared key (API key v3 or API Read Access Token v4, sent as Bearer), "Check key", moved over from the old Settings > Plugins key on first launch; Settings > Plugins edits the same key. The source builds its key in and has no field. | ui/screens/settings/TmdbSettingsScreen.kt, TmdbSettingsViewModel.kt, data/local/TmdbSettingsDataStore.kt | |
 | 78. Change app language | Missing | All strings are hard-coded English; no String Catalog. Source ships ~35 locales in res/values-*. | app/src/main/res/values-*/strings.xml, ui/util/LanguageUtils.kt, core/util/AppLocaleContext.kt | L |
 | 79. Configure player default settings | Done | Build 48: speed menu, aspect cycle, gesture layer (double-tap seek, brightness / volume swipes, swipe to seek), Up Next card, auto-select first stream, Settings > Player (VLCPlayer.swift, PlayerSettingsView.swift). | ui/screens/settings/PlaybackSettingsScreen.kt, PlaybackPlayerSettings.kt, PlaybackSubtitleSettings.kt, PlaybackSettingsViewModel.kt, data/local/PlayerSettingsDataStore.kt | M |
-| 80. Toggle TMDB enrichment | Missing | Depends on 70. | ui/screens/settings/TmdbSettingsScreen.kt (tmdb_enabled) | S |
+| 80. Toggle TMDB enrichment | Done | Build 51. Settings > TMDB: "Enable TMDB Enrichment" (default off, as in the source), "Enable on Modern Home", Language (the source's list), and the field switches Artwork, Basic Info, Details, Credits, Productions, Networks, Episodes, Trailers, More Like This, Collections; switches apply to an open details screen at once. Not ported: Enrich Continue Watching, Season Posters. | ui/screens/settings/TmdbSettingsScreen.kt (tmdb_enabled) | |
 | 81. View legal information | Partial | About shows version and a "Based on Nuvio One (GPL-3.0)" link; no licenses / attributions screen (VLCKit, Inter, CryptoJS, solver JS). | ui/screens/settings/AboutScreen.kt, LicensesAttributionsScreen.kt | S |
 | 82. Access developer options | Missing | No debug / developer section. | ui/screens/settings/DebugSettingsScreen.kt, DebugSettingsViewModel.kt, DebugReportDialog.kt, core/diagnostics/DebugReport.kt | M |
 
@@ -242,7 +242,7 @@ user value first.
    Watching at 30 (47).
 5. **Catalog visibility** (M, done in build 50): per-catalog show / hide on Home, stored and
    synced like addons (54).
-6. **TMDB enrichment** (L): Settings > TMDB page with the key and the
+6. **TMDB enrichment** (L, done in build 51): Settings > TMDB page with the key and the
    enable switch (77, 80), metadata enrichment on details and Home (70),
    cast with photos (65).
 7. **This Week** (M, done in build 50): recently aired episodes of Library series, with its

@@ -174,6 +174,25 @@ struct HomeView: View {
     @ObservedObject private var layout = HomeLayoutSettings.shared
     @StateObject private var thisWeek = ThisWeekModel()
     @State private var path: [MetaPreview] = []
+    @ObservedObject private var tmdb = TMDBSettings.shared
+    @State private var heroEnrichment: TMDBEnrichment?
+    @State private var heroEnrichmentId: String?
+
+    /// The hero with TMDB fields over it when Settings > TMDB > "Enable on
+    /// Modern Home" is on (MetaPreviewEnricher.kt: artwork incl. poster,
+    /// title, description, genres).
+    private var heroItem: MetaPreview? {
+        guard let item = model.heroItem else { return nil }
+        guard tmdb.isActive, tmdb.modernHomeEnabled, heroEnrichmentId == item.id,
+              let heroEnrichment else { return item }
+        return heroEnrichment.applied(to: item, config: tmdb.config, includePoster: true)
+    }
+
+    /// Reloads the hero's enrichment when the hero or the TMDB settings change.
+    private var heroEnrichmentKey: String {
+        guard tmdb.isActive, tmdb.modernHomeEnabled, let id = model.heroItem?.id else { return "" }
+        return "\(id)|\(tmdb.language)"
+    }
 
     /// Reloads This Week when the followed series change (sorted, so
     /// progress saves that only reorder them don't trigger a reload).
@@ -207,9 +226,24 @@ struct HomeView: View {
             }
             .task { await model.load() }
             .task(id: thisWeekKey) { await loadThisWeek() }
+            .task(id: heroEnrichmentKey) { await loadHeroEnrichment() }
             .onChange(of: layout.orderKeys) { Task { await model.relayout() } }
             .onChange(of: layout.disabledKeys) { Task { await model.relayout() } }
         }
+    }
+
+    /// MetaPreviewEnricher.enrichItem for the hero. Never blocks Home: the
+    /// addon hero shows until (and unless) TMDB answers.
+    private func loadHeroEnrichment() async {
+        let config = TMDBConfig.current()
+        guard config.isActive, config.modernHomeEnabled, let hero = model.heroItem else { return }
+        let series = hero.type != "movie"
+        guard let tmdbId = await TMDBService.tmdbId(for: hero.id, series: series, key: config.apiKey),
+              let fetched = await TMDBService.enrichment(tmdbId: tmdbId, series: series, config: config),
+              !Task.isCancelled
+        else { return }
+        heroEnrichment = fetched
+        heroEnrichmentId = hero.id
     }
 
     // MARK: - Hero (ModernHomeHero)
@@ -222,7 +256,7 @@ struct HomeView: View {
         let mediaWidth = compact ? width : width * 0.72
         let textWidth = compact ? width * 0.82 : width * 0.42
         let startPadding: CGFloat = compact ? 20 : 52
-        let item = model.heroItem
+        let item = heroItem
 
         return ZStack(alignment: .bottomLeading) {
             // Backdrop media, top-end aligned, bleeding 56 pt off the

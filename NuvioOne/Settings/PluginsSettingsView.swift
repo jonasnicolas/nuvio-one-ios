@@ -7,6 +7,8 @@ import SwiftUI
 /// explanation (their providers are Android code).
 struct PluginsSettingsView: View {
     @ObservedObject private var store = PluginStore.shared
+    /// The shared TMDB key (Settings > TMDB).
+    @ObservedObject private var tmdb = TMDBSettings.shared
     @State private var input = ""
     @State private var working = false
     @State private var message: String?
@@ -89,10 +91,11 @@ struct PluginsSettingsView: View {
             }
 
             Section {
-                SecureField("TMDB API key (optional)", text: $store.tmdbKey)
+                SecureField("TMDB API key (optional)", text: $tmdb.apiKey)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
+                NavigationLink("TMDB settings") { TMDBSettingsView() }
             } footer: {
-                Text("Most providers work without it: the TMDB id comes from the title's metadata. Some providers ask for a TMDB key; it's given to them as TMDB_API_KEY.")
+                Text("Most providers work without it: the TMDB id comes from the title's metadata. Some providers ask for a TMDB key; it's given to them as TMDB_API_KEY. This is the same key as in Settings > TMDB.")
             }
         }
         .foregroundStyle(NuvioTheme.textPrimary)

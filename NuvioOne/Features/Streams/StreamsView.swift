@@ -110,7 +110,7 @@ final class StreamsViewModel: ObservableObject {
     /// Plugin providers after the addons (the source's group order: addons
     /// in install order, then plugin groups as they arrive). getStreams
     /// takes a TMDB id: from the metadata (Cinemeta's moviedb_id), else a
-    /// TMDB lookup when a key is set in Settings > Plugins.
+    /// TMDB lookup when a key is set in Settings > TMDB (or Plugins).
     private func runPlugins(type: String, videoId: String, generation: Int) async {
         let plugins = PluginStore.shared
         guard plugins.enabled, !plugins.scrapers.filter(\.enabled).isEmpty else { return }
