@@ -390,6 +390,9 @@ Migrations are applied by lil Joos (runs Jonas's Supabase dashboard).
   must never be committed. Redirect URI the app uses: homeyo://spotify-callback
   (must be listed in the Spotify dashboard). The sp_dc / web-player scraping
   path from the Android app is deliberately not ported.
+- Build 55 (delivered): Spotify import. Music/Spotify.swift (SpotifyAuth PKCE,
+  SpotifyAPI, SpotifyImport, SpotifyImporter), Features/Music/SpotifyView.swift,
+  MusicLibrary.playlists (UserDefaults music.playlists).
 
 ## 5. Open defects (build 18, device-verified failures)
 
