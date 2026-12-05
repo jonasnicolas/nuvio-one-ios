@@ -346,6 +346,26 @@ Migrations are applied by lil Joos (runs Jonas's Supabase dashboard).
   8 N/A). Work proceeds through its "Suggested order", a build per
   chunk; 48 = player controls + Up Next + Settings > Player.
 
+## 4l. Update, builds 48-51, 2026-12-05 (parity chunks 1-7)
+
+- 48: movie/show player: speed, aspect cycle, gesture layer (double-tap
+  seek, brightness / volume / seek swipes), Now Playing + remote commands
+  (Music yields via NowPlayingOwner), Up Next card, auto-select first
+  stream, Settings > Player. Swipe-down-to-close now only from the top 15%
+  when gestures are on.
+- 49: skip intro via AniSkip (MAL ids from arm.haglund.dev; the source
+  uses Simkl, which needs a client id), IntroDB stub disabled; addon
+  force refresh, Home pull to refresh, search clear, Continue Watching 30.
+- 50: Settings > Home (catalog order / visibility), This Week, mark as
+  watched (movies / episodes / seasons). Migration
+  20261206000000_homeyo_watched.sql (watched_items,
+  home_catalog_settings) for lil Joos to apply.
+- 51: TMDB enrichment with the user's own key (Settings > TMDB; shared
+  with plugins), cast photos, trailers, collections, More like this.
+- PARITY.md after 51: 72 done, 1 partial, 5 missing, 11 blocked, 8 N/A.
+  Remaining: settings completeness (52, in progress), community addons
+  (owner must name a list source), localization (large).
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
