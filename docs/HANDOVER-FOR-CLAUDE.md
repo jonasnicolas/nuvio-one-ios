@@ -330,6 +330,22 @@ Migrations are applied by lil Joos (runs Jonas's Supabase dashboard).
   libVLC players on iPad), recordings are limited by iOS background rules
   (scope later); then P4 Music depth, P5 Sports depth.
 
+## 4k. Update, builds 45-47 + parity audit, 2026-12-05
+
+- 45: Live TV Multiview (multiview/*.kt): 8 layouts, a libVLC player per
+  pane, sound on the focused pane, reconnects, picker respecting parental
+  locks, add-to-Multiview from list / guide / player.
+- 46: Music WebDAV (PROPFIND, Basic auth, Keychain) and Local (folder
+  picked in Files, security-scoped bookmark, AVAsset tags). Plain http://
+  servers may hit App Transport Security (no exception in project.yml).
+- 47: Sports reminders (local notifications, no capability needed), Score
+  Delay + Hide Scores, game page from the ESPN summary, highlights (ESPN,
+  NHL, MLB, YouTube via OneTube player).
+- docs/PARITY.md: audit vs release_test_cases.csv (49 done, 7 partial,
+  22 missing, 11 blocked on owner credentials: Trakt, IntroDB address;
+  8 N/A). Work proceeds through its "Suggested order", a build per
+  chunk; 48 = player controls + Up Next + Settings > Player.
+
 ## 5. Open defects (build 18, device-verified failures)
 
 ### Defect 1 — Home tab feed is empty on device (FIXED in build 19, see 4a)
