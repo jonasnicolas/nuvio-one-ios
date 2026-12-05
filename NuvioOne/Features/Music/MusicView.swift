@@ -99,11 +99,12 @@ final class MusicHomeModel: ObservableObject {
 }
 
 /// Music section: Home / Search / Library tabs, the sources (Local files,
-/// WebDAV and Navidrome, in the source's MusicSidebar order), browse
+/// WebDAV and Navidrome, in the source's MusicSidebar order, then Spotify
+/// import), browse
 /// pages, a mini player and the Now Playing screen.
 struct MusicView: View {
     enum Tab: String, CaseIterable {
-        case home = "Home", search = "Search", library = "Library", local = "Local", webdav = "WebDAV", navidrome = "Navidrome"
+        case home = "Home", search = "Search", library = "Library", local = "Local", webdav = "WebDAV", navidrome = "Navidrome", spotify = "Spotify"
     }
 
     @StateObject private var model = MusicHomeModel()
@@ -125,6 +126,7 @@ struct MusicView: View {
                     case .local: LocalMusicView()
                     case .webdav: WebDavView()
                     case .navidrome: NavidromeView()
+                    case .spotify: SpotifyView()
                     }
                 }
                 if player.current != nil {
@@ -136,6 +138,9 @@ struct MusicView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: MusicItem.self) { item in
                 MusicPageView(item: item)
+            }
+            .navigationDestination(for: SavedPlaylistRoute.self) { route in
+                SavedPlaylistView(playlistId: route.id)
             }
             .fullScreenCover(isPresented: $showNowPlaying) { NowPlayingView() }
             .task { await model.load() }
@@ -437,6 +442,9 @@ struct MusicLibraryView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 4) {
                 DownloadsSection()
+                if !library.playlists.isEmpty {
+                    SavedPlaylistsSection().padding(.top, 14)
+                }
                 section("Liked songs", library.liked)
                 section("Recently played", Array(library.recent.prefix(100)))
             }

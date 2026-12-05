@@ -384,3 +384,22 @@ device-verified.
 - [ ] Live TV: long-press a locked group: the PIN prompt reads in German
 - [ ] Back in English: everything reads as in build 53
 
+
+### Build 55: Spotify import
+- [ ] Music shows a "Spotify" tab after Navidrome; it opens with "Paste a public playlist link", "Your Spotify account" with a green "Sign in with Spotify" button, and "Your playlists" (empty: "Playlists you import from Spotify show up here.")
+- [ ] Without signing in, paste a public playlist link (https://open.spotify.com/playlist/…) and tap Import: a bar reads "Reading the playlist…", then "Matching 1 / N" counting up (at most 100 songs), then "Imported N of M songs"
+- [ ] The imported playlist appears under "Your playlists" with its name, song count and "Spotify"; the Library tab now also lists it above "Liked songs"
+- [ ] Paste something that isn't a playlist link (e.g. "hello"): the line reads "Paste a Spotify playlist link, for example https://open.spotify.com/playlist/…"
+- [ ] Tap "Sign in with Spotify": a Spotify sign-in sheet opens inside Homeyo; sign in and tap Agree: the sheet closes and the card reads "Signed in as <your Spotify name>" with Refresh and Sign out
+- [ ] Cancelling the Spotify sheet returns to the card with no error
+- [ ] Signed in: a "Liked Songs" row with your liked count, then your playlists (private ones too), each with its song count and owner and an Import button
+- [ ] Import a private playlist: its row shows "Matching 12 / 80" while it runs, the other Import buttons are greyed out, and it ends with "Imported N of M songs"
+- [ ] Switch to another Music tab during an import and back: the progress is still running; Cancel stops it with "Import cancelled."
+- [ ] Import Liked Songs: it ends with "Imported N of M songs" and "Spotify Liked Songs" appears under "Your playlists"
+- [ ] Importing the same playlist again replaces it (no duplicate entry)
+- [ ] Tap an imported playlist: its page shows the art, "SPOTIFY PLAYLIST", the name, song count and import date, Play / Shuffle / Delete and the songs
+- [ ] Play: music starts from the first song and Now Playing says it's playing from the playlist's name; tapping a song plays from that song
+- [ ] Long-press a playlist under "Your playlists": Play, Shuffle, Delete playlist; Delete asks to confirm, then the playlist is gone (also after relaunch)
+- [ ] Quit and relaunch: still signed in to Spotify, and the imported playlists are still there
+- [ ] Sign out: the card goes back to "Sign in with Spotify" and your account's playlists disappear; imported playlists stay
+- [ ] Any Spotify failure (e.g. an account playlist Spotify refuses, or a revoked sign-in) shows a red line starting with "Spotify said: …" with Spotify's own reason and an HTTP code

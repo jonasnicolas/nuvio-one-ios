@@ -369,21 +369,68 @@ final class MusicPlayer: ObservableObject {
     }
 }
 
+/// A saved playlist (imported from Spotify for now). Decoding tolerates
+/// missing keys so older or newer saves never wipe the list.
+struct MusicPlaylist: Identifiable, Hashable, Codable {
+    let id: String
+    var name: String
+    var source: String
+    var items: [MusicItem]
+    var created: Date
+
+    enum CodingKeys: String, CodingKey { case id, name, source, items, created }
+
+    init(id: String, name: String, source: String, items: [MusicItem], created: Date) {
+        self.id = id
+        self.name = name
+        self.source = source
+        self.items = items
+        self.created = created
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = (try? container.decodeIfPresent(String.self, forKey: .id)) ?? UUID().uuidString
+        name = (try? container.decodeIfPresent(String.self, forKey: .name)) ?? "Playlist"
+        source = (try? container.decodeIfPresent(String.self, forKey: .source)) ?? ""
+        items = (try? container.decodeIfPresent([MusicItem].self, forKey: .items)) ?? []
+        created = (try? container.decodeIfPresent(Date.self, forKey: .created)) ?? Date()
+    }
+}
+
 /// Local library (the source's MusicLibrary.kt, nuvio_music_library):
-/// liked songs and recent songs (up to 500), newest first.
+/// liked songs and recent songs (up to 500), newest first, and saved
+/// playlists (newest first).
 @MainActor
 final class MusicLibrary: ObservableObject {
     static let shared = MusicLibrary()
 
     @Published private(set) var liked: [MusicItem] = []
     @Published private(set) var recent: [MusicItem] = []
+    @Published private(set) var playlists: [MusicPlaylist] = []
 
     private let likedKey = "music.liked_songs"
     private let recentKey = "music.recent_songs"
+    private let playlistsKey = "music.playlists"
 
     private init() {
         liked = Self.load(likedKey)
         recent = Self.load(recentKey)
+        playlists = Self.loadPlaylists(playlistsKey)
+    }
+
+    func playlist(id: String) -> MusicPlaylist? { playlists.first { $0.id == id } }
+
+    /// Adds a playlist at the top; one with the same id (a re-import) is replaced.
+    func addPlaylist(_ playlist: MusicPlaylist) {
+        playlists.removeAll { $0.id == playlist.id }
+        playlists.insert(playlist, at: 0)
+        Self.savePlaylists(playlists, playlistsKey)
+    }
+
+    func removePlaylist(id: String) {
+        playlists.removeAll { $0.id == id }
+        Self.savePlaylists(playlists, playlistsKey)
     }
 
     func isLiked(_ item: MusicItem) -> Bool { liked.contains { $0.id == item.id } }
@@ -410,5 +457,14 @@ final class MusicLibrary: ObservableObject {
 
     private static func save(_ items: [MusicItem], _ key: String) {
         if let data = try? JSONEncoder().encode(items) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    private static func loadPlaylists(_ key: String) -> [MusicPlaylist] {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return [] }
+        return (try? JSONDecoder().decode([MusicPlaylist].self, from: data)) ?? []
+    }
+
+    private static func savePlaylists(_ playlists: [MusicPlaylist], _ key: String) {
+        if let data = try? JSONEncoder().encode(playlists) { UserDefaults.standard.set(data, forKey: key) }
     }
 }

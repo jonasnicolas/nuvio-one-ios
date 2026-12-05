@@ -91,6 +91,8 @@ targets:
         SUPABASE_URL: "$(SUPABASE_URL)"
         SUPABASE_ANON_KEY: "$(SUPABASE_ANON_KEY)"
         SUPABASE_FALLBACK_URL: "$(SUPABASE_FALLBACK_URL)"
+        # Spotify PKCE client id (public; no client secret is ever used).
+        SPOTIFY_CLIENT_ID: "48232d95ddee48c18f4cbb4faca6d674"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jonasnicolas.nuvioone
