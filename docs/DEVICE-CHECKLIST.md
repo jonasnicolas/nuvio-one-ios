@@ -208,3 +208,11 @@ device-verified.
 - [ ] Live TV lists the portal's channels under its genres
 - [ ] Tapping a channel plays it (the link is fetched from the portal at play time); if the portal refuses, its reason shows instead of a black screen
 - [ ] The guide shows now / next for the portal's channels
+
+### Build 43: Live TV catch-up
+- [ ] Channels with catch-up show a small replay icon in the channel list
+- [ ] Guide grid on a source with catch-up opens scrolled to now, with up to 6 h of past shows to the left
+- [ ] Past shows in the archive show a replay icon; tapping one plays it from its start, with a "Catch-up" badge and the show's title
+- [ ] "Back to live" returns to the live channel (badge "LIVE")
+- [ ] Long-press a channel in the grid > "Show schedule": past shows in the archive say "Catch-up" and play when tapped
+- [ ] A replay that starts at the wrong show (hours off) is worth a photo: it means the server's time zone was misread

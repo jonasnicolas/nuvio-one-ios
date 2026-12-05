@@ -7,9 +7,17 @@ import SwiftUI
 /// 2 hours (WINDOW_MS) in 30-minute slots (SLOT_MS); the line scrolls
 /// sideways through the next day. A red line marks now (showNowLine).
 /// Row height 38 (Guide Size STANDARD). Empty rows read "No information".
+/// Catch-up (CatchupUrlBuilder.isAvailable): when a listed channel has an
+/// archive, the line starts 6 hours back (scrolled to now on open); a past
+/// programme within the channel's archive shows a replay mark and a tap
+/// plays it from the archive ("Play from archive" in the header too).
 struct GuideGridView: View {
     let channels: [LiveChannel]
     let onPlay: (Int) -> Void
+    /// Plays a past programme of the channel at that index from the archive.
+    var onCatchup: ((Int, EPGProgram) -> Void)? = nil
+    /// Opens the channel's schedule (long-press on the channel cell).
+    var onSchedule: ((LiveChannel) -> Void)? = nil
 
     @ObservedObject private var epg = EPGStore.shared
     @ObservedObject private var store = LiveTVStore.shared
@@ -19,14 +27,21 @@ struct GuideGridView: View {
     private let channelWidth: CGFloat = 210
     private let slot: TimeInterval = 30 * 60
     private let windowSpan: TimeInterval = 26 * 3600
+    /// How far back the line starts when a channel has catch-up.
+    private static let catchupLookBack: TimeInterval = 6 * 3600
+    private static let nowAnchor = "guide-now"
 
     var body: some View {
         GeometryReader { geo in
-            let start = Self.windowStart()
+            let rows = Array(channels.prefix(Self.maxRows))
+            let hasCatchup = rows.contains(where: { $0.catchup != nil && $0.stalkerRef == nil })
+            let lookBack: TimeInterval = hasCatchup ? Self.catchupLookBack : 0
+            let start = Self.windowStart().addingTimeInterval(-lookBack)
+            let span = windowSpan + lookBack
             // 2 hours fill the space beside the channel column.
             let perSecond = max((geo.size.width - channelWidth) / 7200, 0.08)
-            let rows = Array(channels.prefix(Self.maxRows))
-            let totalWidth = CGFloat(windowSpan) * perSecond
+            let totalWidth = CGFloat(span) * perSecond
+            let nowX = CGFloat(Date().timeIntervalSince(start)) * perSecond
             VStack(spacing: 0) {
                 header
                 ScrollView(.vertical) {
@@ -38,25 +53,45 @@ struct GuideGridView: View {
                                     .frame(width: channelWidth, height: rowHeight)
                                     .contentShape(Rectangle())
                                     .onTapGesture { onPlay(index) }
+                                    .contextMenu {
+                                        if let onSchedule {
+                                            Button("Show schedule") { onSchedule(channel) }
+                                        }
+                                    }
                             }
                         }
                         .frame(width: channelWidth)
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            ZStack(alignment: .topLeading) {
-                                VStack(alignment: .leading, spacing: 0) {
-                                    ruler(start: start, perSecond: perSecond, width: totalWidth)
-                                    ForEach(Array(rows.enumerated()), id: \.element.key) { index, channel in
-                                        programRow(channel, index: index, start: start, perSecond: perSecond, width: totalWidth)
+                        ScrollViewReader { proxy in
+                            ScrollView(.horizontal, showsIndicators: false) {
+                                ZStack(alignment: .topLeading) {
+                                    // Scroll target half an hour before now (padding, not
+                                    // offset, so its laid-out frame is where it shows).
+                                    Color.clear
+                                        .frame(width: 1, height: 1)
+                                        .padding(.leading, max(nowX - CGFloat(slot) * perSecond, 0))
+                                        .id(Self.nowAnchor)
+                                    VStack(alignment: .leading, spacing: 0) {
+                                        ruler(start: start, span: span, perSecond: perSecond, width: totalWidth)
+                                        ForEach(Array(rows.enumerated()), id: \.element.key) { index, channel in
+                                            programRow(channel, index: index, start: start, span: span,
+                                                       perSecond: perSecond, width: totalWidth)
+                                        }
                                     }
+                                    // Now line.
+                                    Rectangle()
+                                        .fill(Color.red)
+                                        .frame(width: 2, height: 28 + rowHeight * CGFloat(rows.count))
+                                        .offset(x: nowX)
+                                        .allowsHitTesting(false)
                                 }
-                                // Now line.
-                                Rectangle()
-                                    .fill(Color.red)
-                                    .frame(width: 2, height: 28 + rowHeight * CGFloat(rows.count))
-                                    .offset(x: CGFloat(Date().timeIntervalSince(start)) * perSecond)
-                                    .allowsHitTesting(false)
+                                .frame(width: totalWidth, alignment: .leading)
                             }
-                            .frame(width: totalWidth, alignment: .leading)
+                            .onAppear {
+                                DispatchQueue.main.async { proxy.scrollTo(Self.nowAnchor, anchor: .topLeading) }
+                            }
+                            .onChange(of: lookBack) { _, _ in
+                                DispatchQueue.main.async { proxy.scrollTo(Self.nowAnchor, anchor: .topLeading) }
+                            }
                         }
                     }
                     if channels.count > Self.maxRows {
@@ -89,7 +124,19 @@ struct GuideGridView: View {
                     }
                 }
                 Spacer()
-                if let index = channels.firstIndex(where: { $0.key == picked.channel.key }) {
+                if let index = channels.firstIndex(where: { $0.key == picked.channel.key }),
+                   let onCatchup, picked.program.stop <= Date(),
+                   CatchupURLBuilder.isAvailable(picked.channel, picked.program) {
+                    Button { onCatchup(index, picked.program) } label: {
+                        Label("Play from archive", systemImage: "clock.arrow.circlepath")
+                            .nuvioText(.button)
+                            .foregroundStyle(NuvioTheme.onAccent)
+                            .padding(.horizontal, 16)
+                            .frame(height: 38)
+                            .background(NuvioTheme.accent, in: RoundedRectangle(cornerRadius: 10))
+                    }
+                    .buttonStyle(.plain)
+                } else if let index = channels.firstIndex(where: { $0.key == picked.channel.key }) {
                     Button { onPlay(index) } label: {
                         Label(picked.program.isLive ? "Watch" : "Watch channel", systemImage: "play.fill")
                             .nuvioText(.button)
@@ -129,8 +176,8 @@ struct GuideGridView: View {
         .overlay(alignment: .trailing) { Rectangle().fill(NuvioTheme.border).frame(width: 0.5) }
     }
 
-    private func ruler(start: Date, perSecond: CGFloat, width: CGFloat) -> some View {
-        let slots = Int(windowSpan / slot)
+    private func ruler(start: Date, span: TimeInterval, perSecond: CGFloat, width: CGFloat) -> some View {
+        let slots = Int(span / slot)
         return ZStack(alignment: .topLeading) {
             ForEach(0..<slots, id: \.self) { index in
                 let time = start.addingTimeInterval(TimeInterval(index) * slot)
@@ -146,8 +193,10 @@ struct GuideGridView: View {
         .frame(width: width, height: 28, alignment: .topLeading)
     }
 
-    private func programRow(_ channel: LiveChannel, index: Int, start: Date, perSecond: CGFloat, width: CGFloat) -> some View {
-        let end = start.addingTimeInterval(windowSpan)
+    private func programRow(_ channel: LiveChannel, index: Int, start: Date, span: TimeInterval,
+                            perSecond: CGFloat, width: CGFloat) -> some View {
+        let end = start.addingTimeInterval(span)
+        let now = Date()
         let programs = (epg.programs[channel.key] ?? []).filter { $0.stop > start && $0.start < end }
         return ZStack(alignment: .topLeading) {
             if programs.isEmpty {
@@ -158,18 +207,32 @@ struct GuideGridView: View {
                 let from = max(program.start, start)
                 let to = min(program.stop, end)
                 let cellWidth = max(CGFloat(to.timeIntervalSince(from)) * perSecond - 2, 4)
+                // A past show still in the channel's archive: replay mark, a tap plays it.
+                let replay = onCatchup != nil && program.stop <= now && CatchupURLBuilder.isAvailable(channel, program, now: now)
                 cell(title: program.title, subtitle: LiveTime.range(program), live: program.isLive, width: cellWidth,
-                     selected: picked?.program == program && picked?.channel.key == channel.key)
+                     selected: picked?.program == program && picked?.channel.key == channel.key, replay: replay)
                     .offset(x: CGFloat(from.timeIntervalSince(start)) * perSecond)
-                    .onTapGesture { picked = (channel, program) }
+                    .onTapGesture {
+                        picked = (channel, program)
+                        if replay { onCatchup?(index, program) }
+                    }
             }
         }
         .frame(width: width, height: rowHeight, alignment: .topLeading)
     }
 
-    private func cell(title: String, subtitle: String?, live: Bool, width: CGFloat, selected: Bool = false) -> some View {
+    private func cell(title: String, subtitle: String?, live: Bool, width: CGFloat, selected: Bool = false,
+                      replay: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(NuvioFont.inter(size: 12, weight: .semibold)).foregroundStyle(NuvioTheme.textPrimary).lineLimit(1)
+            HStack(spacing: 4) {
+                if replay && width > 30 {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(NuvioTheme.textSecondary)
+                        .accessibilityLabel("Catch-up")
+                }
+                Text(title).font(NuvioFont.inter(size: 12, weight: .semibold)).foregroundStyle(NuvioTheme.textPrimary).lineLimit(1)
+            }
             if let subtitle, width > 90 {
                 Text(subtitle).font(NuvioFont.inter(size: 10)).foregroundStyle(NuvioTheme.textTertiary).lineLimit(1)
             }

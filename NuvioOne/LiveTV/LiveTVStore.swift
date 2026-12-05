@@ -207,7 +207,8 @@ final class LiveTVStore: ObservableObject {
                                tvgId: channel.tvgId, logo: channel.logo, groupId: channel.groupId,
                                group: channel.group, number: channel.number, url: channel.url,
                                headers: channel.headers, addonID: channel.addonID,
-                               addonChannelId: channel.addonChannelId, stalkerRef: channel.stalkerRef)
+                               addonChannelId: channel.addonChannelId, stalkerRef: channel.stalkerRef,
+                               catchup: channel.catchup)
         }
     }
 
@@ -327,6 +328,11 @@ final class LiveTVStore: ObservableObject {
         if let status = user["status"] as? String, status != "Active" {
             throw LiveTVError.message("Account \(status)")
         }
+        // The server's time zone for catch-up links (LiveTvRepository: ZoneFinder.fromServerInfo
+        // on every playlist update), read from the login answer already fetched here.
+        if let zone = CatchupURLBuilder.zone(fromServerInfo: info["server_info"] as? [String: Any]) {
+            setServerZone(zone, for: source.id)
+        }
         if let expiry = AddonJSON.int(user["exp_date"]), expiry > 0 {
             let date = Date(timeIntervalSince1970: TimeInterval(expiry))
             let formatted = date.formatted(date: .abbreviated, time: .omitted)
@@ -368,12 +374,18 @@ final class LiveTVStore: ObservableObject {
             let categoryId = AddonJSON.string(stream["category_id"])
             let groupTitle = categoryId.flatMap { categoryNames[$0] } ?? "Uncategorized"
             let tvgId = (stream["epg_channel_id"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+            // tv_archive = 1: Xtream catch-up ("xc"), tv_archive_duration days (1 when 0 or missing).
+            var catchup: CatchupInfo?
+            if AddonJSON.string(stream["tv_archive"]) == "1" {
+                let days = AddonJSON.int(stream["tv_archive_duration"]) ?? 0
+                catchup = CatchupInfo(type: "xc", source: nil, days: days > 0 ? days : 1)
+            }
             return LiveChannel(key: "\(source.id)|\(tvgId ?? "")|\(name)", sourceId: source.id, name: name,
                                tvgId: tvgId, logo: AddonJSON.url(stream["stream_icon"]),
                                groupId: "\(source.id)::\(groupTitle)", group: groupTitle,
                                number: AddonJSON.int(stream["num"]) ?? counter,
                                url: "\(base)/\(streamId).\(ext)", headers: ["User-Agent": Self.defaultUA],
-                               addonID: nil, addonChannelId: nil)
+                               addonID: nil, addonChannelId: nil, catchup: catchup)
         }
         // Keep the provider's category order.
         let rank = Dictionary(categoryOrder.enumerated().map { ("\(source.id)::\(categoryNames[$0.element] ?? $0.element)", $0.offset) },
@@ -409,7 +421,7 @@ final class LiveTVStore: ObservableObject {
                                name: entry.name, tvgId: entry.tvgId, logo: entry.logo.flatMap { URL(string: $0) },
                                groupId: "\(source.id)::\(group)", group: group,
                                number: entry.number ?? index + 1, url: entry.url, headers: headers,
-                               addonID: nil, addonChannelId: nil)
+                               addonID: nil, addonChannelId: nil, catchup: entry.catchup)
         }
     }
 
@@ -452,6 +464,100 @@ final class LiveTVStore: ObservableObject {
         guard let stream = streams.first(where: { $0.url?.scheme?.hasPrefix("http") == true }),
               let url = stream.url else { return nil }
         return (url, stream.requestHeaders)
+    }
+
+    // MARK: - Catch-up
+
+    /// Source id -> the server's time zone for catch-up links ("Europe/Amsterdam" or a
+    /// worked-out "GMT+01:00"), kept across launches (PlaylistSource.serverTimezone).
+    @Published private(set) var serverZones: [String: String] =
+        (UserDefaults.standard.dictionary(forKey: "livetv.server_zones") as? [String: String]) ?? [:]
+    /// Source id -> when the last time zone lookup failed (tried again after 2 minutes, ZONE_RETRY_MS).
+    private var zoneFailedAt: [String: Date] = [:]
+    /// Source id -> the kind of catch-up link that last worked there (CatchupUrlBuilder.linkForm;
+    /// this session only, like LiveTvPlayerHooks.catchupForms).
+    private(set) var catchupForms: [String: String] = [:]
+    /// Source id -> HLS catch-up failed there and TS worked: ask for TS for the rest of the session.
+    private(set) var catchupNoHls: Set<String> = []
+
+    private func setServerZone(_ zone: String, for sourceId: String) {
+        guard serverZones[sourceId] != zone else { return }
+        serverZones[sourceId] = zone
+        defaults.set(serverZones, forKey: "livetv.server_zones")
+    }
+
+    /// The link `url` worked for a replay whose first link was `primary` (onCatchupLinkWorked):
+    /// that kind goes first next time. The "other clock" link can play an earlier show even
+    /// when it's wrong, so it is never put first.
+    func catchupLinkWorked(sourceId: String, url: String, primary: String) {
+        let form = CatchupURLBuilder.linkForm(url, primary: primary)
+        if !form.contains("+clock") { catchupForms[sourceId] = form }
+        if primary.split(separator: "?").first.map({ $0.lowercased().hasSuffix(".m3u8") }) == true, form.hasPrefix("ts") {
+            catchupNoHls.insert(sourceId)
+        }
+    }
+
+    /// LiveTvRepository.learnServerZone: the server's time zone for a channel's source, asked
+    /// once with player_api.php (server_info: its time zone, else its clock) when it isn't
+    /// known yet. Xtream logins use their own server and login; an M3U channel whose link is
+    /// an Xtream one (host/user/pass/id) asks the server its link points to. The answer is
+    /// saved; a failed lookup is tried again after 2 minutes.
+    func learnServerZone(for channel: LiveChannel) async -> String? {
+        if let known = serverZones[channel.sourceId], !known.isEmpty { return known }
+        if let failed = zoneFailedAt[channel.sourceId], Date().timeIntervalSince(failed) < 120 { return nil }
+        guard let source = sources.first(where: { $0.id == channel.sourceId }), source.kind != .stalker else { return nil }
+        let host: String, user: String, pass: String
+        if source.kind == .xtream {
+            host = source.url
+            user = LiveSource.enc(source.username.trimmingCharacters(in: .whitespaces))
+            pass = LiveSource.enc(source.password.trimmingCharacters(in: .whitespaces))
+        } else {
+            guard let parts = Self.xtreamParts(channel.url), parts.count == 3 else { return nil }
+            host = parts[0]; user = parts[1]; pass = parts[2]
+        }
+        let ua = channel.headers.first(where: { $0.key.lowercased() == "user-agent" })?.value ?? Self.defaultUA
+        var zone: String?
+        if let url = URL(string: "\(host)/player_api.php?username=\(user)&password=\(pass)") {
+            var request = URLRequest(url: url)
+            request.setValue(ua, forHTTPHeaderField: "User-Agent")
+            request.timeoutInterval = 5
+            if let result = try? await URLSession.shared.data(for: request),
+               (result.1 as? HTTPURLResponse)?.statusCode == 200,
+               let json = try? JSONSerialization.jsonObject(with: result.0) as? [String: Any] {
+                zone = CatchupURLBuilder.zone(fromServerInfo: json["server_info"] as? [String: Any])
+            }
+        }
+        if let zone {
+            zoneFailedAt[channel.sourceId] = nil
+            setServerZone(zone, for: channel.sourceId)
+        } else {
+            zoneFailedAt[channel.sourceId] = Date()
+        }
+        return zone
+    }
+
+    /// LiveTvViewModel.playCatchup: the replay links for `program` on `channel`. The server's
+    /// time zone when it's known; otherwise, for Xtream logins and Xtream-style links, it is
+    /// learned first (one player_api.php call, 5 s at most like ZONE_WAIT_MS), so the replay
+    /// starts at the right time.
+    func catchupPlan(channel: LiveChannel, program: EPGProgram) async -> CatchupPlan? {
+        guard channel.catchup != nil, CatchupURLBuilder.isAvailable(channel, program) else { return nil }
+        var zone = serverZones[channel.sourceId].flatMap { $0.isEmpty ? nil : $0 }
+        let isXtream = sources.first(where: { $0.id == channel.sourceId })?.kind == .xtream
+        if zone == nil, isXtream || Self.xtreamParts(channel.url) != nil {
+            zone = await learnServerZone(for: channel)
+        }
+        return CatchupURLBuilder.plan(channel: channel, program: program, zone: zone,
+                                      preferHls: !catchupNoHls.contains(channel.sourceId),
+                                      form: catchupForms[channel.sourceId])
+    }
+
+    /// host, user and password of an Xtream-style live link (http://host:port/(live/)user/pass/id.ext).
+    private static func xtreamParts(_ link: String) -> [String]? {
+        guard let regex = try? NSRegularExpression(pattern: #"^(https?://[^/]+)/(?:live/)?([^/]+)/([^/]+)/(\d+)(\.[a-z0-9]+)?(\?.*)?$"#,
+                                                   options: [.caseInsensitive]),
+              let match = regex.firstMatch(in: link, range: NSRange(link.startIndex..., in: link)) else { return nil }
+        return (1...3).compactMap { index in Range(match.range(at: index), in: link).map { String(link[$0]) } }
     }
 
     // MARK: - HTTP + cache

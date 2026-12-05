@@ -91,6 +91,13 @@ final class VLCPlayerController: NSObject, ObservableObject {
         poll()
     }
 
+    /// Moves to an absolute time (Live TV catch-up skips the lead-in of a whole-minute
+    /// replay link once it plays). Ignored by streams libVLC can't seek.
+    func seek(toMs ms: Int64) {
+        player.time = VLCTime(int: Int32(clamping: ms))
+        poll()
+    }
+
     func jump(seconds: Int32) {
         if seconds >= 0 { player.jumpForward(seconds) } else { player.jumpBackward(-seconds) }
     }

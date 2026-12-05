@@ -77,8 +77,23 @@ struct LiveChannel: Codable, Identifiable, Hashable {
     let addonChannelId: String?
     /// Stalker channels: the portal's stream locator (LiveChannel.stalkerRef).
     var stalkerRef: StalkerStreamRef? = nil
+    /// Archive replay (LiveChannel.catchup). Optional with a default so
+    /// channel lists cached before catch-up support still decode.
+    var catchup: CatchupInfo? = nil
 
     var id: String { key }
+}
+
+/// How a channel's archive is asked for (model/LiveTvModels.kt CatchupInfo):
+/// the playlist's catchup type ("default", "append", "shift", "flussonic",
+/// "xc", ...), its catchup-source template, how many days back and the
+/// playlist's own time fix.
+struct CatchupInfo: Codable, Hashable {
+    var type: String
+    var source: String?
+    var days: Int
+    /// "catchup-correction" from the playlist: hours to shift catch-up times by (TiviMate style).
+    var correctionHours: Double = 0
 }
 
 struct ChannelGroup: Identifiable, Hashable {
@@ -95,8 +110,11 @@ struct ChannelGroup: Identifiable, Hashable {
 
 /// #EXTINF parsing (M3uParser.kt): tvg-id, tvg-name, tvg-logo,
 /// group-title, tvg-chno, #EXTGRP, #EXTVLCOPT user agent / referrer, and
-/// the Kodi-style "url|User-Agent=..." suffix. Movie/series entries
-/// (/movie/, /series/ paths) are left out of Live TV.
+/// the Kodi-style "url|User-Agent=..." suffix, and catch-up (catchup /
+/// catchup-type, catchup-source, catchup-days / tvg-rec / timeshift,
+/// catchup-correction), per channel or once for the whole playlist on the
+/// #EXTM3U line. Movie/series entries (/movie/, /series/ paths) are left
+/// out of Live TV.
 enum M3UParser {
     struct Entry {
         var name: String
@@ -107,7 +125,12 @@ enum M3UParser {
         var number: Int?
         var url: String
         var headers: [String: String]
+        var catchup: CatchupInfo? = nil
     }
+
+    /// Catch-up attributes the #EXTM3U line may set for every channel (M3uParser.parse).
+    private static let headerCatchupKeys = ["catchup", "catchup-type", "catchup-source", "catchup-days",
+                                            "catchup-correction", "tvg-rec", "timeshift", "tvg-shift"]
 
     static func parse(_ text: String) -> (entries: [Entry], guideURL: String?) {
         var entries: [Entry] = []
@@ -115,10 +138,17 @@ enum M3UParser {
         var pending: Entry?
         var pendingGroup: String?
         var pendingHeaders: [String: String] = [:]
+        // Catch-up set once for the whole playlist on its #EXTM3U line (TiviMate supports
+        // this): used for every channel that doesn't set its own.
+        var headerCatchup: [String: String] = [:]
         for rawLine in text.split(whereSeparator: \.isNewline) {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
             if line.isEmpty { continue }
             if line.hasPrefix("#EXTM3U") {
+                let attrs = attributes(line)
+                for key in headerCatchupKeys {
+                    if let value = attrs[key], !value.trimmingCharacters(in: .whitespaces).isEmpty { headerCatchup[key] = value }
+                }
                 guide = attribute("url-tvg", in: line) ?? attribute("x-tvg-url", in: line) ?? attribute("tvg-url", in: line)
                     .flatMap { $0.split(separator: ",").first.map(String.init) }
             } else if line.hasPrefix("#EXTINF") {
@@ -126,7 +156,8 @@ enum M3UParser {
                 pending = Entry(name: name.trimmingCharacters(in: .whitespaces),
                                 tvgId: attribute("tvg-id", in: line), tvgName: attribute("tvg-name", in: line),
                                 logo: attribute("tvg-logo", in: line), group: attribute("group-title", in: line),
-                                number: attribute("tvg-chno", in: line).flatMap { Int($0) }, url: "", headers: [:])
+                                number: attribute("tvg-chno", in: line).flatMap { Int($0) }, url: "", headers: [:],
+                                catchup: catchup(headerCatchup.merging(attributes(line)) { _, own in own }))
                 pendingGroup = nil
                 pendingHeaders = [:]
             } else if line.hasPrefix("#EXTGRP:") {
@@ -154,6 +185,56 @@ enum M3UParser {
             }
         }
         return (entries, guide)
+    }
+
+    /// M3uParser.parseEntry's catch-up: a type (catchup or catchup-type) or a positive day
+    /// count (catchup-days, tvg-rec or timeshift) turns it on; type "default", 1 day when unsaid.
+    static func catchup(_ attrs: [String: String]) -> CatchupInfo? {
+        let type = attrs["catchup"] ?? attrs["catchup-type"]
+        let days = (attrs["catchup-days"] ?? attrs["tvg-rec"] ?? attrs["timeshift"])
+            .flatMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+        guard type != nil || (days ?? 0) > 0 else { return nil }
+        let correction = attrs["catchup-correction"]
+            .flatMap { Double($0.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) } ?? 0
+        return CatchupInfo(type: (type ?? "default").lowercased(), source: attrs["catchup-source"],
+                           days: days ?? 1, correctionHours: correction)
+    }
+
+    /// M3uParser.attributes: every name="value" (or name=value) pair on the line, names
+    /// lower-cased.
+    static func attributes(_ line: String) -> [String: String] {
+        var map: [String: String] = [:]
+        let chars = Array(line)
+        let count = chars.count
+        func isNameChar(_ c: Character) -> Bool {
+            c.isASCII && (c.isLetter || c.isNumber || c == "_" || c == "-")
+        }
+        func isSpace(_ c: Character) -> Bool { c == " " || c == "\t" }
+        var i = 0
+        while i < count {
+            if !isNameChar(chars[i]) { i += 1; continue }
+            let nameStart = i
+            while i < count && isNameChar(chars[i]) { i += 1 }
+            let name = String(chars[nameStart..<i]).lowercased()
+            var j = i
+            while j < count && isSpace(chars[j]) { j += 1 }
+            if j >= count || chars[j] != "=" { continue }
+            j += 1
+            while j < count && isSpace(chars[j]) { j += 1 }
+            if j >= count { break }
+            if chars[j] == "\"" {
+                guard let close = chars[(j + 1)...].firstIndex(of: "\"") else { i = j + 1; continue }
+                map[name] = String(chars[(j + 1)..<close])
+                i = close + 1
+            } else {
+                var k = j
+                while k < count && !isSpace(chars[k]) && chars[k] != "\"" && chars[k] != "," { k += 1 }
+                if k == j { i = j; continue }
+                if name != "extinf" && map[name] == nil { map[name] = String(chars[j..<k]) }
+                i = k
+            }
+        }
+        return map
     }
 
     private static func attribute(_ name: String, in line: String) -> String? {
