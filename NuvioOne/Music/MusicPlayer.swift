@@ -283,17 +283,28 @@ final class MusicPlayer: ObservableObject {
 
     private func setupRemoteCommands() {
         let center = MPRemoteCommandCenter.shared()
+        // While the addon (VLC) player is up it owns these commands
+        // (NowPlayingOwner); the Music handlers stand aside.
         center.playCommand.addTarget { [weak self] _ in
-            MainActor.assumeIsolated { self?.player.play(); self?.refreshPlaying() }
-            return .success
+            MainActor.assumeIsolated {
+                guard !NowPlayingOwner.videoPlayerActive else { return MPRemoteCommandHandlerStatus.success }
+                self?.player.play(); self?.refreshPlaying()
+                return MPRemoteCommandHandlerStatus.success
+            }
         }
         center.pauseCommand.addTarget { [weak self] _ in
-            MainActor.assumeIsolated { self?.player.pause(); self?.refreshPlaying() }
-            return .success
+            MainActor.assumeIsolated {
+                guard !NowPlayingOwner.videoPlayerActive else { return MPRemoteCommandHandlerStatus.success }
+                self?.player.pause(); self?.refreshPlaying()
+                return MPRemoteCommandHandlerStatus.success
+            }
         }
         center.togglePlayPauseCommand.addTarget { [weak self] _ in
-            MainActor.assumeIsolated { self?.toggle() }
-            return .success
+            MainActor.assumeIsolated {
+                guard !NowPlayingOwner.videoPlayerActive else { return MPRemoteCommandHandlerStatus.success }
+                self?.toggle()
+                return MPRemoteCommandHandlerStatus.success
+            }
         }
         center.nextTrackCommand.addTarget { [weak self] _ in
             MainActor.assumeIsolated { self?.next() }
@@ -306,12 +317,17 @@ final class MusicPlayer: ObservableObject {
         center.changePlaybackPositionCommand.addTarget { [weak self] event in
             guard let event = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
             let position = event.positionTime
-            MainActor.assumeIsolated { self?.seek(to: position) }
-            return .success
+            return MainActor.assumeIsolated {
+                guard !NowPlayingOwner.videoPlayerActive else { return MPRemoteCommandHandlerStatus.success }
+                self?.seek(to: position)
+                return MPRemoteCommandHandlerStatus.success
+            }
         }
     }
 
     private func updateNowPlaying() {
+        // The addon player owns Now Playing while it is up.
+        guard !NowPlayingOwner.videoPlayerActive else { return }
         guard let item = current else {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             return

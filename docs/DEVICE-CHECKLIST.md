@@ -253,3 +253,33 @@ device-verified.
 - [ ] Hide Scores on: no scores anywhere, live games say "Started <time>"
 - [ ] Tapping a game opens its page: pre-game form / win chance, then (live or finished) scoring plays, team stats, top performers, table, match info
 - [ ] A finished game shows "OFFICIAL & YOUTUBE" highlights; YouTube ones play in OneTube's player, others play directly
+
+### Build 48: Player controls and Up Next
+(Addon player: Details > Play > pick a stream. Settings > Player holds the new switches.)
+- [ ] Settings has "Player" first under Sections, with Auto-play Next Episode, Auto-play first source, Default speed, Touch gestures, Double tap skips
+- [ ] The speedometer button lists 0.5x to 2x; 1.5x plays faster and the button then reads "1.5x"; "Normal" returns to 1x
+- [ ] Default speed 1.25x in Settings > Player: the next video starts at 1.25x
+- [ ] The aspect button cycles Fit (Original), Fill (Crop), Stretch, 16:9, 4:3, with the name shown briefly; Fill has no black bars
+- [ ] Rotate the iPad while on Fill: the picture still fills the screen
+- [ ] Double tap the right third: skips forward 10 s with a ripple; tapping again right away adds 10 s more ("20 seconds")
+- [ ] Double tap the left third: skips back 10 s with a ripple
+- [ ] A single tap in the middle shows / hides the controls at once; a single tap on a side does so after a short pause
+- [ ] Swipe up / down on the left half: brightness changes with a sun bar; closing the player restores the old brightness
+- [ ] Swipe up / down on the right half: volume changes with a speaker bar and the hardware volume buttons agree afterwards (a photo if the system volume popup also shows)
+- [ ] Swipe sideways: a time preview shows ("12:34 / 45:00", "+1:30"); letting go jumps there
+- [ ] Swipe down from the very top edge closes the player
+- [ ] Settings > Player > Touch gestures off: double tap and swipes do nothing, a tap still toggles the controls, any swipe down closes
+- [ ] While any gesture is in use, X and "Sources" still work (loading, playing, and after an error)
+- [ ] Lock the iPad while a video plays: the lock screen shows the title, poster, time, play / pause and 10 s skip buttons, and they work
+- [ ] Dragging the lock screen time bar seeks the video
+- [ ] Control Center shows the same while the player is up; after closing the player it no longer shows the video
+- [ ] After closing the player, Music's lock screen controls still work
+- [ ] An episode near its end (last 30 s, or seek there) shows a "Next Episode" card bottom right with "S1 E3 - Title"
+- [ ] "Play next episode" opens the next episode's sources (title in the bar changes to the next episode); Back returns to the details
+- [ ] The card's X hides it; seeking back and returning to the end shows it again
+- [ ] Auto-play Next Episode on: the card counts down "Playing in 10 s" to 0, then moves on by itself
+- [ ] The last episode of a series, and an episode not yet aired, show no card; movies never show it
+- [ ] Auto-play first source on: tapping Play on a title starts the first playable source without picking
+- [ ] With it on, the next episode starts on the same addon / quality group as the episode before
+- [ ] An auto-picked source that fails (for example a TorBox error) returns to the source list with the reason ("TorBox said: ..." kept as is)
+- [ ] After "Sources" from an auto-picked stream, the list stays (no second auto-play)
