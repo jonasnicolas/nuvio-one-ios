@@ -200,3 +200,11 @@ device-verified.
 - [ ] "Genre" narrows the grid to one genre
 - [ ] Tapping a poster opens its details; long-press > "Remove from library" removes it
 - [ ] Signed in, a title saved on one device shows in Library on another after signing in there
+
+### Build 42: Live TV Stalker portals
+- [ ] Settings > Live TV has "Add Stalker / Ministra Portal"
+- [ ] Entering a portal URL and MAC address (00:1A:79:…) adds the source; its row reads "Stalker portal · <URL>"
+- [ ] A bad URL or MAC shows a clear error under the field
+- [ ] Live TV lists the portal's channels under its genres
+- [ ] Tapping a channel plays it (the link is fetched from the portal at play time); if the portal refuses, its reason shows instead of a black screen
+- [ ] The guide shows now / next for the portal's channels

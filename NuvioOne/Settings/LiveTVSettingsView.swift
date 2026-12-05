@@ -1,8 +1,9 @@
 import SwiftUI
 
 /// Settings > Live TV: sources in order with enable switches, status and
-/// account notes; "Add Xtream Codes Login" and "Add M3U Playlist" with the
-/// source's fields (LiveTvSettingsContent.kt). Logins live in the Keychain.
+/// account notes; "Add Xtream Codes Login", "Add M3U Playlist" and "Add
+/// Stalker / Ministra Portal" with the source's fields
+/// (LiveTvSettingsContent.kt). Logins live in the Keychain.
 struct LiveTVSettingsView: View {
     @ObservedObject private var store = LiveTVStore.shared
 
@@ -16,7 +17,7 @@ struct LiveTVSettingsView: View {
                     Toggle(isOn: Binding(get: { source.enabled }, set: { store.setEnabled(source, $0) })) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(source.name)
-                            Text(source.kind == .xtream ? "Xtream Codes · \(source.url)" : "M3U playlist")
+                            Text(subtitle(for: source))
                                 .font(.footnote)
                                 .foregroundStyle(NuvioTheme.textSecondary)
                                 .lineLimit(1)
@@ -61,6 +62,15 @@ struct LiveTVSettingsView: View {
                             .font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
                     }
                 }
+                NavigationLink {
+                    StalkerFormView()
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Add Stalker / Ministra Portal")
+                        Text("Use the portal URL and MAC address supplied by your provider")
+                            .font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
+                    }
+                }
             }
         }
         .foregroundStyle(NuvioTheme.textPrimary)
@@ -71,6 +81,14 @@ struct LiveTVSettingsView: View {
         .toolbar { EditButton() }
         .toolbarBackground(NuvioTheme.background, for: .navigationBar)
         .toolbarColorScheme(.dark, for: .navigationBar)
+    }
+
+    private func subtitle(for source: LiveSource) -> String {
+        switch source.kind {
+        case .xtream: return "Xtream Codes · \(source.url)"
+        case .m3u: return "M3U playlist"
+        case .stalker: return "Stalker portal · \(source.url)"
+        }
     }
 }
 
@@ -148,5 +166,113 @@ private struct M3UFormView: View {
         .scrollContentBackground(.hidden)
         .background(NuvioTheme.background)
         .navigationTitle("Add M3U playlist")
+    }
+}
+
+/// StalkerSourceDialog (LiveTvSettingsContent.kt): name, portal URL,
+/// provider-issued MAC address, optional guide link, then the advanced
+/// provider settings. Provider identity is explicit: no MAC or device
+/// identifier is generated or guessed. Login, serial, device IDs and
+/// signature keep their spaces as typed.
+private struct StalkerFormView: View {
+    @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
+    @State private var portal = ""
+    @State private var mac = ""
+    @State private var guide = ""
+    @State private var username = ""
+    @State private var password = ""
+    @State private var serialNumber = ""
+    @State private var deviceId = ""
+    @State private var deviceId2 = ""
+    @State private var signature = ""
+    @State private var timezone = "UTC"
+    @State private var language = "en"
+    @State private var problem: String?
+    @State private var saving = false
+
+    var body: some View {
+        Form {
+            Section {
+                TextField("My provider", text: $name)
+                TextField("https://…/stalker_portal/c/", text: $portal)
+                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("00:00:00:00:00:00", text: $mac)
+                    .textInputAutocapitalization(.characters).autocorrectionDisabled()
+                TextField("Guide (EPG) link (optional)", text: $guide)
+                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+            } header: {
+                Text("Portal URL and provider-issued MAC address")
+            } footer: {
+                if let problem {
+                    Text(problem).foregroundStyle(NuvioTheme.error)
+                }
+            }
+            Section {
+                TextField("Username (optional)", text: $username)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                SecureField("Password (optional)", text: $password)
+                TextField("Serial number (optional)", text: $serialNumber)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Device ID (optional)", text: $deviceId)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Device ID 2 (optional)", text: $deviceId2)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                TextField("Signature (optional)", text: $signature)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                LabeledContent("Provider time zone") {
+                    TextField("UTC", text: $timezone)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                }
+                LabeledContent("Language") {
+                    TextField("en", text: $language)
+                        .multilineTextAlignment(.trailing)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                }
+            } header: {
+                Text("Advanced provider settings")
+            } footer: {
+                Text("Only enter values supplied by your provider")
+            }
+            Button(saving ? "Adding…" : "Add") { save() }
+                .disabled(saving || portal.trimmingCharacters(in: .whitespaces).isEmpty
+                          || mac.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        .foregroundStyle(NuvioTheme.textPrimary)
+        .scrollContentBackground(.hidden)
+        .background(NuvioTheme.background)
+        .navigationTitle("Add Stalker / Ministra portal")
+    }
+
+    /// The dialog's checks: an http(s) portal URL with a host and no user
+    /// info, and a MAC address in 00:00:00:00:00:00 (or dash) form.
+    private func save() {
+        let portalURL = portal.trimmingCharacters(in: .whitespacesAndNewlines)
+        let macAddress = mac.trimmingCharacters(in: .whitespacesAndNewlines)
+        let components = URLComponents(string: portalURL)
+        let scheme = components?.scheme?.lowercased() ?? ""
+        if (scheme != "http" && scheme != "https") || (components?.host ?? "").isEmpty
+            || components?.user != nil || components?.password != nil {
+            problem = "Enter the full HTTP or HTTPS portal URL supplied by your provider."
+            return
+        }
+        if macAddress.range(of: "^[0-9a-fA-F]{2}([:-][0-9a-fA-F]{2}){5}$", options: .regularExpression) == nil {
+            problem = "Enter the MAC address supplied by your provider."
+            return
+        }
+        problem = nil
+        let zone = timezone.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lang = language.trimmingCharacters(in: .whitespacesAndNewlines)
+        let config = StalkerConfig(portalUrl: portalURL, mac: macAddress, username: username, password: password,
+                                   serialNumber: serialNumber, deviceId: deviceId, deviceId2: deviceId2,
+                                   signature: signature, timezone: zone.isEmpty ? "UTC" : zone,
+                                   language: lang.isEmpty ? "en" : lang)
+        saving = true
+        Task {
+            await LiveTVStore.shared.addStalker(name: name, config: config, guideURL: guide)
+            saving = false
+            dismiss()
+        }
     }
 }

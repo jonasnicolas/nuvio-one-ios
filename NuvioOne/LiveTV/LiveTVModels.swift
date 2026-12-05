@@ -3,15 +3,17 @@ import Foundation
 // Live TV, ported from the source's livetv/ package (model/LiveTvModels.kt,
 // data/LiveTvRepository.kt, data/M3uParser.kt, data/AddonChannelRepository.kt).
 
-/// One configured source: an Xtream Codes login or an M3U playlist
-/// (the source's PlaylistSource; Xtream = xtreamServer not blank).
+/// One configured source: an Xtream Codes login, an M3U playlist or a
+/// Stalker portal (the source's PlaylistSource; Xtream = xtreamServer not
+/// blank, Stalker = sourceType "stalker" with a StalkerConfig).
 struct LiveSource: Codable, Identifiable, Hashable {
-    enum Kind: String, Codable { case xtream, m3u }
+    enum Kind: String, Codable { case xtream, m3u, stalker }
 
     var id: String = UUID().uuidString
     var kind: Kind
     var name: String
-    /// Xtream: scheme://host:port. M3U: the playlist URL.
+    /// Xtream: scheme://host:port. M3U: the playlist URL. Stalker: the
+    /// portal URL (display only; the client uses `stalker`).
     var url: String
     var username: String = ""
     var password: String = ""
@@ -22,6 +24,9 @@ struct LiveSource: Codable, Identifiable, Hashable {
     /// Xtream stream format: "auto" | "ts" | "m3u8" (default auto).
     var streamFormat: String = "auto"
     var enabled: Bool = true
+    /// Stalker portal identity (MAC, serial, login, time zone, language).
+    /// Optional so sources saved before Stalker support still decode.
+    var stalker: StalkerConfig? = nil
 
     /// Xtream guide: {base}/xmltv.php?username=&password=.
     var effectiveGuideURL: String? {
@@ -63,12 +68,15 @@ struct LiveChannel: Codable, Identifiable, Hashable {
     let groupId: String
     let group: String
     let number: Int
-    /// Empty for addon channels: streams are looked up at play time.
+    /// Empty for addon and Stalker channels: streams are looked up at play
+    /// time (addon streams, or the portal's create_link).
     let url: String
     let headers: [String: String]
     /// Addon channels: "<addon id>" + addon channel id.
     let addonID: String?
     let addonChannelId: String?
+    /// Stalker channels: the portal's stream locator (LiveChannel.stalkerRef).
+    var stalkerRef: StalkerStreamRef? = nil
 
     var id: String { key }
 }

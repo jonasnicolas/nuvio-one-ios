@@ -23,6 +23,10 @@ final class LiveTVStore: ObservableObject {
     private static let refreshInterval: TimeInterval = 24 * 60 * 60
     private static let defaultUA = "Mozilla/5.0 (Linux; Android 12; Android TV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36"
     private var loaded = false
+    /// One in-memory Stalker client (and session) per portal source
+    /// (StalkerGateway.sessions); replaced when the source's config changes.
+    private var stalkerClients: [String: StalkerClient] = [:]
+    private var stalkerConfigs: [String: StalkerConfig] = [:]
 
     init() {
         if let data = KeychainStore.load(account: keychainAccount),
@@ -118,7 +122,21 @@ final class LiveTVStore: ObservableObject {
         await refresh(force: true)
     }
 
+    /// LiveTvRepository.addStalker: name defaults to "Stalker portal"; an
+    /// optional guide link is used alongside the portal's own guide.
+    func addStalker(name: String, config: StalkerConfig, guideURL: String) async {
+        let trimmedName = name.trimmingCharacters(in: .whitespaces)
+        let source = LiveSource(kind: .stalker, name: trimmedName.isEmpty ? "Stalker portal" : trimmedName,
+                                url: config.portalUrl,
+                                guideURL: guideURL.trimmingCharacters(in: .whitespaces),
+                                stalker: config)
+        sources.append(source)
+        saveSources()
+        await refresh(force: true)
+    }
+
     func remove(_ source: LiveSource) {
+        retireStalker(source.id)
         sources.removeAll { $0.id == source.id }
         try? FileManager.default.removeItem(at: cacheURL(source.id))
         saveSources()
@@ -129,6 +147,7 @@ final class LiveTVStore: ObservableObject {
     func setEnabled(_ source: LiveSource, _ enabled: Bool) {
         guard let index = sources.firstIndex(where: { $0.id == source.id }) else { return }
         sources[index].enabled = enabled
+        if !enabled { retireStalker(source.id) }
         saveSources()
         Task { await refresh(force: false) }
     }
@@ -188,7 +207,7 @@ final class LiveTVStore: ObservableObject {
                                tvgId: channel.tvgId, logo: channel.logo, groupId: channel.groupId,
                                group: channel.group, number: channel.number, url: channel.url,
                                headers: channel.headers, addonID: channel.addonID,
-                               addonChannelId: channel.addonChannelId)
+                               addonChannelId: channel.addonChannelId, stalkerRef: channel.stalkerRef)
         }
     }
 
@@ -196,7 +215,100 @@ final class LiveTVStore: ObservableObject {
         switch source.kind {
         case .xtream: return try await downloadXtream(source)
         case .m3u: return try await downloadM3U(source)
+        case .stalker: return try await downloadStalker(source)
         }
+    }
+
+    // MARK: - Stalker portal
+
+    private func stalkerClient(for source: LiveSource) throws -> StalkerClient {
+        guard source.kind == .stalker, let config = source.stalker else { throw StalkerError.invalidConfig }
+        if let existing = stalkerClients[source.id], stalkerConfigs[source.id] == config { return existing }
+        retireStalker(source.id)
+        let client = StalkerClient(config: config)
+        stalkerClients[source.id] = client
+        stalkerConfigs[source.id] = config
+        return client
+    }
+
+    private func retireStalker(_ sourceId: String) {
+        stalkerConfigs[sourceId] = nil
+        if let old = stalkerClients.removeValue(forKey: sourceId) {
+            Task { await old.invalidate() }
+        }
+    }
+
+    /// LiveTvRepository.downloadStalker: genres (get_genres) and channels,
+    /// grouped by genre in the portal's genre order ("Uncategorized" when a
+    /// channel's genre is unknown). The stream URL stays empty: the portal's
+    /// create_link runs at play time (resolveStalkerStream).
+    private func downloadStalker(_ source: LiveSource) async throws -> [LiveChannel] {
+        let client = try stalkerClient(for: source)
+        let genres = try await client.liveGroups()
+        let list = try await client.liveChannels()
+        var genreNames: [String: String] = [:]
+        var genreOrder: [String] = []
+        for genre in genres where genreNames[genre.id] == nil {
+            genreNames[genre.id] = genre.name
+            genreOrder.append("\(source.id)::\(genre.name)")
+        }
+        let channels: [LiveChannel] = list.enumerated().map { index, channel in
+            let groupTitle = channel.groupId.flatMap { genreNames[$0] } ?? "Uncategorized"
+            let number = channel.number.flatMap { Int($0) }.flatMap { $0 > 0 ? $0 : nil } ?? index + 1
+            return LiveChannel(key: "\(source.id)|\(channel.id)|\(channel.name)", sourceId: source.id,
+                               name: channel.name, tvgId: channel.id, logo: channel.logo,
+                               groupId: "\(source.id)::\(groupTitle)", group: groupTitle,
+                               number: number, url: "", headers: [:],
+                               addonID: nil, addonChannelId: nil, stalkerRef: channel.stream)
+        }
+        var rank: [String: Int] = [:]
+        for (offset, groupId) in genreOrder.enumerated() where rank[groupId] == nil { rank[groupId] = offset }
+        return channels.enumerated().sorted { lhs, rhs in
+            let l = rank[lhs.element.groupId] ?? Int.max, r = rank[rhs.element.groupId] ?? Int.max
+            return l == r ? lhs.offset < rhs.offset : l < r
+        }.map { $0.element }
+    }
+
+    /// The portal's create_link for a Stalker channel (StalkerGateway.resolve).
+    /// Portal headers (MAG user agent, Referer) only go to a link on the
+    /// portal's own origin; any other link gets the default user agent.
+    func resolveStalkerStream(_ channel: LiveChannel) async throws -> (URL, [String: String]) {
+        guard let ref = channel.stalkerRef,
+              let source = sources.first(where: { $0.id == channel.sourceId && $0.kind == .stalker && $0.enabled }) else {
+            throw StalkerError.staleSession
+        }
+        let client = try stalkerClient(for: source)
+        let stream = try await client.resolve(ref)
+        guard let url = URL(string: stream.url) else { throw StalkerError.linkUnavailable }
+        var headers = try await client.mediaHeaders(for: stream.url)
+        if headers["User-Agent"] == nil { headers["User-Agent"] = Self.defaultUA }
+        return (url, headers)
+    }
+
+    /// The portal's own guide (get_epg_info, 72 hours ahead) for a Stalker
+    /// source's channels, matched by the portal channel ID and kept from
+    /// 24 h ago to 3 days ahead like the XMLTV guide. Empty on any failure.
+    func stalkerGuide(for source: LiveSource, channels: [LiveChannel]) async -> [String: [EPGProgram]] {
+        guard let client = try? stalkerClient(for: source),
+              let programmes = try? await client.guide(hours: 72) else { return [:] }
+        var keysByProvider: [String: [String]] = [:]
+        for channel in channels {
+            if let providerId = channel.stalkerRef?.providerId { keysByProvider[providerId, default: []].append(channel.key) }
+        }
+        let earliest = Date().addingTimeInterval(-24 * 3600)
+        let latest = Date().addingTimeInterval(3 * 24 * 3600)
+        var result: [String: [EPGProgram]] = [:]
+        for programme in programmes {
+            guard let keys = keysByProvider[programme.channelId] else { continue }
+            let start = Date(timeIntervalSince1970: TimeInterval(programme.startMillis) / 1000)
+            let stop = Date(timeIntervalSince1970: TimeInterval(programme.stopMillis) / 1000)
+            guard stop > earliest, start < latest else { continue }
+            let item = EPGProgram(start: start, stop: stop,
+                                  title: programme.title.isEmpty ? "No information" : programme.title,
+                                  subtitle: nil, description: programme.description)
+            for key in keys { result[key, default: []].append(item) }
+        }
+        return result.mapValues { list in list.sorted { $0.start < $1.start } }
     }
 
     /// Xtream: player_api.php account check, get_live_categories,

@@ -237,7 +237,7 @@ struct LiveTVView: View {
             Text("No Live TV sources yet")
                 .nuvioText(.sectionTitle)
                 .foregroundStyle(NuvioTheme.textPrimary)
-            Text("Add your Xtream Codes login or an M3U playlist in Settings > Live TV.")
+            Text("Add your Xtream Codes login, an M3U playlist or a Stalker portal in Settings > Live TV.")
                 .nuvioText(.bodyCompact)
                 .foregroundStyle(NuvioTheme.textSecondary)
                 .multilineTextAlignment(.center)
@@ -312,6 +312,8 @@ struct LiveTVPlayerView: View {
     @State private var bannerVisible = true
     @State private var bannerTask: Task<Void, Never>?
     @State private var resolveFailed = false
+    /// A Stalker portal's own failure text (StalkerGateway.failureMessage).
+    @State private var resolveMessage: String?
     @Environment(\.dismiss) private var dismiss
 
     init(channels: [LiveChannel], index: Int) {
@@ -337,7 +339,7 @@ struct LiveTVPlayerView: View {
                 })
 
             if controller.failed || resolveFailed {
-                Text("This channel isn't playing right now. Try another channel.")
+                Text(resolveMessage ?? "This channel isn't playing right now. Try another channel.")
                     .font(NuvioFont.inter(size: 15))
                     .foregroundStyle(.white)
                     .padding(24)
@@ -430,10 +432,29 @@ struct LiveTVPlayerView: View {
 
     private func play() {
         resolveFailed = false
+        resolveMessage = nil
         let current = channel
         LiveTVStore.shared.didPlay(current)
         showBanner()
-        if current.url.isEmpty {
+        if current.stalkerRef != nil {
+            // Stalker portal: a fresh create_link for every play (temporary
+            // links are never cached).
+            controller.stop()
+            Task {
+                do {
+                    let resolved = try await LiveTVStore.shared.resolveStalkerStream(current)
+                    if current.key == channel.key {
+                        controller.start(url: resolved.0, headers: resolved.1, drawable: surface)
+                    }
+                } catch {
+                    if current.key == channel.key {
+                        resolveMessage = (error as? StalkerError)?.errorDescription
+                            ?? "The Stalker stream could not be opened. Try again."
+                        resolveFailed = true
+                    }
+                }
+            }
+        } else if current.url.isEmpty {
             Task {
                 let resolved = await LiveTVStore.shared.resolveAddonStream(current)
                 if let resolved, current.key == channel.key {

@@ -23,7 +23,8 @@ struct EPGProgram: Codable, Hashable, Identifiable {
 /// streamed through XMLParser. Kept: programmes from 24 h ago to 3 days
 /// ahead (epgPastHours 24, epgFutureDays 3) for channels that exist,
 /// matched by tvg-id (lower-cased), then by normalised display name.
-/// Refreshed every 12 h (epgRefreshHours), cached on disk.
+/// Refreshed every 12 h (epgRefreshHours), cached on disk. Stalker
+/// portals add their own guide (LiveTVStore.stalkerGuide).
 @MainActor
 final class EPGStore: ObservableObject {
     static let shared = EPGStore()
@@ -71,9 +72,17 @@ final class EPGStore: ObservableObject {
 
         var merged: [String: [EPGProgram]] = [:]
         for source in sources where source.enabled {
-            guard let link = source.effectiveGuideURL, let url = URL(string: link) else { continue }
             let sourceChannels = channels.filter { $0.sourceId == source.id }
             guard !sourceChannels.isEmpty else { continue }
+            // A Stalker portal's own guide (get_epg_info, like the source's
+            // useEmbeddedEpg); a guide link added with it only fills channels
+            // the portal has no listings for.
+            var builtIn: [String: [EPGProgram]] = [:]
+            if source.kind == .stalker {
+                builtIn = await LiveTVStore.shared.stalkerGuide(for: source, channels: sourceChannels)
+                merged.merge(builtIn) { a, b in (a + b).sorted { $0.start < $1.start } }
+            }
+            guard let link = source.effectiveGuideURL, let url = URL(string: link) else { continue }
             var request = URLRequest(url: url)
             request.timeoutInterval = 120
             request.setValue(source.userAgent.isEmpty
@@ -85,7 +94,8 @@ final class EPGStore: ObservableObject {
             let parsed = await Task.detached(priority: .utility) {
                 XMLTVParser.parse(xml, channels: sourceChannels.map { ($0.key, $0.tvgId, $0.name) })
             }.value
-            merged.merge(parsed) { a, b in (a + b).sorted { $0.start < $1.start } }
+            let extra = parsed.filter { builtIn[$0.key] == nil }
+            merged.merge(extra) { a, b in (a + b).sorted { $0.start < $1.start } }
         }
         guard !merged.isEmpty else { return }
         programs = merged
