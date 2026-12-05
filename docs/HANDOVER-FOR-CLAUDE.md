@@ -380,6 +380,9 @@ Migrations are applied by lil Joos (runs Jonas's Supabase dashboard).
 - After 53, PARITY.md has only owner-blocked items left: Trakt (credentials),
   IntroDB (address), Last.fm / Spotify (keys), community addon list (27, 28,
   source decision), VPN (on hold by Jonas).
+- Supabase: plugins, library and watched migrations applied by lil Joos in the
+  homeyo dashboard (plugin_repos, plugin_providers, library_items,
+  watched_items, home_catalog_settings verified). No migrations outstanding.
 
 ## 5. Open defects (build 18, device-verified failures)
 
