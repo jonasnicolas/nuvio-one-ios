@@ -369,3 +369,11 @@ device-verified.
 - [ ] "Clear image cache": posters reload when Home is opened again
 - [ ] "Clear Live TV caches": Live TV reloads channels from the provider on its next refresh, and channels still play
 - [ ] With a plugin repository installed, "Re-download plugin code": plugins still find streams afterwards and their on / off switches are unchanged
+
+### Build 53: Languages
+- [ ] Settings > Sections shows a "Language" row (second, under Appearance) with the current language name on the right
+- [ ] Tap it: the iOS Settings app opens on Homeyo's page, which now has a "Language" option listing German, French, Spanish, Portuguese and the other languages
+- [ ] Pick Deutsch, return to Homeyo (it restarts): the sidebar / tab labels and Settings section titles are in German
+- [ ] Untranslated texts stay in English and nothing shows a raw key or blank label
+- [ ] Switch back to English: everything reads as in build 52
+

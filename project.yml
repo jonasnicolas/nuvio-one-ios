@@ -2,6 +2,7 @@ name: NuvioOne
 # Build 3: UI rebuilt from DESIGN-SPEC.md (theme layer, Inter, Legacy shell, Modern Home, OneTube chrome).
 options:
   bundleIdPrefix: com.jonasnicolas
+  developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
 configs:
@@ -27,6 +28,47 @@ targets:
       path: NuvioOne/Info.plist
       properties:
         CFBundleDisplayName: Homeyo
+        CFBundleDevelopmentRegion: en
+        # Languages generated from the Android translations (Settings > Language).
+        CFBundleLocalizations:
+          - en
+          - ar
+          - bg
+          - bn
+          - bs
+          - cs
+          - da
+          - de
+          - el
+          - es
+          - es-419
+          - fr
+          - he
+          - hi
+          - hr
+          - hu
+          - id
+          - it
+          - ja
+          - lt
+          - nb
+          - nl
+          - pl
+          - pt
+          - pt-BR
+          - pt-PT
+          - ro
+          - ru
+          - sk
+          - sl
+          - sq
+          - sv
+          - ta
+          - tr
+          - uk
+          - vi
+          - zh-Hans
+          - zh-Hant
         CFBundleShortVersionString: "1.0"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         UIAppFonts:

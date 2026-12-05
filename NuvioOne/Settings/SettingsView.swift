@@ -38,6 +38,21 @@ struct SettingsView: View {
 
                 Section("Sections") {
                     NavigationLink("Appearance") { AppearanceSettingsView() }
+                    // iOS keeps the per-app language in the system Settings app.
+                    Button {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            UIApplication.shared.open(url)
+                        }
+                    } label: {
+                        HStack {
+                            Text("Language").foregroundStyle(NuvioTheme.textPrimary)
+                            Spacer()
+                            Text(Locale.current.localizedString(forLanguageCode: Locale.current.language.languageCode?.identifier ?? "en") ?? "")
+                                .foregroundStyle(NuvioTheme.textSecondary)
+                            Image(systemName: "arrow.up.forward.app")
+                                .foregroundStyle(NuvioTheme.textSecondary)
+                        }
+                    }
                     NavigationLink("Home") { HomeSettingsView() }
                     NavigationLink("Player") { PlayerSettingsView() }
                     NavigationLink("Addons") { AddonsSettingsView() }
