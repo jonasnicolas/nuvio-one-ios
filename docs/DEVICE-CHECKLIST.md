@@ -216,3 +216,10 @@ device-verified.
 - [ ] "Back to live" returns to the live channel (badge "LIVE")
 - [ ] Long-press a channel in the grid > "Show schedule": past shows in the archive say "Catch-up" and play when tapped
 - [ ] A replay that starts at the wrong show (hours off) is worth a photo: it means the server's time zone was misread
+
+### Build 44: Live TV parental PIN
+- [ ] Settings > Live TV > Parental Controls > "Set a PIN": a 4-digit PIN turns them on ("On · 0 locked")
+- [ ] With "Lock Adult Content Automatically" on, groups named Adult / XXX / 18+ show a lock and their channels leave All channels, Favorites, Recent and search
+- [ ] Tapping a locked group asks for the PIN; the right PIN opens it until Homeyo is closed; a wrong one says "Wrong PIN, try again"
+- [ ] Long-press a group > "Lock with PIN" locks it; long-press > "Remove parental lock" asks for the PIN and removes it
+- [ ] "Change PIN" needs the current PIN; "Turn Off Parental Controls" needs the PIN and unlocks everything

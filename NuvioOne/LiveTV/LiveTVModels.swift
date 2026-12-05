@@ -104,6 +104,8 @@ struct ChannelGroup: Identifiable, Hashable {
     let id: String
     let title: String
     let count: Int
+    /// Needs the parental PIN (its channels stay out of other lists).
+    var locked: Bool = false
 }
 
 // MARK: - M3U

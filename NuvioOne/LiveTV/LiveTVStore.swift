@@ -34,6 +34,9 @@ final class LiveTVStore: ObservableObject {
             sources = decoded
         }
         favorites = defaults.stringArray(forKey: "livetv.favorites") ?? []
+        lockedGroups = Set(defaults.stringArray(forKey: "livetv.locked_groups") ?? [])
+        lockAdultContent = defaults.object(forKey: "livetv.lock_adult") as? Bool ?? true
+        parentalPin = KeychainStore.load(account: Self.pinAccount).flatMap { String(data: $0, encoding: .utf8) } ?? ""
         recent = defaults.stringArray(forKey: "livetv.recent") ?? []
     }
 
@@ -43,16 +46,83 @@ final class LiveTVStore: ObservableObject {
         set { defaults.set(newValue, forKey: "livetv.last_group") }
     }
 
+    // MARK: - Parental controls (parental/ParentalControls.kt)
+
+    private static let pinAccount = "livetv.parental_pin"
+    private static let adultPattern = try? NSRegularExpression(
+        pattern: #"(\bxxx\b|\badults?\b|\bporn|\b18\s*\+|\+\s*18\b|\berotic|\bplayboy\b|\bhustler\b|\bbrazzers\b|\bredlight\b|\bsexy?\b|\bnsfw\b)"#,
+        options: [.caseInsensitive])
+
+    /// A 4-digit PIN; empty = parental controls off. Kept in the Keychain.
+    @Published private(set) var parentalPin: String
+    /// "Lock Adult Content Automatically" (default on).
+    @Published var lockAdultContent: Bool { didSet { defaults.set(lockAdultContent, forKey: "livetv.lock_adult") } }
+    /// Groups locked by hand ("Lock with PIN").
+    @Published private(set) var lockedGroups: Set<String>
+    /// Groups opened with the PIN since the app started.
+    @Published private(set) var unlockedGroups: Set<String> = []
+
+    var parentalEnabled: Bool { parentalPin.count >= 4 }
+
+    private var adultCache: [String: Bool] = [:]
+
+    /// Group names like Adult, XXX or 18+ (memoized: checked for every channel).
+    func isAdult(_ name: String) -> Bool {
+        if let known = adultCache[name] { return known }
+        let result = Self.adultPattern.map { $0.firstMatch(in: name, range: NSRange(name.startIndex..., in: name)) != nil } ?? false
+        adultCache[name] = result
+        return result
+    }
+
+    /// Whether a group needs the PIN right now.
+    func isLocked(groupId: String, name: String) -> Bool {
+        guard parentalEnabled, !unlockedGroups.contains(groupId) else { return false }
+        return lockedGroups.contains(groupId) || (lockAdultContent && isAdult(name))
+    }
+
+    func isLocked(_ channel: LiveChannel) -> Bool { isLocked(groupId: channel.groupId, name: channel.group) }
+
+    /// True (and the group stays open until the app closes) if the PIN is right.
+    func unlock(groupId: String, pin: String) -> Bool {
+        guard checkPin(pin) else { return false }
+        unlockedGroups.insert(groupId)
+        return true
+    }
+
+    func checkPin(_ pin: String) -> Bool { pin.trimmingCharacters(in: .whitespaces) == parentalPin }
+
+    func setPin(_ pin: String) {
+        parentalPin = pin
+        if pin.isEmpty {
+            KeychainStore.clear(account: Self.pinAccount)
+            unlockedGroups = []
+        } else if let data = pin.data(using: .utf8) {
+            KeychainStore.save(data, account: Self.pinAccount)
+        }
+    }
+
+    func isGroupLockSet(_ groupId: String) -> Bool { lockedGroups.contains(groupId) }
+
+    func setGroupLocked(_ groupId: String, _ locked: Bool) {
+        if locked { lockedGroups.insert(groupId) } else { lockedGroups.remove(groupId) }
+        unlockedGroups.remove(groupId)
+        defaults.set(Array(lockedGroups), forKey: "livetv.locked_groups")
+    }
+
+    /// Every channel outside a locked group (All, Favorites, Recent, search).
+    var unlockedChannels: [LiveChannel] { channels.filter { !isLocked($0) } }
+
     // MARK: - Groups
 
     var groups: [ChannelGroup] {
         var result: [ChannelGroup] = []
-        let keys = Set(channels.map(\.key))
+        let open = unlockedChannels
+        let keys = Set(open.map(\.key))
         let favCount = favorites.filter { keys.contains($0) }.count
         if favCount > 0 { result.append(ChannelGroup(id: ChannelGroup.favorites, title: "Favorites", count: favCount)) }
         let recentCount = recent.filter { keys.contains($0) }.count
         if recentCount > 0 { result.append(ChannelGroup(id: ChannelGroup.recent, title: "Recently watched", count: recentCount)) }
-        result.append(ChannelGroup(id: ChannelGroup.all, title: "All channels", count: channels.count))
+        result.append(ChannelGroup(id: ChannelGroup.all, title: "All channels", count: open.count))
         var order: [String] = []
         var titles: [String: String] = [:]
         var counts: [String: Int] = [:]
@@ -60,20 +130,26 @@ final class LiveTVStore: ObservableObject {
             if counts[channel.groupId] == nil { order.append(channel.groupId); titles[channel.groupId] = channel.group }
             counts[channel.groupId, default: 0] += 1
         }
-        result += order.map { ChannelGroup(id: $0, title: titles[$0] ?? $0, count: counts[$0] ?? 0) }
+        result += order.map { id in
+            let title = titles[id] ?? id
+            return ChannelGroup(id: id, title: title, count: counts[id] ?? 0, locked: isLocked(groupId: id, name: title))
+        }
         return result
     }
 
     func channels(in groupId: String) -> [LiveChannel] {
         switch groupId {
-        case ChannelGroup.all: return channels
+        case ChannelGroup.all: return unlockedChannels
         case ChannelGroup.favorites:
-            let byKey = Dictionary(channels.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+            let byKey = Dictionary(unlockedChannels.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
             return favorites.compactMap { byKey[$0] }
         case ChannelGroup.recent:
-            let byKey = Dictionary(channels.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+            let byKey = Dictionary(unlockedChannels.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
             return recent.compactMap { byKey[$0] }
-        default: return channels.filter { $0.groupId == groupId }
+        default:
+            let list = channels.filter { $0.groupId == groupId }
+            if let first = list.first, isLocked(first) { return [] }
+            return list
         }
     }
 

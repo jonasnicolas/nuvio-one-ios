@@ -72,6 +72,18 @@ struct LiveTVSettingsView: View {
                     }
                 }
             }
+
+            Section {
+                NavigationLink {
+                    ParentalControlsView()
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Parental Controls")
+                        Text(store.parentalEnabled ? "On · \(store.lockedGroups.count) locked" : "Off")
+                            .font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
+                    }
+                }
+            }
         }
         .foregroundStyle(NuvioTheme.textPrimary)
         .scrollContentBackground(.hidden)
@@ -274,5 +286,113 @@ private struct StalkerFormView: View {
             saving = false
             dismiss()
         }
+    }
+}
+
+/// Parental Controls (LiveTvSettingsContent.kt, ParentalControls.kt): a
+/// 4-digit PIN turns them on; locked groups need it to open and stay out
+/// of All Channels and search until unlocked (until the app closes).
+private struct ParentalControlsView: View {
+    @ObservedObject private var store = LiveTVStore.shared
+    @State private var stage: Stage?
+    @State private var current = ""
+    @State private var newPin = ""
+    @State private var error: String?
+
+    private enum Stage: Identifiable {
+        case set, change, turnOff
+        var id: Int { hashValue }
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Button(store.parentalEnabled ? "Change PIN" : "Set a PIN") {
+                    reset()
+                    stage = store.parentalEnabled ? .change : .set
+                }
+                if store.parentalEnabled {
+                    Toggle(isOn: $store.lockAdultContent) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Lock Adult Content Automatically")
+                            Text("Locks groups and categories with names like Adult, XXX or 18+")
+                                .font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
+                        }
+                    }
+                    Button(role: .destructive) {
+                        reset()
+                        stage = .turnOff
+                    } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Turn Off Parental Controls")
+                            Text("Removes the PIN. Your locked groups are remembered.")
+                                .font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
+                        }
+                    }
+                }
+            } header: {
+                Text(store.parentalEnabled ? "Parental controls are on" : "Parental Controls")
+            } footer: {
+                Text("Locked groups and categories need the PIN to open, and stay out of All Channels and search until unlocked. Long-press a group in Live TV to lock it.")
+            }
+        }
+        .foregroundStyle(NuvioTheme.textPrimary)
+        .scrollContentBackground(.hidden)
+        .background(NuvioTheme.background)
+        .tint(NuvioTheme.accent)
+        .navigationTitle("Parental Controls")
+        .toolbarBackground(NuvioTheme.background, for: .navigationBar)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .sheet(item: $stage) { stage in
+            NavigationStack {
+                Form {
+                    if stage != .set {
+                        SecureField(stage == .turnOff ? "Enter your PIN to turn parental controls off" : "Current PIN",
+                                    text: $current)
+                            .keyboardType(.numberPad)
+                    }
+                    if stage != .turnOff {
+                        SecureField("New PIN (4 digits)", text: $newPin)
+                            .keyboardType(.numberPad)
+                    }
+                    if let error {
+                        Text(error).foregroundStyle(NuvioTheme.error)
+                    }
+                }
+                .navigationTitle(stage == .turnOff ? "Turn Off Parental Controls" : (stage == .set ? "Set a PIN" : "Change PIN"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { self.stage = nil } }
+                    ToolbarItem(placement: .confirmationAction) { Button("Save") { save(stage) } }
+                }
+            }
+            .presentationDetents([.medium])
+        }
+    }
+
+    private func reset() {
+        current = ""
+        newPin = ""
+        error = nil
+    }
+
+    private func save(_ stage: Stage) {
+        if stage != .set, !store.checkPin(current) {
+            error = "Wrong PIN, try again"
+            current = ""
+            return
+        }
+        if stage == .turnOff {
+            store.setPin("")
+            self.stage = nil
+            return
+        }
+        let pin = newPin.trimmingCharacters(in: .whitespaces)
+        guard pin.count == 4, pin.allSatisfy(\.isNumber) else {
+            error = "The PIN is 4 digits"
+            return
+        }
+        store.setPin(pin)
+        self.stage = nil
     }
 }

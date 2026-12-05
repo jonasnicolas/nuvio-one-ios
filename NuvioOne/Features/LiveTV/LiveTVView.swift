@@ -17,6 +17,16 @@ struct LiveTVView: View {
     @State private var pendingPlayback: LivePlayback?
     /// Guide grid (the source's default) or the simple channel list.
     @AppStorage("livetv.guide_view") private var guideView = true
+    /// Parental PIN prompt: the group to open, or to remove the lock from.
+    @State private var pinPrompt: PinPrompt?
+    @State private var pinEntry = ""
+
+    private struct PinPrompt: Identifiable {
+        let group: ChannelGroup
+        let removeLock: Bool
+        var wrong = false
+        var id: String { group.id + (removeLock ? "#remove" : "") }
+    }
 
     var body: some View {
         NavigationStack {
@@ -82,6 +92,14 @@ struct LiveTVView: View {
                     scheduleFor = nil
                 }
             }
+            .alert(pinTitle, isPresented: Binding(get: { pinPrompt != nil }, set: { if !$0 { pinPrompt = nil } })) {
+                SecureField("PIN", text: $pinEntry)
+                    .keyboardType(.numberPad)
+                Button("Cancel", role: .cancel) { pinPrompt = nil; pinEntry = "" }
+                Button(pinPrompt?.removeLock == true ? "Remove parental lock" : "Unlock") { submitPin() }
+            } message: {
+                if pinPrompt?.wrong == true { Text("Wrong PIN, try again") }
+            }
             .fullScreenCover(item: $playing) { playback in
                 LiveTVPlayerView(channels: playback.channels, index: playback.index, catchup: playback.catchup)
             }
@@ -92,7 +110,7 @@ struct LiveTVView: View {
         let list = store.channels(in: group)
         let text = query.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return list }
-        return store.channels.filter { $0.name.localizedCaseInsensitiveContains(text) }
+        return store.unlockedChannels.filter { $0.name.localizedCaseInsensitiveContains(text) }
     }
 
     private var guide: some View {
@@ -121,6 +139,11 @@ struct LiveTVView: View {
                                 .foregroundStyle(item.id == group ? NuvioTheme.onAccent : NuvioTheme.textPrimary)
                                 .lineLimit(1)
                             Spacer()
+                            if item.locked {
+                                Image(systemName: "lock.fill")
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(NuvioTheme.textTertiary)
+                            }
                             Text("\(item.count)")
                                 .nuvioText(.metadata)
                                 .foregroundStyle(item.id == group ? NuvioTheme.onAccent : NuvioTheme.textTertiary)
@@ -132,6 +155,7 @@ struct LiveTVView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .contextMenu { lockMenu(item) }
                 }
             }
             .padding(NuvioSpacing.sm)
@@ -141,7 +165,13 @@ struct LiveTVView: View {
     private var groupMenu: some View {
         Menu {
             ForEach(store.groups) { item in
-                Button("\(item.title) (\(item.count))") { select(item.id) }
+                Button { select(item.id) } label: {
+                    if item.locked {
+                        Label("\(item.title) (\(item.count))", systemImage: "lock.fill")
+                    } else {
+                        Text("\(item.title) (\(item.count))")
+                    }
+                }
             }
         } label: {
             HStack {
@@ -156,7 +186,62 @@ struct LiveTVView: View {
         }
     }
 
+    // MARK: - Parental lock
+
+    private var pinTitle: String {
+        guard let pinPrompt else { return "" }
+        return pinPrompt.removeLock ? "Enter your PIN to remove the lock" : "\(pinPrompt.group.title) is locked. Enter your PIN"
+    }
+
+    /// "Lock with PIN" / "Remove parental lock" (only with a PIN set).
+    @ViewBuilder
+    private func lockMenu(_ item: ChannelGroup) -> some View {
+        let special = [ChannelGroup.all, ChannelGroup.favorites, ChannelGroup.recent].contains(item.id)
+        if store.parentalEnabled && !special {
+            if store.isGroupLockSet(item.id) {
+                Button { pinEntry = ""; pinPrompt = PinPrompt(group: item, removeLock: true) } label: {
+                    Label("Remove parental lock", systemImage: "lock.open")
+                }
+            } else {
+                Button {
+                    store.setGroupLocked(item.id, true)
+                    if group == item.id { select(ChannelGroup.all) }
+                } label: {
+                    Label("Lock with PIN", systemImage: "lock")
+                }
+            }
+        }
+    }
+
+    private func submitPin() {
+        guard let prompt = pinPrompt else { return }
+        let pin = pinEntry
+        pinEntry = ""
+        if prompt.removeLock {
+            guard store.checkPin(pin) else { return retryPin(prompt) }
+            store.setGroupLocked(prompt.group.id, false)
+            pinPrompt = nil
+        } else {
+            guard store.unlock(groupId: prompt.group.id, pin: pin) else { return retryPin(prompt) }
+            pinPrompt = nil
+            select(prompt.group.id)
+        }
+    }
+
+    /// Wrong PIN: the prompt comes back saying so.
+    private func retryPin(_ prompt: PinPrompt) {
+        pinPrompt = nil
+        var again = prompt
+        again.wrong = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { pinPrompt = again }
+    }
+
     private func select(_ id: String) {
+        if let item = store.groups.first(where: { $0.id == id }), item.locked {
+            pinEntry = ""
+            pinPrompt = PinPrompt(group: item, removeLock: false)
+            return
+        }
         group = id
         store.lastGroup = id
         query = ""
