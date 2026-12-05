@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Modaliteti AMOLED";
+"APPEARANCE" = "PAMJA";
 "About" = "Rreth aplikacionit";
 "Account" = "Llogaria";
 "Active" = "Aktiv";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Të gjitha sezonet e mëparshme janë shikuar tashmë";
 "Also make cards, panels, and containers pure black" = "Bëji gjithashtu kartat, panelet dhe kontejnerët të zinj të pastër";
 "Amber" = "Qelibar";
+"App license" = "LICENCA E APLIKACIONIT";
 "Appearance" = "Pamja";
 "Are you sure you want to delete it?" = "Je i sigurt që dëshiron ta fshish?";
 "Auto-play Next Episode" = "Luaj automatikisht episodin tjetër";
@@ -27,6 +29,7 @@
 "Cached" = "Në cache";
 "Cancel" = "Anulo";
 "Cast with photos, director, and writer from TMDB" = "Aktorët me fotografi, regjisori dhe skenaristi nga TMDB";
+"Cast: " = "Aktorët";
 "Change PIN" = "Ndrysho PIN";
 "Channels" = "Kanalet";
 "Checking…" = "Duke kontrolluar…";
@@ -40,13 +43,18 @@
 "Continue Watching" = "Vazhdo shikimin";
 "Creator" = "Krijuesi";
 "Creator and Cast" = "Krijuesi dhe aktorët";
+"Creator: " = "Krijuesi";
+"Creator: ..." = "Krijuesi...";
 "Credits" = "Kreditet";
 "Crimson" = "E kuqe e mbyllur";
+"DEVICE" = "PAJISJA";
 "Debug" = "Debug";
 "Description, genres, and rating from TMDB" = "Përshkrimi, zhanret dhe vlerësimi nga TMDB";
 "Details" = "Detajet";
 "Device" = "Pajisja";
 "Director" = "Regjisori";
+"Director: " = "Regjisori";
+"Director: ..." = "Regjisori...";
 "Disabled on Home" = "Çaktivizuar në Faqen kryesore";
 "Disconnect" = "Shkëput";
 "Done" = "U krye";
@@ -93,6 +101,7 @@
 "More like this" = "Të ngjashme me këtë";
 "Movie" = "Film";
 "Music" = "Muzikë";
+"NO" = "Jo";
 "Name" = "Emri";
 "Network" = "Rrjeti";
 "Networks" = "Rrjetet";
@@ -103,15 +112,18 @@
 "No home catalogs available yet." = "Ende nuk ka katalogë të faqes kryesore.";
 "No repositories added yet.\nAdd a repository to get started." = "Ende nuk janë shtuar depo.\nShto një depo për të filluar.";
 "No results found" = "Nuk u gjetën rezultate";
+"No results." = "Nuk ka rezultate.";
 "No watched episodes in this season" = "Nuk ka episode të shikuara në këtë sezon";
 "Normal" = "Normal";
 "Nuvio" = "Nuvio";
 "Ocean" = "Oqean";
 "Off" = "Joaktiv";
+"On " = "Aktiv";
 "OneTube" = "YouTube";
 "Open" = "Hapur";
 "Outro / Ending" = "Dalja / Ending";
 "PIN" = "PIN";
+"PLUGINS" = "SHTOJCAT";
 "Password" = "Fjalëkalimi";
 "Pick the accent color used across the app" = "Zgjidh ngjyrën e theksit që përdoret në të gjithë aplikacionin";
 "Play" = "Luaj";
@@ -144,6 +156,7 @@
 "Signed in" = "I kyçur";
 "Signed in as" = "I kyçur si";
 "Skip" = "Kapërce";
+"Skip " = "Kapërce";
 "Skip Ending" = "Kapërce fundin";
 "Skip Intro" = "Kapërce hyrjen";
 "Skip Recap" = "Kapërce përmbledhjen";
@@ -166,6 +179,7 @@
 "Today" = "Sot";
 "Tomorrow" = "Nesër";
 "TorBox" = "TorBox";
+"TorBox API key" = "Çelësi API i Torbox";
 "Torrent" = "Torrent";
 "Trailer" = "Traileri";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Kandidatë trailerësh nga videot TMDB për seksionin e trailerit te detajet";
@@ -180,11 +194,16 @@
 "Use pure black for app backgrounds" = "Përdor të zezë të pastër për sfondet e aplikacionit";
 "Video" = "Video";
 "Violet" = "Vjollcë";
+"WEB" = "Web";
 "Watched" = "Shikuar";
 "Watching" = "Duke shikuar";
 "White" = "E bardhë";
 "Writer" = "Skenaristi";
+"Writer: " = "Skenaristi";
+"Writer: ..." = "Skenaristi...";
 "Yes" = "Po";
 "rating" = "vlerësimi";
 "source" = "burim";
 "sources" = "burime";
+"Failed to add repository: %@" = "Shtimi i depos dështoi: %1$@";
+"Failed to refresh: %@" = "Rifreskimi dështoi: %1$@";

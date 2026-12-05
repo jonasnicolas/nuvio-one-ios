@@ -113,9 +113,9 @@ struct PlaybackScreen: View {
     @ViewBuilder
     private func menuRow(_ title: String, checked: Bool) -> some View {
         if checked {
-            Label(title, systemImage: "checkmark")
+            Label(title.localized, systemImage: "checkmark")
         } else {
-            Text(title)
+            Text(title.localized)
         }
     }
 
@@ -134,7 +134,7 @@ struct PlaybackScreen: View {
     private var captionOverlay: some View {
         GeometryReader { geo in
             if let caption = session.caption {
-                Text(caption)
+                Text(caption.localized)
                     .font(.system(size: max(18, geo.size.height * 0.035) * 1.2, weight: .medium))
                     .foregroundStyle(.white)
                     .multilineTextAlignment(.center)
@@ -205,7 +205,7 @@ struct PlaybackScreen: View {
                         .font(YTStyle.font(18, .semibold))
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
-                    Text(message)
+                    Text(message.localized)
                         .font(YTStyle.font(14))
                         .foregroundStyle(YTStyle.red)
                         .multilineTextAlignment(.center)

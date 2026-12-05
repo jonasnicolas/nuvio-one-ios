@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Chế độ AMOLED";
+"APPEARANCE" = "GIAO DIỆN";
 "About" = "Giới thiệu";
 "Account" = "Tài khoản";
 "Active" = "Đang bật";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Tất cả mùa trước đã được xem";
 "Also make cards, panels, and containers pure black" = "Đồng thời dùng màu đen tuyệt đối cho các thẻ, bảng và khung chứa";
 "Amber" = "Cam";
+"App license" = "GIẤY PHÉP ỨNG DỤNG";
 "Appearance" = "Giao diện";
 "Are you sure you want to delete it?" = "Bạn có chắc chắn muốn xóa không?";
 "Artwork" = "Ảnh hiển thị";
@@ -28,6 +30,7 @@
 "Cached" = "Đã lưu bộ nhớ đệm";
 "Cancel" = "Hủy";
 "Cast with photos, director, and writer from TMDB" = "Diễn viên kèm ảnh, đạo diễn và biên kịch từ TMDB";
+"Cast: " = "Diễn viên";
 "Change PIN" = "Đổi mã PIN";
 "Change your filters or start saving your favorites to see them here" = "Thay đổi bộ lọc hoặc bắt đầu lưu các mục yêu thích để xem tại đây";
 "Channels" = "Kênh";
@@ -45,15 +48,21 @@
 "Continue Watching" = "Tiếp tục xem";
 "Creator" = "Nhà sáng tạo";
 "Creator and Cast" = "Nhà sáng tạo & Diễn viên";
+"Creator: " = "Nhà sáng tạo";
+"Creator: ..." = "Nhà sáng tạo...";
 "Credits" = "Danh đề";
 "Crimson" = "Đỏ thẫm";
 "Custom" = "Tùy chỉnh";
+"DELETE" = "XÓA";
+"DEVICE" = "THIẾT BỊ";
 "Debug" = "Gỡ lỗi";
 "Delete" = "Xóa";
 "Description, genres, and rating from TMDB" = "Mô tả, thể loại và điểm đánh giá từ TMDB";
 "Details" = "Chi tiết";
 "Device" = "Thiết bị";
 "Director" = "Đạo diễn";
+"Director: " = "Đạo diễn";
+"Director: ..." = "Đạo diễn...";
 "Disabled on Home" = "Đã tắt trên Trang chủ";
 "Disconnect" = "Ngắt kết nối";
 "Done" = "Xong";
@@ -78,6 +87,7 @@
 "Gaming" = "Trò chơi";
 "Getting a code…" = "Đang lấy mã…";
 "Group plugin providers by repository" = "Nhóm các nhà cung cấp theo kho lưu trữ";
+"HOME" = "TRANG CHỦ";
 "Hex color" = "Màu Hex";
 "Hindi" = "Tiếng Hindi";
 "History" = "Lịch sử";
@@ -107,6 +117,7 @@
 "More like this" = "Nội dung tương tự";
 "Movie" = "Phim";
 "Music" = "Âm nhạc";
+"NO" = "Không";
 "Name" = "Tên";
 "Network" = "Đơn vị phát sóng";
 "Networks" = "Đơn vị phát sóng";
@@ -118,15 +129,18 @@
 "No items to display" = "Không có mục nào để hiển thị";
 "No repositories added yet.\nAdd a repository to get started." = "Chưa thêm kho lưu trữ nào.\nThêm kho lưu trữ để bắt đầu.";
 "No results found" = "Không tìm thấy kết quả nào";
+"No results." = "Không có kết quả.";
 "No watched episodes in this season" = "Chưa xem tập nào trong mùa này";
 "Normal" = "Mặc định";
 "Nuvio" = "Nuvio";
 "Ocean" = "Xanh lam";
 "Off" = "Tắt";
+"On " = "Bật";
 "OneTube" = "YouTube";
 "Open" = "Mở";
 "Outro / Ending" = "Đoạn kết / Kết thúc";
 "PIN" = "Mã PIN";
+"PLUGINS" = "TRÌNH MỞ RỘNG";
 "Password" = "Mật khẩu";
 "Pick the accent color used across the app" = "Chọn màu nhấn dùng cho toàn bộ ứng dụng";
 "Play" = "Xem";
@@ -145,6 +159,7 @@
 "Recap" = "Tóm tắt";
 "Refresh" = "Làm mới";
 "Refresh Addons" = "Làm mới Tiện ích.";
+"Refreshing…" = "Đang làm mới…";
 "Remove from library" = "Xóa khỏi thư viện";
 "Removed from library" = "Đã xóa khỏi thư viện";
 "Reorder Home Catalogs" = "Sắp xếp lại danh mục Trang chủ";
@@ -165,6 +180,7 @@
 "Signed in" = "Đã đăng nhập";
 "Signed in as" = "Đã đăng nhập bằng";
 "Skip" = "Bỏ qua";
+"Skip " = "Bỏ qua";
 "Skip Credits" = "Bỏ qua Danh đề";
 "Skip Ending" = "Bỏ qua kết thúc";
 "Skip Intro" = "Bỏ qua Giới thiệu";
@@ -189,6 +205,7 @@
 "Today" = "Hôm nay";
 "Tomorrow" = "Ngày mai";
 "TorBox" = "TorBox";
+"TorBox API key" = "Mã khóa API TorBox";
 "Torrent" = "Torrent";
 "Trailer" = "Trailer";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Đề xuất trailer từ TMDB cho mục trailer chi tiết";
@@ -205,12 +222,18 @@
 "Use pure black for app backgrounds" = "Dùng màu đen tuyệt đối cho nền ứng dụng";
 "Video" = "Video";
 "Violet" = "Tím";
+"WEB" = "Web";
 "Watched" = "Đã xem";
 "Watching" = "Đang xem";
 "White" = "Trắng";
 "Writer" = "Biên kịch";
+"Writer: " = "Biên kịch";
+"Writer: ..." = "Biên kịch...";
 "Yes" = "Có";
 "Your custom color" = "Màu tùy chỉnh";
 "rating" = "đánh giá";
 "source" = "nguồn";
 "sources" = "nguồn";
+"Failed to add repository: %@" = "Không thể thêm kho lưu trữ: %1$@";
+"Failed to refresh: %@" = "Không thể làm mới: %1$@";
+"Resume from %@" = "Xem tiếp từ %1$@";

@@ -1,7 +1,10 @@
 /* Generated from the Android Nuvio One translations. */
 "1 screen" = "1 экран";
 "2 screens" = "2 экрана";
+"ALBUM" = "АЛЬБОМ";
 "AMOLED Mode" = "Режим AMOLED";
+"APPEARANCE" = "ВНЕШНИЙ ВИД";
+"ARTIST" = "ИСПОЛНИТЕЛЬ";
 "About" = "О приложении";
 "Account" = "Аккаунт";
 "Active" = "Активен";
@@ -15,6 +18,7 @@
 "Add a channel" = "Добавить канал";
 "Add a playlist in Live TV settings to watch games from here. Scores and times still show." = "Добавьте плейлист в настройках Live TV, чтобы смотреть матчи здесь. Счёт и время по-прежнему отображаются.";
 "Add an addon" = "Добавить аддон";
+"Add to Favorites" = "Добавить в избранное";
 "Add to Multiview" = "Добавить в Multiview";
 "Add to library" = "Добавить в библиотеку";
 "Added to library" = "Добавлено в библиотеку";
@@ -33,6 +37,7 @@
 "All previous seasons already watched" = "Все предыдущие сезоны уже просмотрены";
 "Also make cards, panels, and containers pure black" = "Также делать карточки, панели и контейнеры чисто чёрными";
 "Amber" = "Янтарный";
+"App license" = "ЛИЦЕНЗИЯ ПРИЛОЖЕНИЯ";
 "Appearance" = "Внешний вид";
 "Are you sure you want to delete it?" = "Вы уверены, что хотите его удалить?";
 "Artist" = "Исполнитель";
@@ -45,6 +50,7 @@
 "Back" = "Назад";
 "Back to live" = "Вернуться в эфир";
 "Basic Info" = "Базовая информация";
+"Best match" = "ЛУЧШЕЕ СОВПАДЕНИЕ";
 "Buffering…" = "Буферизация…";
 "COMING UP" = "СКОРО";
 "CURRENT" = "ТЕКУЩИЙ";
@@ -52,6 +58,7 @@
 "Cancel" = "Отмена";
 "Captions" = "Субтитры";
 "Cast with photos, director, and writer from TMDB" = "Актеры с фото, режиссер и сценарист из TMDB";
+"Cast: " = "Актёрский состав";
 "Catch-up" = "Архив";
 "Change PIN" = "Изменить PIN";
 "Change your filters or start saving your favorites to see them here" = "Измените фильтры или начните сохранять избранное, чтобы увидеть их здесь.";
@@ -71,9 +78,12 @@
 "Couldn't load this page." = "Не удалось загрузить эту страницу.";
 "Creator" = "Создатель";
 "Creator and Cast" = "Создатели и актеры";
+"Creator: " = "Создатель";
+"Creator: ..." = "Создатель...";
 "Credits" = "Создатели";
 "Crimson" = "Малиновый";
 "Current PIN" = "Текущий PIN-код";
+"DEVICE" = "УСТРОЙСТВО";
 "DIDN'T START" = "НЕ НАЧАЛСЯ";
 "Debug" = "Отладка";
 "Description, genres, and rating from TMDB" = "Описание, жанры и рейтинг из TMDB";
@@ -82,6 +92,8 @@
 "Device ID (optional)" = "ID устройства (необязательно)";
 "Device ID 2 (optional)" = "ID устройства 2 (необязательно)";
 "Director" = "Режиссер";
+"Director: " = "Режиссер";
+"Director: ..." = "Режиссер...";
 "Disabled on Home" = "Отключено на главном экране";
 "Disconnect" = "Отключить";
 "Done" = "Готово";
@@ -113,6 +125,7 @@
 "Episode titles, overviews, thumbnails, and runtime from TMDB" = "Названия эпизодов, описания, превью и длительность из TMDB";
 "FINAL" = "ЗАВЕРШЁН";
 "Favorites" = "Избранное";
+"Final" = "ЗАВЕРШЁН";
 "Finding highlights…" = "????? ?????? ?????????";
 "Fit (Original)" = "Вписать (Оригинал)";
 "Follow Teams & Leagues" = "Следить за командами и лигами";
@@ -134,11 +147,13 @@
 "Japanese" = "Японский";
 "Korean" = "Корейский";
 "LIVE" = "В ЭФИРЕ";
+"LIVE TV" = "ТВ В ПРЯМОМ ЭФИРЕ";
 "Language" = "Язык";
 "Layout" = "Интерфейс";
 "Licenses & Attribution" = "Лицензии и указание авторства";
 "Like" = "Нравится";
 "Liked" = "Нравится";
+"Liked songs" = "Понравившиеся песни";
 "Link with phone" = "Связать с телефоном";
 "List" = "Список";
 "Live" = "Прямой эфир";
@@ -151,6 +166,7 @@
 "Logo and backdrop images from TMDB" = "Логотипы и фоны из TMDB";
 "Lost the connection to this stream. Retry or choose another channel." = "Потеряно соединение с этим потоком. Повторите попытку или выберите другой канал.";
 "Lyrics" = "Текст песни";
+"MULTIVIEW" = "MULTIVIEW";
 "Mark as unwatched" = "Отметить как непросмотренное";
 "Mark as watched" = "Отметить как просмотренное";
 "Mark previous in this season as watched" = "Отметить предыдущие в этом сезоне как просмотренные";
@@ -166,6 +182,7 @@
 "Music" = "Музыка";
 "My Sports" = "Мои виды спорта";
 "My provider" = "Мой провайдер";
+"NO" = "Нет";
 "NOW" = "СЕЙЧАС";
 "NOW PLAYING" = "СЕЙЧАС ВОСПРОИЗВОДИТСЯ";
 "Name" = "Название";
@@ -186,7 +203,9 @@
 "No official highlights for this game yet." = "??????????? ?????? ???????? ????? ????? ???? ???.";
 "No repositories added yet.\nAdd a repository to get started." = "Репозитории еще не добавлены.\nДобавьте репозиторий для начала работы.";
 "No results found" = "Нет результатов";
+"No results." = "Нет результатов.";
 "No scoring yet" = "Очков пока нет";
+"No sources yet." = "Источников пока нет.";
 "No watched episodes in this season" = "Нет просмотренных эпизодов в этом сезоне";
 "Normal" = "Обычный";
 "Not signed in" = "Вход не выполнен";
@@ -198,16 +217,19 @@
 "OFFICIAL & YOUTUBE" = "??????????? ? YOUTUBE";
 "Ocean" = "Океан";
 "Off" = "Выкл";
+"On " = "Вкл";
 "OneTube" = "YouTube";
 "Only enter values supplied by your provider" = "Вводите только значения, полученные от провайдера";
 "Open" = "Открыть";
 "Outro / Ending" = "Аутро / Эндинг";
 "PIN" = "PIN";
 "PLAYLIST" = "ПЛЕЙЛИСТ";
+"PLUGINS" = "ПЛАГИНЫ";
 "Parental Controls" = "Родительский контроль";
 "Parental controls are on" = "Родительский контроль включён";
 "Password" = "Пароль";
 "Password (optional)" = "Пароль (необязательно)";
+"Paused" = "ПАУЗА";
 "Pick a channel" = "Выбрать канал";
 "Pick the accent color used across the app" = "Выберите акцентный цвет приложения";
 "Play" = "Смотреть";
@@ -234,14 +256,17 @@
 "Recap" = "Рекап";
 "Recently played" = "Недавно прослушано";
 "Recently watched" = "Недавно просмотренные";
+"Reconnecting..." = "Переподключение...";
 "Reconnecting…" = "Переподключение…";
 "Refresh" = "Обновить";
 "Refresh Addons" = "Обновить аддоны";
+"Refreshing…" = "Обновление…";
 "Remind me" = "Напомнить";
 "Reminder cancelled" = "Напоминание отменено";
 "Reminder set" = "Напоминание установлено";
 "Reminders" = "Напоминания";
 "Remove download" = "Удалить загрузку";
+"Remove from Favorites" = "Убрать из избранного";
 "Remove from library" = "Удалить из библиотеки";
 "Remove parental lock" = "Снять родительскую блокировку";
 "Removed from library" = "Удалено из библиотеки";
@@ -288,6 +313,7 @@
 "Signed in as" = "Вы вошли как";
 "Single" = "Сингл";
 "Skip" = "Пропустить";
+"Skip " = "Пропустить";
 "Skip Ending" = "Пропустить титры";
 "Skip Intro" = "Пропуск заставки";
 "Skip Recap" = "Пропустить рекап";
@@ -302,6 +328,7 @@
 "Specials" = "Спецвыпуски";
 "SponsorBlock" = "СпонсорБлок";
 "Sports" = "Спорт";
+"Starting" = "Запуск";
 "Starting…" = "Запуск…";
 "Stream music from your own server." = "Транслируйте музыку со своего сервера.";
 "Stream unavailable" = "Трансляция недоступна";
@@ -316,6 +343,7 @@
 "The Movie Database (TMDB)" = "The Movie Database (TMDB)";
 "The provider couldn't open this stream. Try again." = "Провайдеру не удалось открыть этот поток. Попробуйте еще раз.";
 "The server URL must start with http:// or https://." = "URL сервера должен начинаться с http:// или https://.";
+"This Week" = "НА ЭТОЙ НЕДЕЛЕ";
 "This stream couldn't play. Retry or choose another channel." = "Этот поток не удалось воспроизвести. Повторите попытку или выберите другой канал.";
 "This stream format is unavailable in Multiview" = "Этот формат потока недоступен в Multiview.";
 "This stream is unavailable. Try another channel." = "Этот поток недоступен. Попробуйте другой канал.";
@@ -324,6 +352,7 @@
 "Today" = "Сегодня";
 "Tomorrow" = "Завтра";
 "TorBox" = "TorBox";
+"TorBox API key" = "API-ключ Torbox";
 "Torrent" = "Торрент";
 "Trailer" = "Трейлер";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Кандидаты на трейлеры из видео TMDB для раздела трейлеров на странице деталей";
@@ -331,6 +360,7 @@
 "Turn Off Parental Controls" = "Выключить родительский контроль";
 "URL or short code" = "URL или короткий код";
 "Unknown" = "Неизвестно";
+"Unknown Artist" = "Неизвестный художник";
 "Unknown Stream" = "Неизвестный поток";
 "Unlock" = "Разблокировать";
 "Untitled" = "Без названия";
@@ -345,7 +375,9 @@
 "Username (optional)" = "Имя пользователя (необязательно)";
 "Video" = "Видео";
 "Violet" = "Фиолетовый";
+"WATCH" = "СМОТРЕТЬ";
 "WATCH ON YOUR CHANNELS" = "НА ВАШИХ КАНАЛАХ";
+"WEB" = "Web";
 "Watch" = "Смотреть";
 "Watched" = "Просмотрено";
 "Watching" = "Смотрю";
@@ -353,6 +385,8 @@
 "WebDAV" = "WebDAV";
 "White" = "Белый";
 "Writer" = "Сценарист";
+"Writer: " = "Сценарист";
+"Writer: ..." = "Сценарист...";
 "Wrong PIN, try again" = "Неверный PIN-код, попробуйте ещё раз";
 "Yes" = "Да";
 "Yesterday" = "Вчера";
@@ -363,3 +397,9 @@
 "sources" = "источников";
 "today" = "сегодня";
 "yesterday" = "вчера";
+"%@ is locked. Enter your PIN" = "%1$@ заблокирован. Введите PIN";
+"%@ seconds" = "%1$@ с";
+"Failed to add repository: %@" = "Не удалось добавить репозиторий: %1$@";
+"Failed to refresh: %@" = "Не удалось обновить: %1$@";
+"On · %@ locked" = "Вкл. · заблокировано: %1$@";
+"PLAYING FROM %@" = "ВОСПРОИЗВЕДЕНИЕ ИЗ %1$@";

@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED mód";
+"APPEARANCE" = "MEGJELENÉS";
 "About" = "Névjegy";
 "Account" = "Fiók";
 "Active" = "Aktív";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Minden korábbi évad megnézve";
 "Also make cards, panels, and containers pure black" = "A kártyák, panelek és konténerek is legyenek teljesen feketék";
 "Amber" = "Borostyán";
+"App license" = "ALKALMAZÁS LICENC";
 "Appearance" = "Megjelenés";
 "Are you sure you want to delete it?" = "Biztosan törölni szeretnéd?";
 "Artwork" = "Kép";
@@ -28,6 +30,7 @@
 "Cached" = "Gyorsítótárazva";
 "Cancel" = "Mégse";
 "Cast with photos, director, and writer from TMDB" = "Szereplők (fotókkal), rendező és író a TMDB-ről";
+"Cast: " = "Szereplők";
 "Change PIN" = "PIN módosítása";
 "Channels" = "Csatornák";
 "Checking…" = "Ellenőrzés…";
@@ -44,15 +47,21 @@
 "Continue Watching" = "Megtekintés folytatása";
 "Creator" = "Alkotó";
 "Creator and Cast" = "Alkotók és stáblista";
+"Creator: " = "Alkotó";
+"Creator: ..." = "Alkotó...";
 "Credits" = "Szereplők és stáb";
 "Crimson" = "Karmazsin";
 "Custom" = "Egyéni";
+"DELETE" = "VISSZATÖRLÉS";
+"DEVICE" = "ESZKÖZ";
 "Debug" = "Hibakeresés";
 "Delete" = "Visszatörlés";
 "Description, genres, and rating from TMDB" = "Leírás, műfajok és értékelés a TMDB-ről";
 "Details" = "Részletek";
 "Device" = "Eszköz";
 "Director" = "Rendező";
+"Director: " = "Rendező";
+"Director: ..." = "Rendező...";
 "Disabled on Home" = "Letiltva a kezdőlapon";
 "Disconnect" = "Leválasztás";
 "Done" = "Kész";
@@ -76,6 +85,7 @@
 "Follow addons order" = "Bővítmények sorrendjének követése";
 "Gaming" = "Játék";
 "Group plugin providers by repository" = "Beépülő szolgáltatók csoportosítása tároló szerint";
+"HOME" = "KEZDŐLAP";
 "Hex color" = "Színkód";
 "Hindi" = "Hindi";
 "History" = "Történelmi";
@@ -105,6 +115,7 @@
 "More like this" = "Hasonló tartalmak";
 "Movie" = "Film";
 "Music" = "Zene";
+"NO" = "Nem";
 "Name" = "Név";
 "Network" = "Csatorna";
 "Networks" = "Hálózatok";
@@ -115,15 +126,18 @@
 "No home catalogs available yet." = "Még nincsenek elérhető katalógusok.";
 "No repositories added yet.\nAdd a repository to get started." = "Nincsenek hozzáadott adattárak.\nAdj hozzá egyet a kezdéshez.";
 "No results found" = "Nem található találat";
+"No results." = "Nincs találat.";
 "No watched episodes in this season" = "Nincsenek megnézett epizódok ebben az évadban";
 "Normal" = "Normál";
 "Nuvio" = "Nuvio";
 "Ocean" = "Óceán";
 "Off" = "Kikapcsolva";
+"On " = "Be";
 "OneTube" = "YouTube";
 "Open" = "Nyitott";
 "Outro / Ending" = "Outro / Stáblista";
 "PIN" = "PIN";
+"PLUGINS" = "BEÉPÜLŐ MODULOK";
 "Password" = "Jelszó";
 "Pick the accent color used across the app" = "Válaszd ki az alkalmazásban használt kiemelő színt";
 "Play" = "Lejátszás";
@@ -141,6 +155,7 @@
 "Recap" = "Összefoglaló";
 "Refresh" = "Frissítés";
 "Refresh Addons" = "Bővítmények frissítése";
+"Refreshing…" = "Frissítés…";
 "Remove from library" = "Eltávolítás a könyvtárból";
 "Removed from library" = "Eltávolítva a könyvtárból";
 "Reorder Home Catalogs" = "A kezdőlap katalógusainak sorrendje";
@@ -161,6 +176,7 @@
 "Signed in" = "Bejelentkezve";
 "Signed in as" = "Bejelentkezve mint";
 "Skip" = "Átugrás";
+"Skip " = "Átugrás";
 "Skip Credits" = "Stáblista átugrása";
 "Skip Ending" = "Stáblista átugrása";
 "Skip Intro" = "Intro átugrása";
@@ -185,6 +201,7 @@
 "Today" = "Ma";
 "Tomorrow" = "Holnap";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox API kulcs";
 "Torrent" = "Torrent";
 "Trailer" = "Előzetes";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Előzetes jelöltek a TMDB videókból a részletek oldal előzetes szekciójához";
@@ -201,12 +218,18 @@
 "Use pure black for app backgrounds" = "Teljesen fekete háttér használata az alkalmazásban";
 "Video" = "Videó";
 "Violet" = "Ibolya";
+"WEB" = "Web";
 "Watched" = "Megnézve";
 "Watching" = "Folyamatban";
 "White" = "Fehér";
 "Writer" = "Író";
+"Writer: " = "Író";
+"Writer: ..." = "Író...";
 "Yes" = "Igen";
 "Your custom color" = "Saját színed";
 "rating" = "értékelést";
 "source" = "forrás";
 "sources" = "forrás";
+"Failed to add repository: %@" = "Nem sikerült hozzáadni az adattárat: %1$@";
+"Failed to refresh: %@" = "Nem sikerült a frissítés: %1$@";
+"Resume from %@" = "Folytatás innen: %1$@";

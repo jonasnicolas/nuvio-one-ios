@@ -377,3 +377,10 @@ device-verified.
 - [ ] Untranslated texts stay in English and nothing shows a raw key or blank label
 - [ ] Switch back to English: everything reads as in build 52
 
+### Build 54: Wider translation coverage
+- [ ] With the app in Deutsch: Settings > Player, TMDB, Plugins, Appearance and OneTube row titles are in German where build 53 left them English
+- [ ] Streams and Library filter chips and Home row headers that have a German translation show it
+- [ ] Movie, show and channel titles are never translated (a show called "Home" still reads "Home")
+- [ ] Live TV: long-press a locked group: the PIN prompt reads in German
+- [ ] Back in English: everything reads as in build 53
+

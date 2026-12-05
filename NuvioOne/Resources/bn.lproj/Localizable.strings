@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED মোড";
+"APPEARANCE" = "অ্যাপিয়ারেন্স";
 "About" = "সম্পর্কে";
 "Account" = "অ্যাকাউন্ট";
 "Active" = "সক্রিয়";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "আগের সবগুলো সিজন আগেই দেখা হয়েছে";
 "Also make cards, panels, and containers pure black" = "কার্ড, প্যানেল এবং কন্টেইনারগুলোও পিওর ব্ল্যাক করুন";
 "Amber" = "অম্বর";
+"App license" = "অ্যাপ লাইসেন্স";
 "Appearance" = "অ্যাপিয়ারেন্স";
 "Are you sure you want to delete it?" = "আপনি কি এটি মুছতে চান?";
 "Artwork" = "আর্টওয়ার্ক";
@@ -28,6 +30,7 @@
 "Cached" = "ক্যাশেড";
 "Cancel" = "বাতিল";
 "Cast with photos, director, and writer from TMDB" = "TMDB থেকে ফটো, পরিচালক এবং লেখকের সাথে কাস্ট করুন";
+"Cast: " = "কাস্ট";
 "Change PIN" = "পিন পরিবর্তন করুন";
 "Channels" = "চ্যানেলগুলি";
 "Checking…" = "চেক করা হচ্ছে…";
@@ -44,15 +47,21 @@
 "Continue Watching" = "দেখা চালিয়ে যান";
 "Creator" = "নির্মাতা";
 "Creator and Cast" = "ক্রিয়েটর এবং কাস্ট";
+"Creator: " = "নির্মাতা";
+"Creator: ..." = "নির্মাতা...";
 "Credits" = "ক্রেডিট";
 "Crimson" = "ক্রিমসন";
 "Custom" = "কাস্টম";
+"DELETE" = "মুছুন";
+"DEVICE" = "ডিভাইস";
 "Debug" = "ডিবাগ";
 "Delete" = "মুছুন";
 "Description, genres, and rating from TMDB" = "TMDB থেকে বর্ণনা, জনরা এবং রেটিং";
 "Details" = "বিস্তারিত";
 "Device" = "ডিভাইস";
 "Director" = "পরিচালক";
+"Director: " = "পরিচালক";
+"Director: ..." = "পরিচালক...";
 "Disabled on Home" = "হোমে ডিজেবল করা আছে";
 "Disconnect" = "সংযোগ বিচ্ছিন্ন করুন";
 "Done" = "সম্পন্ন";
@@ -76,6 +85,7 @@
 "Follow addons order" = "অ্যাডনের ক্রম অনুসরণ করুন";
 "Gaming" = "গেমিং";
 "Group plugin providers by repository" = "রিপোজিটরি অনুযায়ী প্লাগইন প্রোভাইডার গ্রুপ করুন";
+"HOME" = "হোম";
 "Hex color" = "হেক্স রঙ";
 "Hindi" = "হিন্দি";
 "History" = "হিস্ট্রি";
@@ -105,6 +115,7 @@
 "More like this" = "এরকম আরো";
 "Movie" = "মুভি";
 "Music" = "মিউজিক";
+"NO" = "না";
 "Name" = "নাম";
 "Network" = "নেটওয়ার্ক";
 "Networks" = "নেটওয়ার্ক";
@@ -115,15 +126,18 @@
 "No home catalogs available yet." = "এখনও কোনো হোম ক্যাটালগ উপলব্ধ নেই।";
 "No repositories added yet.\nAdd a repository to get started." = "এখনও কোনো রিপোজিটরি যোগ করা হয়নি।\nশুরু করতে একটি রিপোজিটরি যোগ করুন।";
 "No results found" = "কোনো ফলাফল পাওয়া যায়নি";
+"No results." = "কোনো ফলাফল নেই.";
 "No watched episodes in this season" = "এই সিজনে দেখা হয়েছে এমন কোনো এপিসোড নেই";
 "Normal" = "স্বাভাবিক";
 "Nuvio" = "Nuvio";
 "Ocean" = "ওশান";
 "Off" = "বন্ধ";
+"On " = "চালু";
 "OneTube" = "YouTube";
 "Open" = "খুলুন";
 "Outro / Ending" = "আউটরো / এন্ডিং";
 "PIN" = "পিন";
+"PLUGINS" = "প্লাগইনস";
 "Password" = "পাসওয়ার্ড";
 "Pick the accent color used across the app" = "অ্যাপজুড়ে ব্যবহার করার জন্য অ্যাকসেন্ট কালার বেছে নিন";
 "Play" = "প্লে";
@@ -141,6 +155,7 @@
 "Recap" = "রিক্যাপ";
 "Refresh" = "রিফ্রেশ";
 "Refresh Addons" = "অ্যাডন রিফ্রেশ করুন";
+"Refreshing…" = "রিফ্রেশিং…";
 "Remove from library" = "লাইব্রেরি থেকে সরান";
 "Removed from library" = "লাইব্রেরি থেকে সরিয়ে নেওয়া হয়েছে";
 "Reorder Home Catalogs" = "হোম ক্যাটালগ রিঅর্ডার করুন";
@@ -161,6 +176,7 @@
 "Signed in" = "সাইন ইন করেছেন";
 "Signed in as" = "সাইন ইন করা আছে";
 "Skip" = "স্কিপ";
+"Skip " = "স্কিপ";
 "Skip Credits" = "ক্রেডিট স্কিপ করুন";
 "Skip Ending" = "এন্ডিং এড়িয়ে যান";
 "Skip Intro" = "ইন্ট্রো স্কিপ করুন";
@@ -185,6 +201,7 @@
 "Today" = "আজ";
 "Tomorrow" = "আগামীকাল";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox এপিআই কি";
 "Torrent" = "টরেন্ট";
 "Trailer" = "ট্রেলার";
 "Trailer candidates from TMDB videos for the detail trailer section" = "বিস্তারিত ট্রেলার সেকশনের জন্য TMDB থেকে সম্ভাব্য ট্রেলারের তালিকা";
@@ -201,12 +218,18 @@
 "Use pure black for app backgrounds" = "অ্যাপের ব্যাকগ্রাউন্ডের জন্য পিওর ব্ল্যাক ব্যবহার করুন";
 "Video" = "ভিডিও";
 "Violet" = "ভায়োলেট";
+"WEB" = "ওয়েব";
 "Watched" = "দেখেছি";
 "Watching" = "দেখছি";
 "White" = "সাদা";
 "Writer" = "লেখক";
+"Writer: " = "লেখক";
+"Writer: ..." = "লেখক...";
 "Yes" = "হ্যাঁ";
 "Your custom color" = "আপনার কাস্টম রং";
 "rating" = "রেটিং";
 "source" = "সোর্স";
 "sources" = "সোর্সগুলো";
+"Failed to add repository: %@" = "রিপোজিটরি যোগ করতে ব্যর্থ: %1$@";
+"Failed to refresh: %@" = "রিফ্রেশ করতে ব্যর্থ: %1$@";
+"Resume from %@" = "%1$@ থেকে পুনরায় দেখুন";

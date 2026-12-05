@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "מצב AMOLED";
+"APPEARANCE" = "מראה";
 "About" = "אודות";
 "Account" = "חשבון";
 "Active" = "פעיל";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "כל העונות הקודמות כבר נצפו";
 "Also make cards, panels, and containers pure black" = "הפיכת גם כרטיסים, פאנלים ומכלים לשחור טהור";
 "Amber" = "ענבר";
+"App license" = "רישיון האפליקציה";
 "Appearance" = "מראה";
 "Are you sure you want to delete it?" = "פעולה זו תמחק את התוסף לצמיתות. להמשיך?";
 "Artwork" = "תמונה";
@@ -28,6 +30,7 @@
 "Cached" = "שמור במטמון";
 "Cancel" = "ביטול";
 "Cast with photos, director, and writer from TMDB" = "שחקנים עם תמונות, במאי ותסריטאי מ-TMDB";
+"Cast: " = "שחקנים";
 "Change PIN" = "שינוי סיסמה";
 "Channels" = "ערוצים";
 "Checking…" = "בודק…";
@@ -44,15 +47,21 @@
 "Continue Watching" = "המשך צפייה";
 "Creator" = "יוצר";
 "Creator and Cast" = "יוצרים ושחקנים";
+"Creator: " = "יוצר";
+"Creator: ..." = "יוצר...";
 "Credits" = "קרדיטים";
 "Crimson" = "ארגמן";
 "Custom" = "מותאם אישית";
+"DELETE" = "מחיקה";
+"DEVICE" = "מכשיר";
 "Debug" = "ניפוי שגיאות";
 "Delete" = "מחיקה";
 "Description, genres, and rating from TMDB" = "תיאור, ז׳אנרים ודירוג מ-TMDB";
 "Details" = "פרטים";
 "Device" = "מכשיר";
 "Director" = "בימוי";
+"Director: " = "בימוי";
+"Director: ..." = "בימוי...";
 "Disabled on Home" = "מושבת בבית";
 "Disconnect" = "ניתוק";
 "Done" = "סיום";
@@ -76,6 +85,7 @@
 "Follow addons order" = "לפי סדר התוספים";
 "Gaming" = "גיימינג";
 "Group plugin providers by repository" = "קיבוץ ספקי פלאגינים לפי מאגר";
+"HOME" = "מסך הבית";
 "Hex color" = "צבע הקסדצימלי";
 "Hindi" = "הינדי";
 "History" = "היסטוריה";
@@ -105,6 +115,7 @@
 "More like this" = "עוד כמו זה";
 "Movie" = "סרט";
 "Music" = "מוזיקה";
+"NO" = "לא";
 "Name" = "שם";
 "Network" = "רשת שידור";
 "Networks" = "רשתות";
@@ -115,15 +126,18 @@
 "No home catalogs available yet." = "אין קטלוגי בית זמינים עדיין.";
 "No repositories added yet.\nAdd a repository to get started." = "לא נוספו מאגרים עדיין.\nיש להוסיף מאגר כדי להתחיל.";
 "No results found" = "לא נמצאו תוצאות";
+"No results." = "אין תוצאות.";
 "No watched episodes in this season" = "אין פרקים שנצפו בעונה זו";
 "Normal" = "רגיל";
 "Nuvio" = "Nuvio";
 "Ocean" = "אוקיינוס";
 "Off" = "כבוי";
+"On " = "פעיל";
 "OneTube" = "יוטיוב";
 "Open" = "פתוח";
 "Outro / Ending" = "קטע סיום";
 "PIN" = "סיסמה";
+"PLUGINS" = "פלאגינים";
 "Password" = "סיסמה";
 "Pick the accent color used across the app" = "בחירת צבע ההדגשה שישמש בכל האפליקציה";
 "Play" = "הפעלה";
@@ -142,6 +156,7 @@
 "Recap" = "תקציר";
 "Refresh" = "ריענון";
 "Refresh Addons" = "ריענון תוספים";
+"Refreshing…" = "מרענן…";
 "Remove from library" = "הסרה מהספרייה";
 "Removed from library" = "הוסר מהספרייה";
 "Reorder Home Catalogs" = "סידור מחדש של קטלוגי הבית";
@@ -162,6 +177,7 @@
 "Signed in" = "מחובר";
 "Signed in as" = "מחוברים בתור";
 "Skip" = "דילוג";
+"Skip " = "דילוג";
 "Skip Credits" = "דילוג על הקרדיטים";
 "Skip Ending" = "דילוג על הסיום";
 "Skip Intro" = "דילוג על ההקדמה";
@@ -186,6 +202,7 @@
 "Today" = "היום";
 "Tomorrow" = "מחר";
 "TorBox" = "TorBox";
+"TorBox API key" = "מפתח API של TorBox";
 "Torrent" = "טורנט";
 "Trailer" = "טריילר";
 "Trailer candidates from TMDB videos for the detail trailer section" = "טריילרים אפשריים מתוך סרטוני TMDB עבור אזור הטריילר בעמוד הפרטים";
@@ -202,12 +219,18 @@
 "Use pure black for app backgrounds" = "שימוש בשחור מוחלט כרקע האפליקציה";
 "Video" = "וידאו";
 "Violet" = "סגול";
+"WEB" = "אינטרנט";
 "Watched" = "נצפה";
 "Watching" = "בצפייה";
 "White" = "לבן";
 "Writer" = "כתיבה";
+"Writer: " = "כתיבה";
+"Writer: ..." = "כתיבה...";
 "Yes" = "כן";
 "Your custom color" = "הצבע המותאם אישית שלך";
 "rating" = "הדירוג";
 "source" = "מקור";
 "sources" = "מקורות";
+"Failed to add repository: %@" = "הוספת המאגר נכשלה: %1$@";
+"Failed to refresh: %@" = "הרענון נכשל: %1$@";
+"Resume from %@" = "המשך מ-%1$@";

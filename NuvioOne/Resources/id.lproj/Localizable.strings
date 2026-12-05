@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Mode AMOLED";
+"APPEARANCE" = "TAMPILAN";
 "About" = "Tentang";
 "Account" = "Akun";
 "Active" = "Aktif";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Semua musim sebelumnya sudah ditonton";
 "Also make cards, panels, and containers pure black" = "Jadikan juga kartu, panel, dan kontainer hitam pekat";
 "Amber" = "Amber";
+"App license" = "LISENSI APLIKASI";
 "Appearance" = "Tampilan";
 "Are you sure you want to delete it?" = "Anda yakin ingin menghapusnya?";
 "Artwork" = "Gambar";
@@ -28,6 +30,7 @@
 "Cached" = "Tersimpan";
 "Cancel" = "Batal";
 "Cast with photos, director, and writer from TMDB" = "Pemeran dengan foto, sutradara, dan penulis dari TMDB";
+"Cast: " = "Pemain";
 "Change PIN" = "Ubah PIN";
 "Channels" = "Saluran";
 "Checking…" = "Memeriksa…";
@@ -42,15 +45,21 @@
 "Continue Watching" = "Lanjutkan Menonton";
 "Creator" = "Pencipta";
 "Creator and Cast" = "Pencipta dan Pemeran";
+"Creator: " = "Pencipta";
+"Creator: ..." = "Pencipta...";
 "Credits" = "Kredit";
 "Crimson" = "Delima";
 "Custom" = "Kustom";
+"DELETE" = "HAPUS";
+"DEVICE" = "PERANGKAT";
 "Debug" = "Debug";
 "Delete" = "Hapus";
 "Description, genres, and rating from TMDB" = "Deskripsi, genre, dan rating dari TMDB";
 "Details" = "Detail";
 "Device" = "Perangkat";
 "Director" = "Sutradara";
+"Director: " = "Sutradara";
+"Director: ..." = "Sutradara...";
 "Disabled on Home" = "Dinonaktifkan di Beranda";
 "Disconnect" = "Terputus";
 "Done" = "Selesai";
@@ -74,6 +83,7 @@
 "Follow addons order" = "Ikuti urutan addon";
 "Gaming" = "Gaming";
 "Group plugin providers by repository" = "Kelompokkan penyedia plugin per repositori";
+"HOME" = "BERANDA";
 "Hex color" = "Warna hex";
 "Hindi" = "Hindi";
 "History" = "Sejarah";
@@ -102,6 +112,7 @@
 "More like this" = "Yang Serupa";
 "Movie" = "Film";
 "Music" = "Musik";
+"NO" = "Tidak";
 "Name" = "Nama";
 "Network" = "Jaringan";
 "Networks" = "Jaringan";
@@ -112,15 +123,18 @@
 "No home catalogs available yet." = "Belum ada katalog beranda tersedia.";
 "No repositories added yet.\nAdd a repository to get started." = "Belum ada repositori ditambahkan.\nTambahkan repositori untuk memulai.";
 "No results found" = "Tidak ada hasil ditemukan";
+"No results." = "Tidak Ada Hasil.";
 "No watched episodes in this season" = "Tidak ada episode yang ditonton di musim ini";
 "Normal" = "Normal";
 "Nuvio" = "Nuvio";
 "Ocean" = "Samudra";
 "Off" = "Mati";
+"On " = "Aktif";
 "OneTube" = "YouTube";
 "Open" = "Buka";
 "Outro / Ending" = "Outro / Penutup";
 "PIN" = "PIN";
+"PLUGINS" = "PLUGIN";
 "Password" = "Kata Sandi";
 "Pick the accent color used across the app" = "Pilih warna aksen yang digunakan di seluruh aplikasi";
 "Play" = "Putar";
@@ -139,6 +153,7 @@
 "Recap" = "Rekap";
 "Refresh" = "Segarkan";
 "Refresh Addons" = "Perbarui Addon";
+"Refreshing…" = "Menyegarkan…";
 "Remove from library" = "Hapus dari pustaka";
 "Removed from library" = "Dihapus dari pustaka";
 "Reorder Home Catalogs" = "Susun Ulang Katalog Beranda";
@@ -159,6 +174,7 @@
 "Signed in" = "Sudah masuk";
 "Signed in as" = "Masuk sebagai";
 "Skip" = "Lewati";
+"Skip " = "Lewati";
 "Skip Credits" = "Lewati Kredit";
 "Skip Ending" = "Lewati Penutup";
 "Skip Intro" = "Lewati Intro";
@@ -183,6 +199,7 @@
 "Today" = "Hari ini";
 "Tomorrow" = "Besok";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox API Key";
 "Torrent" = "Torrent";
 "Trailer" = "Trailer";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Kandidat trailer dari video TMDB untuk bagian trailer detail";
@@ -199,12 +216,18 @@
 "Use pure black for app backgrounds" = "Gunakan hitam pekat untuk latar belakang aplikasi";
 "Video" = "Video";
 "Violet" = "Lavender";
+"WEB" = "Web";
 "Watched" = "Sudah ditonton";
 "Watching" = "Sedang Ditonton";
 "White" = "Melati";
 "Writer" = "Penulis";
+"Writer: " = "Penulis";
+"Writer: ..." = "Penulis...";
 "Yes" = "Ya";
 "Your custom color" = "Warna kustom Anda";
 "rating" = "rating";
 "source" = "sumber";
 "sources" = "sumber";
+"Failed to add repository: %@" = "Gagal menambahkan repositori: %1$@";
+"Failed to refresh: %@" = "Gagal memperbarui: %1$@";
+"Resume from %@" = "Lanjutkan dari %1$@";

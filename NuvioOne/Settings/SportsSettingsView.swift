@@ -54,8 +54,8 @@ struct SportsSettingsView: View {
 
     private func rowLabel(_ title: String, _ subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            Text(subtitle).font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
+            Text(title.localized)
+            Text(subtitle.localized).font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
         }
     }
 }

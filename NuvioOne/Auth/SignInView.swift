@@ -126,7 +126,7 @@ struct SignInView: View {
 
     private func field<Content: View>(label: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: NuvioSpacing.sm) {
-            Text(label)
+            Text(label.localized)
                 .nuvioText(.metadata)
                 .foregroundStyle(NuvioTheme.textSecondary)
             content()

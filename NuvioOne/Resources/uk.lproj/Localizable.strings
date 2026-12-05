@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Режим AMOLED";
+"APPEARANCE" = "ЗОВНІШНІЙ ВИГЛЯД";
 "About" = "Про застосунок";
 "Account" = "Акаунт";
 "Active" = "Активний";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Всі попередні сезони вже переглянуто";
 "Also make cards, panels, and containers pure black" = "Також робити картки, панелі та контейнери чисто чорними";
 "Amber" = "Бурштиновий";
+"App license" = "ЛІЦЕНЗІЯ ЗАСТОСУНКУ";
 "Appearance" = "Зовнішній вигляд";
 "Auto-play Next Episode" = "Автовідтворення наступного епізоду";
 "Auto-play first source" = "Автовідтворення першого джерела";
@@ -36,13 +38,18 @@
 "Continue Watching" = "Продовжити перегляд";
 "Creator" = "Автор";
 "Creator and Cast" = "Творці та актори";
+"Creator: " = "Автор";
+"Creator: ..." = "Автор...";
 "Credits" = "Творці";
 "Crimson" = "Малиновий";
+"DEVICE" = "ПРИСТРІЙ";
 "Debug" = "Налагодження";
 "Description, genres, and rating from TMDB" = "Опис, жанри та рейтинг з TMDB";
 "Details" = "Деталі";
 "Device" = "Пристрій";
 "Director" = "Режисер";
+"Director: " = "Режисер";
+"Director: ..." = "Режисер...";
 "Disabled on Home" = "Вимкнено на головному екрані";
 "Disconnect" = "Відключити";
 "Done" = "Готово";
@@ -98,14 +105,17 @@
 "No home catalogs available yet." = "Поки що немає каталогів для головного екрана.";
 "No repositories added yet.\nAdd a repository to get started." = "Репозиторії ще не додано.\nДодайте репозиторій для початку роботи.";
 "No results found" = "Немає результатів";
+"No results." = "Немає результатів.";
 "No watched episodes in this season" = "Немає переглянутих епізодів у цьому сезоні";
 "Nuvio" = "Nuvio";
 "Ocean" = "Океан";
 "Off" = "Вимк";
+"On " = "Увімк";
 "OneTube" = "YouTube";
 "Open" = "Відкрити";
 "Outro / Ending" = "Аутро / Ендінг";
 "PIN" = "PIN";
+"PLUGINS" = "ПЛАГІНИ";
 "Password" = "Пароль";
 "Pick the accent color used across the app" = "Оберіть акцентний колір застосунку";
 "Play" = "Дивитися";
@@ -137,6 +147,7 @@
 "Signed in" = "Виконано вхід";
 "Signed in as" = "Ви увійшли як";
 "Skip" = "Пропустити";
+"Skip " = "Пропустити";
 "Skip Ending" = "Пропустити титри";
 "Skip Intro" = "Пропуск заставки";
 "Skip Recap" = "Пропустити рекап";
@@ -158,6 +169,7 @@
 "Today" = "Сьогодні";
 "Tomorrow" = "Завтра";
 "TorBox" = "TorBox";
+"TorBox API key" = "API-ключ Torbox";
 "Torrent" = "Торент";
 "Trailer" = "Трейлер";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Кандидати на трейлери з відео TMDB для розділу трейлерів на сторінці деталей";
@@ -172,8 +184,13 @@
 "Use pure black for app backgrounds" = "Використовувати чисто чорний фон у застосунку";
 "Video" = "Відео";
 "Violet" = "Фіолетовий";
+"WEB" = "Web";
 "Watched" = "Переглянуто";
 "White" = "Білий";
 "Writer" = "Сценарист";
+"Writer: " = "Сценарист";
+"Writer: ..." = "Сценарист...";
 "source" = "джерело";
 "sources" = "джерел";
+"Failed to add repository: %@" = "Не вдалося додати репозиторій: %1$@";
+"Failed to refresh: %@" = "Не вдалося оновити: %1$@";

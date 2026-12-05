@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED režim";
+"APPEARANCE" = "VZHLED";
 "About" = "O aplikaci";
 "Account" = "Účet";
 "Active" = "Aktivní";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Všechny předchozí sezóny už jsou zhlédnuté";
 "Also make cards, panels, and containers pure black" = "Také udělat karty, panely a kontejnery čistě černé";
 "Amber" = "Jantarová";
+"App license" = "LICENCE APLIKACE";
 "Appearance" = "Vzhled";
 "Auto-play Next Episode" = "Automaticky přehrát další epizodu";
 "Auto-play first source" = "Automaticky přehrát první zdroj";
@@ -25,6 +27,7 @@
 "Cached" = "Mezipaměť";
 "Cancel" = "Zrušit";
 "Cast with photos, director, and writer from TMDB" = "Obsazení s fotografiemi, režisér a scenárista z TMDB";
+"Cast: " = "Obsazení";
 "Change PIN" = "Změnit PIN";
 "Channels" = "Kanály";
 "Choose which metadata fields should come from TMDB" = "Vyberte, která pole metadat by měla pocházet z TMDB";
@@ -36,13 +39,18 @@
 "Continue Watching" = "Pokračovat ve sledování";
 "Creator" = "Tvůrce";
 "Creator and Cast" = "Tvůrci a obsazení";
+"Creator: " = "Tvůrce";
+"Creator: ..." = "Tvůrce...";
 "Credits" = "Titulky";
 "Crimson" = "Karmínová";
+"DEVICE" = "ZAŘÍZENÍ";
 "Debug" = "Ladění";
 "Description, genres, and rating from TMDB" = "Popis, žánry a hodnocení z TMDB";
 "Details" = "Podrobnosti";
 "Device" = "Zařízení";
 "Director" = "Režisér";
+"Director: " = "Režisér";
+"Director: ..." = "Režisér...";
 "Disabled on Home" = "Zakázáno na Domově";
 "Disconnect" = "Odpojit";
 "Done" = "Hotovo";
@@ -98,14 +106,17 @@
 "No home catalogs available yet." = "Zatím žádné dostupné domovské katalogy.";
 "No repositories added yet.\nAdd a repository to get started." = "Zatím nebyly přidány žádné repozitáře.\nPro začátek přidejte repozitář.";
 "No results found" = "Nebyly nalezeny žádné výsledky";
+"No results." = "Žádné výsledky.";
 "No watched episodes in this season" = "Žádné zhlédnuté epizody v této sezóně";
 "Nuvio" = "Nuvio";
 "Ocean" = "Oceánová";
 "Off" = "Vypnuto";
+"On " = "Zapnuto";
 "OneTube" = "YouTube";
 "Open" = "Otevřeno";
 "Outro / Ending" = "Outro / Ukončení";
 "PIN" = "PIN";
+"PLUGINS" = "PLUGINY";
 "Password" = "Heslo";
 "Pick the accent color used across the app" = "Vyberte barvu zvýraznění používanou v celé aplikaci";
 "Play" = "Přehrát";
@@ -137,6 +148,7 @@
 "Signed in" = "Přihlášeno";
 "Signed in as" = "Přihlášen jako";
 "Skip" = "Přeskočit";
+"Skip " = "Přeskočit";
 "Skip Ending" = "Přeskočit konec";
 "Skip Intro" = "Přeskočit intro";
 "Skip Recap" = "Přeskočit rekapitulaci";
@@ -158,6 +170,7 @@
 "Today" = "Dnes";
 "Tomorrow" = "Zítra";
 "TorBox" = "TorBox";
+"TorBox API key" = "API klíč Torbox";
 "Torrent" = "Torrent";
 "Trailer" = "Trailer";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Kandidáti na trailer z videí TMDB pro sekci traileru podrobností";
@@ -172,8 +185,13 @@
 "Use pure black for app backgrounds" = "Použít čistě černou pro pozadí aplikace";
 "Video" = "Video";
 "Violet" = "Fialová";
+"WEB" = "Web";
 "Watched" = "Zhlédnuto";
 "White" = "Bílá";
 "Writer" = "Scenárista";
+"Writer: " = "Scenárista";
+"Writer: ..." = "Scenárista...";
 "source" = "zdroj";
 "sources" = "zdroje";
+"Failed to add repository: %@" = "Nepodařilo se přidat repozitář: %1$@";
+"Failed to refresh: %@" = "Nepodařilo se obnovit: %1$@";

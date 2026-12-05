@@ -248,7 +248,7 @@ struct SportsView: View {
     private func section(_ title: String, _ events: [SportsEvent], red: Bool = false) -> some View {
         if !events.isEmpty {
             HStack {
-                Text(title).font(NuvioFont.inter(size: 13, weight: .bold)).tracking(1.2)
+                Text(title.localized).font(NuvioFont.inter(size: 13, weight: .bold)).tracking(1.2)
                     .foregroundStyle(red ? SportsLook.live : .white)
                 Text("\(events.count) games").font(NuvioFont.inter(size: 12)).foregroundStyle(SportsLook.dim)
             }
@@ -272,7 +272,7 @@ struct SportsView: View {
 
     private func chip(_ text: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(text)
+            Text(text.localized)
                 .font(NuvioFont.inter(size: 13, weight: selected ? .semibold : .regular))
                 .foregroundStyle(selected ? Color.black : .white)
                 .padding(.horizontal, 12)
@@ -382,7 +382,7 @@ struct TeamPickerView: View {
                     AsyncImage(url: logo) { $0.resizable().aspectRatio(contentMode: .fit) } placeholder: { Color.clear }
                         .frame(width: 18, height: 18)
                 }
-                Text(title).font(NuvioFont.inter(size: 12, weight: .semibold)).foregroundStyle(.white)
+                Text(title.localized).font(NuvioFont.inter(size: 12, weight: .semibold)).foregroundStyle(.white)
                 Image(systemName: "xmark").font(.system(size: 9, weight: .bold)).foregroundStyle(SportsLook.dim)
             }
             .padding(.horizontal, 10).padding(.vertical, 5)

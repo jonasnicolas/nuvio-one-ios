@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED режим";
+"APPEARANCE" = "ВЪНШЕН ВИД";
 "About" = "Относно";
 "Account" = "Акаънт";
 "Active" = "Активно";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Всички предишни сезони вече са гледани";
 "Also make cards, panels, and containers pure black" = "Също така, картите, панелите и контейнерите да са чисто черни";
 "Amber" = "Кехлибарен";
+"App license" = "ЛИЦЕНЗ ЗА ПРИЛОЖЕНИЕ";
 "Appearance" = "Външен вид";
 "Are you sure you want to delete it?" = "Сигурни ли сте, че искате да го изтриете?";
 "Artwork" = "Илюстрация";
@@ -28,6 +30,7 @@
 "Cached" = "Кеширано";
 "Cancel" = "Отказ";
 "Cast with photos, director, and writer from TMDB" = "Актьорски състав със снимки, режисьор и сценарист от TMDB";
+"Cast: " = "Прехвърляне";
 "Change PIN" = "Промяна на ПИН кода";
 "Channels" = "Канали";
 "Checking…" = "Проверка…";
@@ -42,15 +45,21 @@
 "Continue Watching" = "Продължи гледането";
 "Creator" = "Създател";
 "Creator and Cast" = "Създател и актьорски състав";
+"Creator: " = "Създател";
+"Creator: ..." = "Създател...";
 "Credits" = "Кредити";
 "Crimson" = "Пурпурно";
 "Custom" = "Персонализирано";
+"DELETE" = "ИЗТРИВАНЕ";
+"DEVICE" = "УСТРОЙСТВО";
 "Debug" = "Отстраняване на грешки";
 "Delete" = "Изтриване";
 "Description, genres, and rating from TMDB" = "Описание, жанрове и рейтинг от TMDB";
 "Details" = "Подробности";
 "Device" = "Устройство";
 "Director" = "Режисьор";
+"Director: " = "Режисьор";
+"Director: ..." = "Режисьор...";
 "Disabled on Home" = "Деактивирано на началната страница";
 "Disconnect" = "Изключване";
 "Done" = "Готово";
@@ -74,6 +83,7 @@
 "Follow addons order" = "Следвайте реда на добавките";
 "Gaming" = "Игри";
 "Group plugin providers by repository" = "Групиране на доставчиците на плъгини по хранилище";
+"HOME" = "НАЧАЛО";
 "Hex color" = "Шестнадесетичен цвят";
 "Hindi" = "Хинди";
 "History" = "История";
@@ -102,6 +112,7 @@
 "More like this" = "Още подобни";
 "Movie" = "Филм";
 "Music" = "Музика";
+"NO" = "Не";
 "Name" = "Име";
 "Network" = "Мрежа";
 "Networks" = "Мрежи";
@@ -112,15 +123,18 @@
 "No home catalogs available yet." = "Все още няма налични каталози за дома.";
 "No repositories added yet.\nAdd a repository to get started." = "Все още няма добавени хранилища.\nДобавете хранилище, за да започнете.";
 "No results found" = "Няма намерени резултати";
+"No results." = "Няма резултати.";
 "No watched episodes in this season" = "Няма гледани епизоди през този сезон";
 "Normal" = "Нормален";
 "Nuvio" = "Nuvio";
 "Ocean" = "Океан";
 "Off" = "Изключено";
+"On " = "Включено";
 "OneTube" = "YouTube";
 "Open" = "Отвори";
 "Outro / Ending" = "Край / край";
 "PIN" = "ПИН";
+"PLUGINS" = "ПЛЪГИНИ";
 "Password" = "Парола";
 "Pick the accent color used across the app" = "Изберете акцентния цвят, използван в цялото приложение";
 "Play" = "Учаватват";
@@ -138,6 +152,7 @@
 "Recap" = "Обобщение";
 "Refresh" = "Обновяване";
 "Refresh Addons" = "Обновяване на добавките";
+"Refreshing…" = "Опресняване…";
 "Remove from library" = "Премахване от библиотеката";
 "Removed from library" = "Премахнато от библиотеката";
 "Reorder Home Catalogs" = "Пренареждане на начални каталози";
@@ -158,6 +173,7 @@
 "Signed in" = "Влезли сте";
 "Signed in as" = "Влезли сте като";
 "Skip" = "Пропускане";
+"Skip " = "Пропускане";
 "Skip Credits" = "Пропускане на надписите";
 "Skip Ending" = "Пропускане на края";
 "Skip Intro" = "Пропускане на интрото";
@@ -182,6 +198,7 @@
 "Today" = "Днес";
 "Tomorrow" = "Утре";
 "TorBox" = "TorBox";
+"TorBox API key" = "API ключ на Torbox";
 "Torrent" = "Торент";
 "Trailer" = "Трейлър";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Кандидати за трейлъри от видеоклипове на TMDB за секцията с подробни трейлъри";
@@ -198,12 +215,18 @@
 "Use pure black for app backgrounds" = "Използване на чисто черно за фонове на приложения";
 "Video" = "Видео";
 "Violet" = "Виолетово";
+"WEB" = "Уеб";
 "Watched" = "Гледано";
 "Watching" = "Наблюдава се";
 "White" = "Бяло";
 "Writer" = "Автор";
+"Writer: " = "Автор";
+"Writer: ..." = "Автор...";
 "Yes" = "Да";
 "Your custom color" = "Вашият персонализиран цвят";
 "rating" = "оценка";
 "source" = "източник";
 "sources" = "източници";
+"Failed to add repository: %@" = "Неуспешно добавяне на хранилище: %1$@";
+"Failed to refresh: %@" = "Неуспешно обновяване: %1$@";
+"Resume from %@" = "Възобновяване от %1$@";

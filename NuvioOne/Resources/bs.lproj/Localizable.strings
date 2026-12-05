@@ -1,4 +1,5 @@
 /* Generated from the Android Nuvio One translations. */
+"APPEARANCE" = "IZGLED";
 "About" = "O nama";
 "Account" = "Račun";
 "Add" = "Dodaj";
@@ -26,11 +27,15 @@
 "Color" = "Boja";
 "Creator" = "Kreator";
 "Creator and Cast" = "Kreator i Glumci";
+"Creator: " = "Kreator";
+"Creator: ..." = "Kreator...";
 "Credits" = "Zasluge";
 "Debug" = "Debug";
 "Description, genres, and rating from TMDB" = "Opis, žanrovi i ocjena sa TMDB-a";
 "Details" = "Detalji";
 "Director" = "Režiser";
+"Director: " = "Režiser";
+"Director: ..." = "Režiser...";
 "Disabled on Home" = "Onemogućeno na početnoj";
 "Done" = "Gotovo";
 "Download" = "Preuzimanje";
@@ -72,12 +77,15 @@
 "No home catalogs available yet." = "Još nema dostupnih početnih kataloga.";
 "No repositories added yet.\nAdd a repository to get started." = "Još nema dodanih repozitorija.\nDodaj repozitorij za početak.";
 "No results found" = "Nema pronađenih rezultata";
+"No results." = "Nema Rezultata.";
 "No watched episodes in this season" = "Nema odgledanih epizoda u ovoj sezoni";
 "Nuvio" = "Nuvio";
 "Off" = "Isključeno";
+"On " = "Uključeno";
 "OneTube" = "YouTube";
 "Open" = "Otvoreno";
 "PIN" = "PIN";
+"PLUGINS" = "PLUGINI";
 "Password" = "Lozinka";
 "Play" = "Pusti";
 "Playback" = "Playback";
@@ -102,6 +110,7 @@
 "Signed in" = "Prijavljeno";
 "Signed in as" = "Prijavljen/a kao";
 "Skip" = "Preskoči";
+"Skip " = "Preskoči";
 "Skip Ending" = "Preskoči Odjavu";
 "Skip Intro" = "Preskoči Uvod";
 "Skip Recap" = "Preskoči Sažetak";
@@ -121,3 +130,7 @@
 "Use TMDB as a metadata source to enhance addon data" = "Koristi TMDB kao izvor metapodataka za poboljšanje addon podataka";
 "Watched" = "Odgledano";
 "Writer" = "Scenarist";
+"Writer: " = "Scenarist";
+"Writer: ..." = "Scenarist...";
+"Failed to add repository: %@" = "Nije uspjelo dodavanje repozitorija: %1$@";
+"Failed to refresh: %@" = "Nije uspjelo osvježavanje: %1$@";

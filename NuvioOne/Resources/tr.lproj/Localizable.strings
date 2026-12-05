@@ -1,7 +1,10 @@
 /* Generated from the Android Nuvio One translations. */
 "1 screen" = "1 ekran";
 "2 screens" = "2 ekran";
+"ALBUM" = "ALBÜM";
 "AMOLED Mode" = "AMOLED Modu";
+"APPEARANCE" = "GÖRÜNÜM";
+"ARTIST" = "SANATÇI";
 "About" = "Hakkında";
 "Account" = "Hesap";
 "Active" = "Aktif";
@@ -15,6 +18,7 @@
 "Add a channel" = "Kanal ekle";
 "Add a playlist in Live TV settings to watch games from here. Scores and times still show." = "Burada maç izlemek için Live TV ayarlarına bir oynatma listesi ekleyin. Skorlar ve saatler yine görünür.";
 "Add an addon" = "Eklenti ekle";
+"Add to Favorites" = "Favorilere ekle";
 "Add to Multiview" = "Multiview’e ekle";
 "Add to library" = "Kütüphaneye ekle";
 "Added to library" = "Kütüphaneye eklendi";
@@ -33,6 +37,7 @@
 "All previous seasons already watched" = "Önceki tüm sezonlar zaten izlenmiş";
 "Also make cards, panels, and containers pure black" = "Kartlar ve paneller için de tamamen siyah arka plan kullan";
 "Amber" = "Kehribar";
+"App license" = "UYGULAMA LİSANSI";
 "Appearance" = "Görünüm";
 "Are you sure you want to delete it?" = "Silmek istediğinizden emin misiniz?";
 "Artist" = "Sanatçı";
@@ -45,6 +50,7 @@
 "Back" = "Geri";
 "Back to live" = "Canlıya dön";
 "Basic Info" = "Temel Bilgiler";
+"Best match" = "EN İYİ EŞLEŞME";
 "Buffering…" = "Arabelleğe alınıyor...";
 "COMING UP" = "YAKLAŞAN";
 "CURRENT" = "AKIM";
@@ -52,6 +58,7 @@
 "Cancel" = "İptal";
 "Captions" = "Altyazılar";
 "Cast with photos, director, and writer from TMDB" = "TMDB'den fotoğraflı aktörler, yönetmen ve yazar";
+"Cast: " = "Oyuncu kadrosu";
 "Catch-up" = "Geri izleme";
 "Change PIN" = "PIN Değiştir";
 "Change your filters or start saving your favorites to see them here" = "Filtrelerinizi değiştirin veya buradakileri görmek için favorilerinizi kaydetmeye başlayın";
@@ -74,10 +81,14 @@
 "Couldn't load this page." = "Bu sayfa yüklenemedi.";
 "Creator" = "Yapımcı";
 "Creator and Cast" = "Oyuncular";
+"Creator: " = "Yapımcı";
+"Creator: ..." = "Yapımcı...";
 "Credits" = "Film Ekibi";
 "Crimson" = "Kızıl";
 "Current PIN" = "Mevcut PIN";
 "Custom" = "Özel";
+"DELETE" = "SIL";
+"DEVICE" = "CIHAZ";
 "DIDN'T START" = "BAŞLAMADI";
 "Debug" = "Hata Ayıklama";
 "Delete" = "Sil";
@@ -88,6 +99,8 @@
 "Device ID (optional)" = "Cihaz kimliği (isteğe bağlı)";
 "Device ID 2 (optional)" = "Cihaz kimliği 2 (isteğe bağlı)";
 "Director" = "Yönetmen";
+"Director: " = "Yönetmen";
+"Director: ..." = "Yönetmen...";
 "Disabled on Home" = "Ana Sayfada Devre Dışı";
 "Disconnect" = "Bağlantıyı Kes";
 "Done" = "Bitti";
@@ -120,6 +133,7 @@
 "Episodes" = "Bölümler";
 "FINAL" = "BİTTİ";
 "Favorites" = "Favoriler";
+"Final" = "BİTTİ";
 "Finding highlights…" = "?nemli anlar aran?yor?";
 "Fit (Original)" = "Sığdır (Orijinal)";
 "Focused Item" = "Odaklanan Öğe";
@@ -132,6 +146,7 @@
 "Group plugin providers by repository" = "Uzantıları depoya göre gruplandır";
 "Guide" = "Rehber";
 "Guide (EPG) link (optional)" = "Kılavuz (EPG) bağlantısı (isteğe bağlı)";
+"HOME" = "ANA SAYFA";
 "Hex color" = "Hex rengi";
 "Hindi" = "Hintçe";
 "History" = "Tarih";
@@ -144,12 +159,14 @@
 "Japanese" = "Japonca";
 "Korean" = "Korece";
 "LIVE" = "CANLI";
+"LIVE TV" = "CANLI TV";
 "Language" = "Dil";
 "Layout" = "Düzen";
 "Library" = "Kütüphane";
 "Licenses & Attribution" = "Lisanslar ve Atıflar";
 "Like" = "Beğen";
 "Liked" = "Beğendim";
+"Liked songs" = "Beğenilen Şarkılar";
 "Link with phone" = "Telefonla bağla";
 "List" = "Liste";
 "Live" = "Canlı";
@@ -163,6 +180,7 @@
 "Logo and backdrop images from TMDB" = "TMDB'den logo ve arka plan resimleri";
 "Lost the connection to this stream. Retry or choose another channel." = "Bu akışla bağlantı kesildi. Tekrar deneyin veya başka bir kanal seçin.";
 "Lyrics" = "Şarkı sözleri";
+"MULTIVIEW" = "MULTIVIEW";
 "Mark as unwatched" = "İzlenmedi olarak işaretle";
 "Mark as watched" = "İzlendi olarak işaretle";
 "Mark previous in this season as watched" = "Bu sezondaki öncekileri izlendi işaretle";
@@ -178,6 +196,7 @@
 "Music" = "Müzik";
 "My Sports" = "Sporlarım";
 "My provider" = "Sağlayıcım";
+"NO" = "Hayır";
 "NOW" = "ŞİMDİ";
 "NOW PLAYING" = "ŞİMDİ ÇALIYOR";
 "Name" = "Ad";
@@ -198,7 +217,9 @@
 "No official highlights for this game yet." = "Bu ma? i?in hen?z resmi ?nemli an yok.";
 "No repositories added yet.\nAdd a repository to get started." = "Henüz depo eklenmedi.\nBaşlamak için bir depo ekleyin.";
 "No results found" = "Sonuç bulunamadı";
+"No results." = "Sonuç yok.";
 "No scoring yet" = "Henüz skor yok";
+"No sources yet." = "Henüz kaynak yok.";
 "No watched episodes in this season" = "Bu sezonda izlenen bölüm yok";
 "Normal" = "Normal";
 "Not signed in" = "Giriş yapılmadı";
@@ -210,16 +231,19 @@
 "OFFICIAL & YOUTUBE" = "RESM? VE YOUTUBE";
 "Ocean" = "Okyanus";
 "Off" = "Kapalı";
+"On " = "Açık";
 "OneTube" = "YouTube";
 "Only enter values supplied by your provider" = "Yalnızca sağlayıcının verdiği değerleri gir";
 "Open" = "Açık";
 "Outro / Ending" = "Jenerik / Kapanış";
 "PIN" = "PIN";
 "PLAYLIST" = "ÇALMA LİSTESİ";
+"PLUGINS" = "UZANTILAR";
 "Parental Controls" = "Ebeveyn denetimi";
 "Parental controls are on" = "Ebeveyn denetimi açık";
 "Password" = "Şifre";
 "Password (optional)" = "Şifre (isteğe bağlı)";
+"Paused" = "DURAKLATILDI";
 "Pick a channel" = "Kanal seç";
 "Pick the accent color used across the app" = "Uygulamanın vurgu rengini değiştirin";
 "Play" = "Oynat";
@@ -248,14 +272,17 @@
 "Recap" = "Özet";
 "Recently played" = "Son çalınanlar";
 "Recently watched" = "Son izlenenler";
+"Reconnecting..." = "Yeniden bağlanıyor...";
 "Reconnecting…" = "Yeniden bağlanıyor…";
 "Refresh" = "Yenile";
 "Refresh Addons" = "Eklentileri Yenile";
+"Refreshing…" = "Yenileniyor…";
 "Remind me" = "Bana hatırlat";
 "Reminder cancelled" = "Hatırlatıcı iptal edildi";
 "Reminder set" = "Hatırlatıcı ayarlandı";
 "Reminders" = "Hatırlatıcılar";
 "Remove download" = "İndirmeyi kaldır";
+"Remove from Favorites" = "Favorilerden çıkar";
 "Remove from library" = "Kütüphaneden kaldır";
 "Remove parental lock" = "Ebeveyn kilidini kaldır";
 "Removed from library" = "Kütüphaneden kaldırıldı";
@@ -305,6 +332,7 @@
 "Signed in as" = "Giriş yapılan hesap";
 "Single" = "Single";
 "Skip" = "Atla";
+"Skip " = "Atla";
 "Skip Credits" = "Jeneriği Atla";
 "Skip Ending" = "Kapanışı Atla";
 "Skip Intro" = "İntroyu Atla";
@@ -321,6 +349,7 @@
 "Specials" = "Özel Bölümler";
 "SponsorBlock" = "SponsorBloğu";
 "Sports" = "Spor";
+"Starting" = "Başlatılıyor";
 "Starting…" = "Başlatılıyor…";
 "Stream music from your own server." = "Kendi sunucunuzdan müzik yayınlayın.";
 "Stream unavailable" = "Akış kullanılamıyor";
@@ -335,6 +364,7 @@
 "The Movie Database (TMDB)" = "The Movie Database (TMDB)";
 "The provider couldn't open this stream. Try again." = "Sağlayıcı bu akışı açamadı. Tekrar deneyin.";
 "The server URL must start with http:// or https://." = "Sunucu URL’si http:// veya https:// ile başlamalıdır.";
+"This Week" = "BU HAFTA";
 "This stream couldn't play. Retry or choose another channel." = "Bu akış oynatılamadı. Tekrar deneyin veya başka bir kanal seçin.";
 "This stream format is unavailable in Multiview" = "Bu akış formatı Çoklu Görünüm'de kullanılamıyor";
 "This stream is unavailable. Try another channel." = "Bu akış kullanılamıyor. Başka bir kanalı deneyin.";
@@ -343,6 +373,7 @@
 "Today" = "Bugün";
 "Tomorrow" = "Yarın";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox API Anahtarı";
 "Torrent" = "Torrent";
 "Trailer" = "Fragman";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Detaylar bölümü için TMDB videolarından fragman adayları";
@@ -351,6 +382,7 @@
 "Turn Off Parental Controls" = "Ebeveyn denetimini kapat";
 "URL or short code" = "URL veya kısa kod";
 "Unknown" = "Bilinmiyor";
+"Unknown Artist" = "Bilinmeyen sanatçı";
 "Unknown Stream" = "Bilinmeyen Yayın";
 "Unlock" = "Kilidi Aç";
 "Untitled" = "İsimsiz";
@@ -366,7 +398,9 @@
 "Username (optional)" = "Kullanıcı adı (isteğe bağlı)";
 "Video" = "Video";
 "Violet" = "Menekşe";
+"WATCH" = "İZLE";
 "WATCH ON YOUR CHANNELS" = "KANALLARINIZDA";
+"WEB" = "Web";
 "Watch" = "İzle";
 "Watched" = "İzlendi";
 "Watching" = "İzleniyor";
@@ -374,6 +408,8 @@
 "WebDAV" = "WebDAV";
 "White" = "Beyaz";
 "Writer" = "Yazar";
+"Writer: " = "Yazar";
+"Writer: ..." = "Yazar...";
 "Wrong PIN, try again" = "Yanlış PIN, tekrar dene";
 "Yes" = "Evet";
 "Yesterday" = "Dün";
@@ -385,3 +421,10 @@
 "sources" = "kaynak";
 "today" = "bugün";
 "yesterday" = "dün";
+"%@ is locked. Enter your PIN" = "%1$@ kilitli. PIN'inizi girin";
+"%@ seconds" = "%1$@ saniye";
+"Failed to add repository: %@" = "Depo eklenemedi: %1$@";
+"Failed to refresh: %@" = "Yenilenemedi: %1$@";
+"On · %@ locked" = "Açık · %1$@ kilitli";
+"PLAYING FROM %@" = "%1$@ KAYNAĞINDAN OYNATMA";
+"Resume from %@" = "%1$@ konumundan devam et";

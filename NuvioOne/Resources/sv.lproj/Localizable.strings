@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED läge";
+"APPEARANCE" = "UTSEENDE";
 "About" = "Om appen";
 "Account" = "Konto";
 "Add" = "Lägg till";
@@ -31,11 +32,15 @@
 "Connecting…" = "Ansluter...";
 "Creator" = "Medverkande";
 "Creator and Cast" = "Skapare och medverkande";
+"Creator: " = "Medverkande";
+"Creator: ..." = "Medverkande...";
 "Credits" = "Medverkande";
 "Debug" = "Debug";
 "Description, genres, and rating from TMDB" = "Beskrivning, genrer och betyg från TMDB";
 "Details" = "Detaljer";
 "Director" = "Regissör";
+"Director: " = "Regissör";
+"Director: ..." = "Regissör...";
 "Disabled on Home" = "Inaktiverad på Hem";
 "Done" = "Klar";
 "Download" = "Nedladdning";
@@ -78,12 +83,15 @@
 "No home catalogs available yet." = "Inga hemkataloger tillgängliga ännu.";
 "No repositories added yet.\nAdd a repository to get started." = "Inga arkiv tillagda ännu.\nLägg till ett arkiv för att komma igång.";
 "No results found" = "Inga resultat hittades";
+"No results." = "Inga resultat.";
 "No watched episodes in this season" = "Inga sedda avsnitt i denna säsong";
 "Nuvio" = "Nuvio";
 "Off" = "Av";
+"On " = "På";
 "OneTube" = "YouTube";
 "Open" = "Öppen";
 "PIN" = "PIN-kod";
+"PLUGINS" = "PLUGINS";
 "Password" = "Lösenord";
 "Pick the accent color used across the app" = "Välj accentfärgen som används i hela appen";
 "Play" = "Spela";
@@ -110,6 +118,7 @@
 "Signed in" = "Inloggad";
 "Signed in as" = "Inloggad som";
 "Skip" = "Hoppa över";
+"Skip " = "Hoppa över";
 "Skip Ending" = "Hoppa över avslutning";
 "Skip Intro" = "Hoppa över intro";
 "Skip Recap" = "Hoppa över sammanfattning";
@@ -134,3 +143,7 @@
 "Use pure black for app backgrounds" = "Använd helt svart som bakgrund i appen";
 "Watched" = "Sedd";
 "Writer" = "Skrivare";
+"Writer: " = "Skrivare";
+"Writer: ..." = "Skrivare...";
+"Failed to add repository: %@" = "Misslyckades att lägga till arkiv: %1$@";
+"Failed to refresh: %@" = "Misslyckades att uppdatera: %1$@";

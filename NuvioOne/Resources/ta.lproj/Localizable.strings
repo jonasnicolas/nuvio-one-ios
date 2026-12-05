@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "அமோலெட் நிலை";
+"APPEARANCE" = "தோற்றம்";
 "About" = "பற்றி";
 "Account" = "அக்கவுண்ட்";
 "Add" = "சேர்";
@@ -15,6 +16,7 @@
 "All previous seasons already watched" = "அனைத்து முந்தைய சீசன்களும் ஏற்கனவே பார்க்கப்பட்டுள்ளன";
 "Also make cards, panels, and containers pure black" = "அட்டைகள், பலகைகள் மற்றும் பெட்டிகளையும் முழுக் கருப்பாக மாற்று";
 "Amber" = "செம்மஞ்சள்";
+"App license" = "செயலி உரிமம்";
 "Appearance" = "தோற்றம்";
 "Auto-play Next Episode" = "அடுத்த எபிசோடை தானாக இயக்கு";
 "Auto-play first source" = "முதல் மூலத்தை தானாக இயக்கு";
@@ -35,12 +37,16 @@
 "Continue Watching" = "தொடர்ந்து பார்க்கவும்";
 "Creator" = "உருவாக்கியவர்";
 "Creator and Cast" = "உருவாக்கியவர் மற்றும் நடிகர்கள்";
+"Creator: " = "உருவாக்கியவர்";
+"Creator: ..." = "உருவாக்கியவர்...";
 "Credits" = "பங்களிப்புகள்";
 "Crimson" = "கருஞ்சிவப்பு";
 "Debug" = "பிழைத்திருத்தம்";
 "Description, genres, and rating from TMDB" = "விளக்கம், வகைகள் மற்றும் மதிப்பீடு டிஎம்டிபியிலிருந்து";
 "Details" = "விவரங்கள்";
 "Director" = "இயக்குனர்";
+"Director: " = "இயக்குனர்";
+"Director: ..." = "இயக்குனர்...";
 "Disabled on Home" = "முகப்பில் முடக்கப்பட்டது";
 "Done" = "முடிந்தது";
 "Download" = "பதிவிறக்கம்";
@@ -94,14 +100,17 @@
 "No home catalogs available yet." = "இன்னும் முகப்பு பட்டியல்கள் எதுவும் கிடைக்கவில்லை.";
 "No repositories added yet.\nAdd a repository to get started." = "இதுவரை களஞ்சியங்கள் எதுவும் சேர்க்கப்படவில்லை.\nதொடங்க ஒரு களஞ்சியம் சேர்க்கவும்.";
 "No results found" = "முடிவுகள் இல்லை";
+"No results." = "முடிவுகள் இல்லை.";
 "No watched episodes in this season" = "இந்த சீசனில் பார்த்த அத்தியாயங்கள் இல்லை";
 "Nuvio" = "நுவியோ";
 "Ocean" = "கடல் நீலம்";
 "Off" = "அணை";
+"On " = "இயக்கம்";
 "OneTube" = "யூடியூப்";
 "Open" = "திறந்த";
 "Outro / Ending" = "முடிவு / நிறைவு";
 "PIN" = "பின்";
+"PLUGINS" = "பிளகின்கள்";
 "Password" = "கடவுச்சொல்";
 "Pick the accent color used across the app" = "செயலி முழுவதும் பயன்படுத்தப்படும் முக்கிய நிறத்தை தேர்ந்தெடுக்கவும்";
 "Play" = "இயக்கு";
@@ -133,6 +142,7 @@
 "Signed in" = "உள்நுழைந்தது";
 "Signed in as" = "உள்நுழைந்தவர்";
 "Skip" = "தவிர்";
+"Skip " = "தவிர்";
 "Skip Ending" = "முடிவை தவிர்";
 "Skip Intro" = "அறிமுகத்தை தாவு";
 "Skip Recap" = "மறுபார்வையை தவிர்";
@@ -167,5 +177,9 @@
 "Watched" = "பார்த்தது";
 "White" = "வெள்ளை";
 "Writer" = "எழுத்தாளர்";
+"Writer: " = "எழுத்தாளர்";
+"Writer: ..." = "எழுத்தாளர்...";
 "source" = "மூலம்";
 "sources" = "மூலங்கள்";
+"Failed to add repository: %@" = "களஞ்சியம் சேர்க்க முடியவில்லை: %1$@";
+"Failed to refresh: %@" = "புதுப்பிக்க முடியவில்லை: %1$@";

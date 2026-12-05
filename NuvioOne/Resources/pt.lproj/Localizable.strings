@@ -1,6 +1,8 @@
 /* Generated from the Android Nuvio One translations. */
 "1 screen" = "1 tela";
 "2 screens" = "2 telas";
+"ALBUM" = "ÁLBUM";
+"ARTIST" = "ARTISTA";
 "Add M3U Playlist" = "Adicionar playlist M3U";
 "Add M3U playlist" = "Adicionar playlist M3U";
 "Add Stalker / Ministra Portal" = "Adicionar portal Stalker / Ministra";
@@ -10,6 +12,7 @@
 "Add a channel" = "Adicionar um canal";
 "Add a playlist in Live TV settings to watch games from here. Scores and times still show." = "Adicione uma playlist nas definições de Live TV para ver jogos aqui. Os resultados e as horas continuam a aparecer.";
 "Add an addon" = "Adicionar um addon";
+"Add to Favorites" = "Adicionar aos favoritos";
 "Add to Multiview" = "Adicionar ao Multiview";
 "Advanced provider settings" = "Configurações avançadas do provedor";
 "Album" = "Álbum";
@@ -20,6 +23,7 @@
 "Artists" = "Artistas";
 "Auto" = "Auto";
 "Back to live" = "Voltar ao direto";
+"Best match" = "MELHOR CORRESPONDÊNCIA";
 "COMING UP" = "A CHEGAR";
 "CURRENT" = "ATUAL";
 "Captions" = "Legendas";
@@ -45,6 +49,7 @@
 "Enter your PIN to turn parental controls off" = "Digite seu PIN para desligar o controle parental";
 "FINAL" = "FINAL";
 "Favorites" = "Favoritos";
+"Final" = "FINAL";
 "Finding highlights…" = "A procurar destaques?";
 "Follow Teams & Leagues" = "Seguir equipas e ligas";
 "Full screen" = "Tela cheia";
@@ -54,8 +59,10 @@
 "Guide (EPG) link (optional)" = "Link do guia (EPG) (opcional)";
 "Info" = "Informações";
 "LIVE" = "EM DIRETO";
+"LIVE TV" = "TV AO VIVO";
 "Like" = "Gostei";
 "Liked" = "Gostei";
+"Liked songs" = "Músicas curtidas";
 "Link with phone" = "Ligar ao telefone";
 "Live" = "Em direto";
 "Live TV" = "TV ao vivo";
@@ -66,6 +73,7 @@
 "Locks groups and categories with names like Adult, XXX or 18+" = "Bloqueia grupos e categorias com nomes como Adult, XXX ou 18+";
 "Lost the connection to this stream. Retry or choose another channel." = "Perdeu a conexão com este stream. Tente novamente ou escolha outro canal.";
 "Lyrics" = "Letras";
+"MULTIVIEW" = "MULTIVIEW";
 "Multiview" = "Multiview";
 "My Sports" = "Os meus desportos";
 "My provider" = "Meu provedor";
@@ -79,6 +87,7 @@
 "No music found" = "Nenhuma música encontrada";
 "No official highlights for this game yet." = "Ainda n?o h? destaques oficiais deste jogo.";
 "No scoring yet" = "Ainda sem resultado";
+"No sources yet." = "Ainda não há fontes.";
 "Not signed in" = "Sessão não iniciada";
 "Nothing from your teams on this day." = "Nada das suas equipas neste dia.";
 "Nothing on right now." = "Nada neste momento.";
@@ -90,6 +99,7 @@
 "Parental Controls" = "Controle parental";
 "Parental controls are on" = "O controle parental está ligado";
 "Password (optional)" = "Senha (opcional)";
+"Paused" = "PAUSADO";
 "Pick a channel" = "Escolher um canal";
 "Play all" = "Reproduzir tudo";
 "Play folder" = "Reproduzir pasta";
@@ -103,12 +113,14 @@
 "Radio" = "Rádio";
 "Recently played" = "Reproduzido recentemente";
 "Recently watched" = "Assistidos recentemente";
+"Reconnecting..." = "A restabelecer ligação...";
 "Reconnecting…" = "A restabelecer ligação…";
 "Remind me" = "Lembrar-me";
 "Reminder cancelled" = "Lembrete cancelado";
 "Reminder set" = "Lembrete definido";
 "Reminders" = "Lembretes";
 "Remove download" = "Remover transferência";
+"Remove from Favorites" = "Remover dos favoritos";
 "Remove parental lock" = "Remover controlo parental";
 "Removes the PIN. Your locked groups are remembered." = "Remove o PIN. Seus grupos bloqueados ficam lembrados.";
 "Repeat" = "Repita";
@@ -138,6 +150,7 @@
 "Signature (optional)" = "Assinatura (opcional)";
 "Single" = "Single";
 "Songs" = "Músicas";
+"Starting" = "A iniciar";
 "Starting…" = "A iniciar…";
 "Stream music from your own server." = "Reproduza música do seu próprio servidor.";
 "Stream unavailable" = "Transmissão indisponível";
@@ -145,15 +158,18 @@
 "System" = "Sistema";
 "The provider couldn't open this stream. Try again." = "O provedor não conseguiu abrir este fluxo. Tente novamente.";
 "The server URL must start with http:// or https://." = "O URL do servidor tem de começar por http:// ou https://.";
+"This Week" = "ESTA SEMANA";
 "This stream couldn't play. Retry or choose another channel." = "Não foi possível reproduzir esta transmissão. Tente novamente ou escolha outro canal.";
 "This stream format is unavailable in Multiview" = "Este formato de stream não está disponível no Multiview";
 "This stream is unavailable. Try another channel." = "Este fluxo não está disponível. Tente outro canal.";
 "Turn Off Parental Controls" = "Desligar o controle parental";
+"Unknown Artist" = "Artista desconhecido";
 "Up next" = "A seguir";
 "Use the portal URL and MAC address supplied by your provider" = "Use a URL do portal e o endereço MAC fornecidos pelo seu provedor";
 "User agent (optional)" = "User agent (opcional)";
 "Username" = "Usuário";
 "Username (optional)" = "Usuário (opcional)";
+"WATCH" = "VER";
 "WATCH ON YOUR CHANNELS" = "NOS SEUS CANAIS";
 "Watch" = "Ver";
 "We'll remind you before it starts" = "Avisamos antes de começar";
@@ -164,3 +180,7 @@
 "optional" = "opcional";
 "today" = "hoje";
 "yesterday" = "ontem";
+"%@ is locked. Enter your PIN" = "%1$@ está bloqueado. Introduza o PIN";
+"%@ seconds" = "%1$@ segundos";
+"On · %@ locked" = "Ligado · %1$@ bloqueados";
+"PLAYING FROM %@" = "REPRODUZINDO DE %1$@";

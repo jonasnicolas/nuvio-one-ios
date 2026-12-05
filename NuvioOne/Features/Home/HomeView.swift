@@ -366,7 +366,7 @@ struct HomeView: View {
     }
 
     private func metaChip(_ text: String) -> some View {
-        Text(text)
+        Text(text.localized)
             .font(NuvioFont.inter(size: 12, weight: .medium))
             .foregroundStyle(NuvioTheme.textPrimary)
             .lineLimit(1)
@@ -631,7 +631,7 @@ struct HomeView: View {
     }
 
     private func railHeader(_ title: String, padding: CGFloat) -> some View {
-        Text(title)
+        Text(title.localized)
             // Row headers are titleMedium SemiBold (ModernHomeRows.kt).
             .nuvioText(NuvioTextStyle(size: 16, weight: .semibold, lineHeight: 24, tracking: 0.15))
             .foregroundStyle(NuvioTheme.textPrimary)

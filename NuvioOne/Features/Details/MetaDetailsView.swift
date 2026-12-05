@@ -213,7 +213,7 @@ struct MetaDetailsView: View {
     }
 
     private func chip(_ text: String) -> some View {
-        Text(text)
+        Text(text.localized)
             .font(NuvioFont.inter(size: 12, weight: .medium))
             .foregroundStyle(NuvioTheme.textPrimary)
             .lineLimit(1)
@@ -264,7 +264,7 @@ struct MetaDetailsView: View {
     }
 
     private func playLabel(_ text: String) -> some View {
-        Label(text, systemImage: "play.fill")
+        Label(text.localized, systemImage: "play.fill")
             .nuvioText(.button)
             .foregroundStyle(NuvioTheme.onAccent)
             .padding(.horizontal, NuvioSpacing.xl)
@@ -610,7 +610,7 @@ extension MetaDetailsView {
     }
 
     fileprivate func sectionTitle(_ text: String) -> some View {
-        Text(text)
+        Text(text.localized)
             .font(NuvioFont.inter(size: 20, weight: .semibold))
             .foregroundStyle(NuvioTheme.textPrimary)
     }
@@ -742,7 +742,7 @@ extension MetaDetailsView {
             HStack(alignment: .firstTextBaseline, spacing: NuvioSpacing.sm) {
                 sectionTitle(title)
                 if let caption {
-                    Text(caption)
+                    Text(caption.localized)
                         .nuvioText(.metadata)
                         .foregroundStyle(NuvioTheme.textTertiary)
                 }

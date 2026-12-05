@@ -297,7 +297,7 @@ struct MultiviewView: View {
         } label: {
             HStack(spacing: 5) {
                 Image(systemName: icon).font(.system(size: 12, weight: .semibold))
-                Text(title).font(NuvioFont.inter(size: 13, weight: .medium))
+                Text(title.localized).font(NuvioFont.inter(size: 13, weight: .medium))
             }
             .foregroundStyle(enabled ? NuvioTheme.textPrimary : NuvioTheme.textTertiary)
             .padding(.horizontal, 11)
@@ -591,7 +591,7 @@ struct MultiviewPaneView: View {
     }
 
     private func tag(_ text: String, background: Color, foreground: Color) -> some View {
-        Text(text)
+        Text(text.localized)
             .font(NuvioFont.inter(size: 10, weight: .heavy))
             .foregroundStyle(foreground)
             .padding(.horizontal, 6)
@@ -603,7 +603,7 @@ struct MultiviewPaneView: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 Image(systemName: icon).font(.system(size: 11, weight: .semibold))
-                Text(title).font(NuvioFont.inter(size: 12, weight: .semibold))
+                Text(title.localized).font(NuvioFont.inter(size: 12, weight: .semibold))
             }
             .foregroundStyle(NuvioTheme.textPrimary)
             .padding(.horizontal, 11)
@@ -862,7 +862,7 @@ struct MultiviewChannelPicker: View {
     }
 
     private func badge(_ text: String) -> some View {
-        Text(text)
+        Text(text.localized)
             .font(NuvioFont.inter(size: 10, weight: .heavy))
             .foregroundStyle(NuvioTheme.textPrimary)
             .padding(.horizontal, 6)

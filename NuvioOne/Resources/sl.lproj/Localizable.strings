@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Način AMOLED";
+"APPEARANCE" = "VIDEZ";
 "About" = "O aplikaciji";
 "Account" = "Račun";
 "Add" = "Dodaj";
@@ -15,6 +16,7 @@
 "All previous seasons already watched" = "Vse prejšnje sezone so že ogledane";
 "Also make cards, panels, and containers pure black" = "Naredi tudi kartice, plošče in vsebnike čisto črne";
 "Amber" = "Jantarna";
+"App license" = "LICENCA APLIKACIJE";
 "Appearance" = "Videz";
 "Auto-play Next Episode" = "Samodejno predvajaj naslednjo epizodo";
 "Auto-play first source" = "Samodejno predvajaj prvi vir";
@@ -35,12 +37,16 @@
 "Continue Watching" = "Nadaljuj z ogledom";
 "Creator" = "Ustvarjalec";
 "Creator and Cast" = "Ustvarjalci in zasedba";
+"Creator: " = "Ustvarjalec";
+"Creator: ..." = "Ustvarjalec...";
 "Credits" = "Zasedba";
 "Crimson" = "Škrlatna";
 "Debug" = "Odpravljanje napak";
 "Description, genres, and rating from TMDB" = "Opis, žanri in ocena iz TMDB";
 "Details" = "Podrobnosti";
 "Director" = "Režiser";
+"Director: " = "Režiser";
+"Director: ..." = "Režiser...";
 "Disabled on Home" = "Onemogočeno na domačem zaslonu";
 "Done" = "Končano";
 "Download" = "Prenos";
@@ -93,14 +99,17 @@
 "No home catalogs available yet." = "Domači katalogi še niso na voljo.";
 "No repositories added yet.\nAdd a repository to get started." = "Ni še dodanih repozitorijev.\nDodajte repozitorij za začetek.";
 "No results found" = "Ni najdenih rezultatov";
+"No results." = "Ni rezultatov.";
 "No watched episodes in this season" = "V tej sezoni ni ogledanih epizod";
 "Nuvio" = "Nuvio";
 "Ocean" = "Oceanska";
 "Off" = "Izklopljeno";
+"On " = "Vklopljeno";
 "OneTube" = "YouTube";
 "Open" = "Razširjeno";
 "Outro / Ending" = "Odjava / Odjavna špica";
 "PIN" = "PIN";
+"PLUGINS" = "VTIČNIKI";
 "Password" = "Geslo";
 "Pick the accent color used across the app" = "Izberite poudarjeno barvo, ki se uporablja v celotni aplikaciji";
 "Play" = "Predvajaj";
@@ -132,6 +141,7 @@
 "Signed in" = "Prijavljeni";
 "Signed in as" = "Prijavljeni kot";
 "Skip" = "Preskoči";
+"Skip " = "Preskoči";
 "Skip Ending" = "Preskoči konec";
 "Skip Intro" = "Preskoči uvod";
 "Skip Recap" = "Preskoči obnovo";
@@ -166,5 +176,9 @@
 "Watched" = "Ogledano";
 "White" = "Bela";
 "Writer" = "Scenarist";
+"Writer: " = "Scenarist";
+"Writer: ..." = "Scenarist...";
 "source" = "vir";
 "sources" = "viri";
+"Failed to add repository: %@" = "Dodajanje repozitorija ni uspelo: %1$@";
+"Failed to refresh: %@" = "Osveževanje ni uspelo: %1$@";

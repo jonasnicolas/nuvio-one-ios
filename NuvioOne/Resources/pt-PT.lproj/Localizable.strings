@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Modo AMOLED";
+"APPEARANCE" = "ASPETO";
 "About" = "Acerca de";
 "Account" = "Conta";
 "Active" = "Ativo";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Todas as temporadas anteriores já foram vistas";
 "Also make cards, panels, and containers pure black" = "Tornar também os cartões, painéis e contentores preto puro";
 "Amber" = "Âmbar";
+"App license" = "LICENÇA DA APLICAÇÃO";
 "Appearance" = "Aspeto";
 "Are you sure you want to delete it?" = "Tens a certeza de que queres eliminá-la?";
 "Artwork" = "Imagem";
@@ -28,6 +30,7 @@
 "Cached" = "Em cache";
 "Cancel" = "Cancelar";
 "Cast with photos, director, and writer from TMDB" = "Elenco com fotografias, realizador e argumentista do TMDB";
+"Cast: " = "Elenco";
 "Change PIN" = "Alterar PIN";
 "Change your filters or start saving your favorites to see them here" = "Altera os teus filtros ou começa a guardar os teus favoritos para os veres aqui";
 "Channels" = "Canais";
@@ -45,15 +48,21 @@
 "Continue Watching" = "Continuar a ver";
 "Creator" = "Criação";
 "Creator and Cast" = "Criação e elenco";
+"Creator: " = "Criação";
+"Creator: ..." = "Criação...";
 "Credits" = "Créditos";
 "Crimson" = "Carmesim";
 "Custom" = "Personalizado";
+"DELETE" = "APAGAR";
+"DEVICE" = "DISPOSITIVO";
 "Debug" = "Depuração";
 "Delete" = "Apagar";
 "Description, genres, and rating from TMDB" = "Descrição, géneros e classificação do TMDB";
 "Details" = "Detalhes";
 "Device" = "Dispositivo";
 "Director" = "Realização";
+"Director: " = "Realização";
+"Director: ..." = "Realização...";
 "Disabled on Home" = "Desativado no Início";
 "Disconnect" = "Desligar";
 "Done" = "Concluído";
@@ -77,6 +86,7 @@
 "Follow addons order" = "Seguir a ordem das extensões";
 "Gaming" = "Jogos";
 "Group plugin providers by repository" = "Agrupar fornecedores de plugins por repositório";
+"HOME" = "INÍCIO";
 "Hex color" = "Cor hex";
 "Hindi" = "Hindi";
 "History" = "História";
@@ -106,6 +116,7 @@
 "More like this" = "Semelhantes";
 "Movie" = "Filme";
 "Music" = "Música";
+"NO" = "Não";
 "Name" = "Nome";
 "Network" = "Canal";
 "Networks" = "Canais";
@@ -117,15 +128,18 @@
 "No items to display" = "Nenhum item para apresentar";
 "No repositories added yet.\nAdd a repository to get started." = "Ainda nenhum repositório adicionado.\nAdiciona um repositório para começar.";
 "No results found" = "Nenhum resultado encontrado";
+"No results." = "Sem resultados.";
 "No watched episodes in this season" = "Nenhum episódio visto nesta temporada";
 "Normal" = "Normal";
 "Nuvio" = "Nuvio";
 "Ocean" = "Oceano";
 "Off" = "Desativado";
+"On " = "Ativado";
 "OneTube" = "YouTube";
 "Open" = "Aberta";
 "Outro / Ending" = "Encerramento / Final";
 "PIN" = "PIN";
+"PLUGINS" = "PLUGINS";
 "Password" = "Palavra-passe";
 "Pick the accent color used across the app" = "Escolhe a cor de destaque usada em toda a aplicação";
 "Play" = "Reproduzir";
@@ -144,6 +158,7 @@
 "Recap" = "Resumo";
 "Refresh" = "Atualizar";
 "Refresh Addons" = "Atualizar extensões";
+"Refreshing…" = "A atualizar…";
 "Remove from library" = "Remover da biblioteca";
 "Removed from library" = "Removido da biblioteca";
 "Reorder Home Catalogs" = "Reordenar catálogos do Início";
@@ -164,6 +179,7 @@
 "Signed in" = "Com sessão iniciada";
 "Signed in as" = "Com sessão iniciada como";
 "Skip" = "Saltar";
+"Skip " = "Saltar";
 "Skip Credits" = "Ignorar créditos";
 "Skip Ending" = "Saltar créditos";
 "Skip Intro" = "Ignorar introdução";
@@ -188,6 +204,7 @@
 "Today" = "Hoje";
 "Tomorrow" = "Amanhã";
 "TorBox" = "TorBox";
+"TorBox API key" = "Chave da API Torbox";
 "Torrent" = "Torrent";
 "Trailer" = "Trailer";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Candidatos a trailer a partir dos vídeos do TMDB para a secção de trailers nos detalhes";
@@ -204,12 +221,18 @@
 "Use pure black for app backgrounds" = "Usar preto puro nos fundos da aplicação";
 "Video" = "Vídeo";
 "Violet" = "Violeta";
+"WEB" = "Web";
 "Watched" = "Visto";
 "Watching" = "A ver";
 "White" = "Branco";
 "Writer" = "Argumento";
+"Writer: " = "Argumento";
+"Writer: ..." = "Argumento...";
 "Yes" = "Sim";
 "Your custom color" = "A tua cor personalizada";
 "rating" = "classificação";
 "source" = "fonte";
 "sources" = "fontes";
+"Failed to add repository: %@" = "Falha ao adicionar o repositório: %1$@";
+"Failed to refresh: %@" = "Falha ao atualizar: %1$@";
+"Resume from %@" = "Retomar a partir de %1$@";

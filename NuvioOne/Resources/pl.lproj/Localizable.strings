@@ -1,7 +1,10 @@
 /* Generated from the Android Nuvio One translations. */
 "1 screen" = "1 ekran";
 "2 screens" = "2 ekrany";
+"ALBUM" = "ALBUM";
 "AMOLED Mode" = "Tryb AMOLED";
+"APPEARANCE" = "WYGLĄD";
+"ARTIST" = "WYKONAWCA";
 "About" = "O aplikacji";
 "Account" = "Konto";
 "Active" = "Aktywny";
@@ -15,6 +18,7 @@
 "Add a channel" = "Dodaj kanał";
 "Add a playlist in Live TV settings to watch games from here. Scores and times still show." = "Dodaj playlistę w ustawieniach Live TV, aby oglądać mecze tutaj. Wyniki i godziny nadal będą widoczne.";
 "Add an addon" = "Dodaj addon";
+"Add to Favorites" = "Dodaj do ulubionych";
 "Add to Multiview" = "Dodaj do Multiview";
 "Add to library" = "Dodaj do biblioteki";
 "Added to library" = "Dodano do biblioteki";
@@ -33,6 +37,7 @@
 "All previous seasons already watched" = "Wszystkie poprzednie sezony już obejrzane";
 "Also make cards, panels, and containers pure black" = "Karty, panele i kontenery również będą czysto czarne";
 "Amber" = "Bursztyn";
+"App license" = "LICENCJA APLIKACJI";
 "Appearance" = "Wygląd";
 "Are you sure you want to delete it?" = "Czy na pewno chcesz go usunąć?";
 "Artist" = "Wykonawca";
@@ -45,6 +50,7 @@
 "Back" = "Wstecz";
 "Back to live" = "Wróć do transmisji";
 "Basic Info" = "Podstawowe informacje";
+"Best match" = "NAJLEPSZE DOPASOWANIE";
 "Buffering…" = "Buforowanie…";
 "COMING UP" = "NADCHODZĄCE";
 "CURRENT" = "AKTUALNY";
@@ -52,6 +58,7 @@
 "Cancel" = "Anuluj";
 "Captions" = "Napisy";
 "Cast with photos, director, and writer from TMDB" = "Obsada ze zdjęciami, reżyser i scenarzysta z TMDB";
+"Cast: " = "Obsada";
 "Catch-up" = "Archiwum";
 "Change PIN" = "Zmień PIN";
 "Change your filters or start saving your favorites to see them here" = "Zmień filtry lub zacznij zapisywać ulubione, aby zobaczyć je tutaj";
@@ -74,10 +81,14 @@
 "Couldn't load this page." = "Nie udało się wczytać tej strony.";
 "Creator" = "Twórca";
 "Creator and Cast" = "Twórcy i obsada";
+"Creator: " = "Twórca";
+"Creator: ..." = "Twórca...";
 "Credits" = "Obsada";
 "Crimson" = "Karmazyn";
 "Current PIN" = "Obecny PIN";
 "Custom" = "Własny";
+"DELETE" = "USUŃ";
+"DEVICE" = "URZĄDZENIE";
 "DIDN'T START" = "NIE ROZPOCZĘTO";
 "Debug" = "Debug";
 "Delete" = "Usuń";
@@ -88,6 +99,8 @@
 "Device ID (optional)" = "ID urządzenia (opcjonalnie)";
 "Device ID 2 (optional)" = "ID urządzenia 2 (opcjonalnie)";
 "Director" = "Reżyser";
+"Director: " = "Reżyser";
+"Director: ..." = "Reżyser...";
 "Disabled on Home" = "Wyłączony na ekranie głównym";
 "Disconnect" = "Rozłącz";
 "Done" = "Gotowe";
@@ -120,6 +133,7 @@
 "Episodes" = "Odcinki";
 "FINAL" = "KONIEC";
 "Favorites" = "Ulubione";
+"Final" = "KONIEC";
 "Finding highlights…" = "Szukanie skr?t?w?";
 "Fit (Original)" = "Dopasuj (oryginalny)";
 "Focused Item" = "Wybrany element";
@@ -133,6 +147,7 @@
 "Group plugin providers by repository" = "Grupuj dostawców wtyczek wg repozytorium";
 "Guide" = "Przewodnik";
 "Guide (EPG) link (optional)" = "Link do przewodnika (EPG) (opcjonalnie)";
+"HOME" = "STRONA GŁÓWNA";
 "Hex color" = "Kolor hex";
 "Hindi" = "Hindi";
 "History" = "Historyczny";
@@ -145,12 +160,14 @@
 "Japanese" = "Japoński";
 "Korean" = "Koreański";
 "LIVE" = "NA ŻYWO";
+"LIVE TV" = "TELEWIZJA NA ŻYWO";
 "Language" = "Język";
 "Layout" = "Układ";
 "Library" = "Biblioteka";
 "Licenses & Attribution" = "Licencje i atrybucje";
 "Like" = "Lubię to";
 "Liked" = "Lubię to";
+"Liked songs" = "Lubione utwory";
 "Link with phone" = "Połącz z telefonem";
 "List" = "Lista";
 "Live" = "Na żywo";
@@ -164,6 +181,7 @@
 "Logo and backdrop images from TMDB" = "Logo i obrazy tła z TMDB";
 "Lost the connection to this stream. Retry or choose another channel." = "Utracono połączenie z tym strumieniem. Spróbuj ponownie lub wybierz inny kanał.";
 "Lyrics" = "Tekst";
+"MULTIVIEW" = "MULTIVIEW";
 "Mark as unwatched" = "Oznacz jako nieobejrzane";
 "Mark as watched" = "Oznacz jako obejrzane";
 "Mark previous in this season as watched" = "Oznacz poprzednie w tym sezonie jako obejrzane";
@@ -179,6 +197,7 @@
 "Music" = "Muzyczny";
 "My Sports" = "Moje sporty";
 "My provider" = "Mój dostawca";
+"NO" = "Nie";
 "NOW" = "TERAZ";
 "NOW PLAYING" = "TERAZ ODTWARZANE";
 "Name" = "Nazwa";
@@ -199,7 +218,9 @@
 "No official highlights for this game yet." = "Brak oficjalnych skr?t?w tego meczu.";
 "No repositories added yet.\nAdd a repository to get started." = "Nie dodano zadnych repozytoriow.\nDodaj repozytorium, aby zaczac.";
 "No results found" = "Nie znaleziono wyników";
+"No results." = "Brak wyników.";
 "No scoring yet" = "Brak punktów";
+"No sources yet." = "Brak źródeł.";
 "No watched episodes in this season" = "Brak obejrzanych odcinków w tym sezonie";
 "Normal" = "Normalne";
 "Not signed in" = "Nie zalogowano";
@@ -211,16 +232,19 @@
 "OFFICIAL & YOUTUBE" = "OFICJALNE I YOUTUBE";
 "Ocean" = "Ocean";
 "Off" = "Wyłączone";
+"On " = "Wł";
 "OneTube" = "YouTube";
 "Only enter values supplied by your provider" = "Wpisuj tylko wartości otrzymane od dostawcy";
 "Open" = "Otwarte";
 "Outro / Ending" = "Outro / Ending";
 "PIN" = "PIN";
 "PLAYLIST" = "LISTA ODTWARZANIA";
+"PLUGINS" = "WTYCZKI";
 "Parental Controls" = "Kontrola rodzicielska";
 "Parental controls are on" = "Kontrola rodzicielska jest włączona";
 "Password" = "Hasło";
 "Password (optional)" = "Hasło (opcjonalnie)";
+"Paused" = "„WSTRZYMANO”";
 "Pick a channel" = "Wybierz kanał";
 "Pick the accent color used across the app" = "Wybierz kolor akcentu używany w aplikacji";
 "Play" = "Odtwórz";
@@ -249,14 +273,17 @@
 "Recap" = "Podsumowanie";
 "Recently played" = "Ostatnio odtwarzane";
 "Recently watched" = "Ostatnio oglądane";
+"Reconnecting..." = "Ponowne łączenie...";
 "Reconnecting…" = "Ponowne łączenie…";
 "Refresh" = "Odśwież";
 "Refresh Addons" = "Odśwież dodatki";
+"Refreshing…" = "Odświeżanie…";
 "Remind me" = "Przypomnij mi";
 "Reminder cancelled" = "Przypomnienie anulowane";
 "Reminder set" = "Przypomnienie ustawione";
 "Reminders" = "Przypomnienia";
 "Remove download" = "Usuń pobieranie";
+"Remove from Favorites" = "Usuń z ulubionych";
 "Remove from library" = "Usuń z biblioteki";
 "Remove parental lock" = "Usuń blokadę rodzicielską";
 "Removed from library" = "Usunięto z biblioteki";
@@ -306,6 +333,7 @@
 "Signed in as" = "Zalogowano jako";
 "Single" = "Singiel";
 "Skip" = "Pomiń";
+"Skip " = "Pomiń";
 "Skip Credits" = "Pomiń napisy końcowe";
 "Skip Ending" = "Pomiń zakończenie";
 "Skip Intro" = "Pomiń intro";
@@ -322,6 +350,7 @@
 "Specials" = "Specjalne";
 "SponsorBlock" = "Blokada sponsora";
 "Sports" = "Sport";
+"Starting" = "Uruchamianie";
 "Starting…" = "Uruchamianie…";
 "Stream music from your own server." = "Streamuj muzykę z własnego serwera.";
 "Stream unavailable" = "Strumień niedostępny";
@@ -336,6 +365,7 @@
 "The Movie Database (TMDB)" = "The Movie Database (TMDB)";
 "The provider couldn't open this stream. Try again." = "Dostawca nie mógł otworzyć tego strumienia. Spróbuj ponownie.";
 "The server URL must start with http:// or https://." = "Adres URL serwera musi zaczynać się od http:// lub https://.";
+"This Week" = "W TYM TYGODNIU";
 "This stream couldn't play. Retry or choose another channel." = "Nie udało się odtworzyć tego strumienia. Spróbuj ponownie lub wybierz inny kanał.";
 "This stream format is unavailable in Multiview" = "Ten format strumienia jest niedostępny w trybie Multiview";
 "This stream is unavailable. Try another channel." = "Ten strumień jest niedostępny. Spróbuj innego kanału.";
@@ -344,6 +374,7 @@
 "Today" = "Dzisiaj";
 "Tomorrow" = "Jutro";
 "TorBox" = "TorBox";
+"TorBox API key" = "Klucz API Torbox";
 "Torrent" = "Torrent";
 "Trailer" = "Zwiastun";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Kandydaci na zwiastuny z filmów TMDB dla sekcji zwiastunów";
@@ -352,6 +383,7 @@
 "Turn Off Parental Controls" = "Wyłącz kontrolę rodzicielską";
 "URL or short code" = "URL lub krótki kod";
 "Unknown" = "Nieznany";
+"Unknown Artist" = "Nieznany artysta";
 "Unknown Stream" = "Nieznany stream";
 "Unlock" = "Odblokuj";
 "Untitled" = "Bez tytułu";
@@ -367,7 +399,9 @@
 "Username (optional)" = "Nazwa użytkownika (opcjonalnie)";
 "Video" = "Wideo";
 "Violet" = "Fiolet";
+"WATCH" = "OGLĄDAJ";
 "WATCH ON YOUR CHANNELS" = "NA TWOICH KANAŁACH";
+"WEB" = "Web";
 "Watch" = "Oglądaj";
 "Watched" = "Obejrzane";
 "Watching" = "Oglądane";
@@ -375,6 +409,8 @@
 "WebDAV" = "WebDAV";
 "White" = "Biel";
 "Writer" = "Scenarzysta";
+"Writer: " = "Scenarzysta";
+"Writer: ..." = "Scenarzysta...";
 "Wrong PIN, try again" = "Nieprawidłowy PIN, spróbuj ponownie";
 "Yes" = "Tak";
 "Yesterday" = "Wczoraj";
@@ -386,3 +422,10 @@
 "sources" = "źródeł";
 "today" = "dzisiaj";
 "yesterday" = "wczoraj";
+"%@ is locked. Enter your PIN" = "%1$@ jest zablokowany. Wpisz PIN";
+"%@ seconds" = "%1$@ s";
+"Failed to add repository: %@" = "Nie udało się dodać repozytorium: %1$@";
+"Failed to refresh: %@" = "Nie udało się odświeżyć: %1$@";
+"On · %@ locked" = "Wł. · zablokowane: %1$@";
+"PLAYING FROM %@" = "ODTWARZANIE Z %1$@";
+"Resume from %@" = "Wznów od %1$@";

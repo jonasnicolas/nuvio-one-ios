@@ -1054,7 +1054,7 @@ struct StreamPlayerView: View {
                 Text(stream.title)
                     .font(NuvioFont.inter(size: 18, weight: .semibold))
                     .foregroundStyle(.white)
-                Text(message)
+                Text(message.localized)
                     .font(NuvioFont.inter(size: 14))
                     .foregroundStyle(NuvioTheme.textSecondary)
                     .multilineTextAlignment(.center)
@@ -1251,7 +1251,7 @@ struct StreamPlayerView: View {
 
     @ViewBuilder
     private func menuRow(_ title: String, checked: Bool) -> some View {
-        if checked { Label(title, systemImage: "checkmark") } else { Text(title) }
+        if checked { Label(title.localized, systemImage: "checkmark") } else { Text(title.localized) }
     }
 
     private func icon(_ name: String) -> some View {

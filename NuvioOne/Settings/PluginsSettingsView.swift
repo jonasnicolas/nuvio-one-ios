@@ -29,7 +29,7 @@ struct PluginsSettingsView: View {
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                 Button(working ? "Adding…" : "Add") { Task { await add() } }
                     .disabled(working || input.trimmingCharacters(in: .whitespaces).isEmpty)
-                if let message { Text(message).foregroundStyle(NuvioTheme.textSecondary) }
+                if let message { Text(message.localized).foregroundStyle(NuvioTheme.textSecondary) }
             } header: {
                 Text("Add Repository")
             } footer: {
@@ -123,8 +123,8 @@ struct PluginsSettingsView: View {
 
     private func label(_ title: String, _ subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            Text(subtitle).font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
+            Text(title.localized)
+            Text(subtitle.localized).font(.footnote).foregroundStyle(NuvioTheme.textSecondary)
         }
     }
 

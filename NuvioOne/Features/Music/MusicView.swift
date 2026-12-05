@@ -398,7 +398,7 @@ struct MusicPageView: View {
                 Text(page?.title ?? item.title)
                     .font(Aurora.font(30, .bold)).foregroundStyle(Aurora.text).lineLimit(2)
                 if let subtitle = page?.subtitle ?? item.subtitle {
-                    Text(subtitle).font(Aurora.font(13)).foregroundStyle(Aurora.textSecondary).lineLimit(2)
+                    Text(subtitle.localized).font(Aurora.font(13)).foregroundStyle(Aurora.textSecondary).lineLimit(2)
                 }
                 if let tracks = page?.tracks, !tracks.isEmpty {
                     HStack(spacing: 10) {
@@ -419,7 +419,7 @@ struct MusicPageView: View {
 
     private func pill(_ title: String, _ icon: String, filled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
+            Label(title.localized, systemImage: icon)
                 .font(Aurora.font(14, .semibold))
                 .foregroundStyle(filled ? Aurora.background : Aurora.text)
                 .padding(.horizontal, 18)
@@ -448,7 +448,7 @@ struct MusicLibraryView: View {
     @ViewBuilder
     private func section(_ title: String, _ items: [MusicItem]) -> some View {
         HStack {
-            Text(title).font(Aurora.font(18, .bold)).foregroundStyle(Aurora.text)
+            Text(title.localized).font(Aurora.font(18, .bold)).foregroundStyle(Aurora.text)
             Spacer()
             if !items.isEmpty {
                 Button("Play all") { MusicPlayer.shared.play(items, from: title) }
@@ -692,7 +692,7 @@ struct NowPlayingView: View {
 
     private func chip(_ title: String, _ icon: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: icon)
+            Label(title.localized, systemImage: icon)
                 .font(Aurora.font(12, .semibold))
                 .foregroundStyle(on ? Aurora.background : Aurora.text)
                 .padding(.horizontal, 12)

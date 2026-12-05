@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED-tilstand";
+"APPEARANCE" = "UDSEENDE";
 "About" = "Om";
 "Account" = "Konto";
 "Active" = "Aktiv";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Alle tidligere sæsoner er allerede set";
 "Also make cards, panels, and containers pure black" = "Gør også kort, paneler og containere rent sorte";
 "Amber" = "Amber";
+"App license" = "APP-LICENS";
 "Appearance" = "Udseende";
 "Auto-play Next Episode" = "Afspil næste episode automatisk";
 "Auto-play first source" = "Afspil første kilde automatisk";
@@ -36,13 +38,18 @@
 "Continue Watching" = "Fortsæt med at se";
 "Creator" = "Skaber";
 "Creator and Cast" = "Skabere og medvirkende";
+"Creator: " = "Skaber";
+"Creator: ..." = "Skaber...";
 "Credits" = "Credits";
 "Crimson" = "Crimson";
+"DEVICE" = "ENHED";
 "Debug" = "Debug";
 "Description, genres, and rating from TMDB" = "Beskrivelse, genrer og bedømmelse fra TMDB";
 "Details" = "Detaljer";
 "Device" = "Enhed";
 "Director" = "Instruktør";
+"Director: " = "Instruktør";
+"Director: ..." = "Instruktør...";
 "Disabled on Home" = "Deaktiveret på Hjem";
 "Disconnect" = "Afbryd";
 "Done" = "Udført";
@@ -98,14 +105,17 @@
 "No home catalogs available yet." = "Ingen hjem-kataloger tilgængelige endnu.";
 "No repositories added yet.\nAdd a repository to get started." = "Ingen repositories tilføjet endnu.\nTilføj et repository for at komme i gang.";
 "No results found" = "Ingen resultater fundet";
+"No results." = "Ingen resultater.";
 "No watched episodes in this season" = "Ingen sete episoder i denne sæson";
 "Nuvio" = "Nuvio";
 "Ocean" = "Ocean";
 "Off" = "Fra";
+"On " = "Til";
 "OneTube" = "YouTube";
 "Open" = "Åben";
 "Outro / Ending" = "Outro / Afslutning";
 "PIN" = "PIN-kode";
+"PLUGINS" = "PLUGINS";
 "Password" = "Adgangskode";
 "Pick the accent color used across the app" = "Vælg accentfarven der bruges i hele appen";
 "Play" = "Afspil";
@@ -137,6 +147,7 @@
 "Signed in" = "Logget ind";
 "Signed in as" = "Logget ind som";
 "Skip" = "Spring over";
+"Skip " = "Spring over";
 "Skip Ending" = "Spring slutning over";
 "Skip Intro" = "Spring intro over";
 "Skip Recap" = "Spring resumé over";
@@ -158,6 +169,7 @@
 "Today" = "I dag";
 "Tomorrow" = "I morgen";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox API-nøgle";
 "Torrent" = "Torrent";
 "Trailer" = "Trailer";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Trailerkandidater fra TMDB-videoer til detaljesidernes trailersektionen";
@@ -172,8 +184,13 @@
 "Use pure black for app backgrounds" = "Brug rent sort til app-baggrunde";
 "Video" = "Video";
 "Violet" = "Violet";
+"WEB" = "Web";
 "Watched" = "Set";
 "White" = "Hvid";
 "Writer" = "Forfatter";
+"Writer: " = "Forfatter";
+"Writer: ..." = "Forfatter...";
 "source" = "kilde";
 "sources" = "kilder";
+"Failed to add repository: %@" = "Kunne ikke tilføje repository: %1$@";
+"Failed to refresh: %@" = "Opdatering mislykkedes: %1$@";

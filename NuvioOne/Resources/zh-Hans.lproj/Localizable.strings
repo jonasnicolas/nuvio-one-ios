@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED 模式";
+"APPEARANCE" = "外观";
 "About" = "关于";
 "Account" = "账户";
 "Active" = "启用";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "前几季均已观看";
 "Also make cards, panels, and containers pure black" = "同时让卡片、面板和容器使用纯黑色";
 "Amber" = "琥珀";
+"App license" = "应用许可";
 "Appearance" = "外观";
 "Are you sure you want to delete it?" = "您确定要删除它吗？";
 "Artwork" = "美术图";
@@ -28,6 +30,7 @@
 "Cached" = "已缓存";
 "Cancel" = "取消";
 "Cast with photos, director, and writer from TMDB" = "来自 TMDB 的演员 (含照片)、导演和编剧";
+"Cast: " = "演员";
 "Change PIN" = "更改 PIN";
 "Channels" = "声道";
 "Checking…" = "检查中…";
@@ -42,15 +45,21 @@
 "Continue Watching" = "继续观看";
 "Creator" = "创作者";
 "Creator and Cast" = "创作者与演员";
+"Creator: " = "创作者";
+"Creator: ..." = "创作者...";
 "Credits" = "演职人员";
 "Crimson" = "深红";
 "Custom" = "自定义";
+"DELETE" = "删除";
+"DEVICE" = "设备";
 "Debug" = "调试";
 "Delete" = "删除";
 "Description, genres, and rating from TMDB" = "来自 TMDB 的描述、类型和评分";
 "Details" = "详细信息";
 "Device" = "设备";
 "Director" = "导演";
+"Director: " = "导演";
+"Director: ..." = "导演...";
 "Disabled on Home" = "已在首页禁用";
 "Disconnect" = "断开连接";
 "Done" = "完成";
@@ -99,6 +108,7 @@
 "More like this" = "更多类似内容";
 "Movie" = "电影";
 "Music" = "音乐";
+"NO" = "否";
 "Name" = "名称";
 "Network" = "频道";
 "Networks" = "频道";
@@ -109,15 +119,18 @@
 "No home catalogs available yet." = "暂无可用的首页目录。";
 "No repositories added yet.\nAdd a repository to get started." = "尚未添加仓库。\n添加仓库以开始使用。";
 "No results found" = "找不到结果";
+"No results." = "无结果.";
 "No watched episodes in this season" = "本季没有已观看的剧集";
 "Normal" = "普通";
 "Nuvio" = "Nuvio";
 "Ocean" = "海洋蓝";
 "Off" = "关闭";
+"On " = "开启";
 "OneTube" = "YouTube";
 "Open" = "开启";
 "Outro / Ending" = "片尾／结尾";
 "PIN" = "PIN";
+"PLUGINS" = "插件";
 "Password" = "密码";
 "Pick the accent color used across the app" = "选择应用的主强调色";
 "Play" = "播放";
@@ -134,6 +147,7 @@
 "Recap" = "前情提要";
 "Refresh" = "刷新";
 "Refresh Addons" = "刷新扩展";
+"Refreshing…" = "刷新中…";
 "Remove from library" = "从媒体库移除";
 "Removed from library" = "已从媒体库移除";
 "Reorder Home Catalogs" = "重新排序首页目录";
@@ -152,6 +166,7 @@
 "Signed in" = "已登录";
 "Signed in as" = "已登录为";
 "Skip" = "跳过";
+"Skip " = "跳过";
 "Skip Credits" = "跳过片尾字幕";
 "Skip Ending" = "跳过片尾";
 "Skip Intro" = "跳过片头";
@@ -175,6 +190,7 @@
 "Today" = "今天";
 "Tomorrow" = "明天";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox API 密钥";
 "Torrent" = "Torrent";
 "Trailer" = "预告片";
 "Trailer candidates from TMDB videos for the detail trailer section" = "来自 TMDB 视频的预告片候选，用于详情预告片区";
@@ -189,12 +205,17 @@
 "Use pure black for app backgrounds" = "应用背景使用纯黑色";
 "Video" = "视频";
 "Violet" = "紫罗兰";
+"WEB" = "网页";
 "Watched" = "已观看";
 "Watching" = "观看中";
 "White" = "白色";
 "Writer" = "编剧";
+"Writer: " = "编剧";
+"Writer: ..." = "编剧...";
 "Yes" = "是";
 "Your custom color" = "您的自定义颜色";
 "rating" = "评分";
 "source" = "来源";
 "sources" = "来源";
+"Failed to add repository: %@" = "添加仓库失败：%1$@";
+"Failed to refresh: %@" = "刷新失败：%1$@";

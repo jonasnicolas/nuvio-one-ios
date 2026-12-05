@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED način";
+"APPEARANCE" = "IZGLED";
 "About" = "O aplikaciji";
 "Account" = "Račun";
 "Active" = "Aktivno";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Sve prethodne sezone su već pogledane";
 "Also make cards, panels, and containers pure black" = "Također oboji kartice, ploče i spremnike u čisto crnu";
 "Amber" = "Jantarna";
+"App license" = "LICENCA APLIKACIJE";
 "Appearance" = "Izgled";
 "Are you sure you want to delete it?" = "Želiš li izbrisati ovaj dodatak??";
 "Artwork" = "Grafika";
@@ -28,6 +30,7 @@
 "Cached" = "Predmemorirano";
 "Cancel" = "Odustani";
 "Cast with photos, director, and writer from TMDB" = "Glumci s fotografijama, redatelj i scenarist s TMDB-a";
+"Cast: " = "Glumci";
 "Change PIN" = "Promijeni PIN";
 "Channels" = "Kanali";
 "Checking…" = "Provjera…";
@@ -42,15 +45,21 @@
 "Continue Watching" = "Nastavi gledati";
 "Creator" = "Autor";
 "Creator and Cast" = "Autor i glumci";
+"Creator: " = "Autor";
+"Creator: ..." = "Autor...";
 "Credits" = "Zasluge";
 "Crimson" = "Grimizna";
 "Custom" = "Prilagođena";
+"DELETE" = "IZBRIŠI";
+"DEVICE" = "UREĐAJ";
 "Debug" = "Otklanjanje grešaka";
 "Delete" = "Izbriši";
 "Description, genres, and rating from TMDB" = "Opis, žanrovi i ocjena s TMDB-a";
 "Details" = "Detalji";
 "Device" = "Uređaj";
 "Director" = "Redatelj";
+"Director: " = "Redatelj";
+"Director: ..." = "Redatelj...";
 "Disabled on Home" = "Onemogućeno na početnom zaslonu";
 "Disconnect" = "Prekini vezu";
 "Done" = "Gotovo";
@@ -73,6 +82,7 @@
 "Follow addons order" = "Prati redoslijed dodataka";
 "Gaming" = "Gaming";
 "Group plugin providers by repository" = "Grupiraj pružatelje iz pluginova po repozitoriju";
+"HOME" = "POČETNA";
 "Hex color" = "Hex boja";
 "Hindi" = "Hindski";
 "History" = "Povijesni";
@@ -101,6 +111,7 @@
 "More like this" = "Slično ovome";
 "Movie" = "Film";
 "Music" = "Glazbeni";
+"NO" = "Ne";
 "Name" = "Naziv";
 "Network" = "Mreža";
 "Networks" = "Mreže";
@@ -111,15 +122,18 @@
 "No home catalogs available yet." = "Još nema dostupnih kataloga za početni zaslon.";
 "No repositories added yet.\nAdd a repository to get started." = "Još nema dodanih repozitorija.\nDodaj repozitorij za početak.";
 "No results found" = "Nema pronađenih rezultata";
+"No results." = "Nema rezultata.";
 "No watched episodes in this season" = "Nema pogledanih epizoda u ovoj sezoni";
 "Normal" = "Obična";
 "Nuvio" = "Nuvio";
 "Ocean" = "Ocean";
 "Off" = "Isključeno";
+"On " = "Uključeno";
 "OneTube" = "YouTube";
 "Open" = "Otvoreno";
 "Outro / Ending" = "Odjava / Ending";
 "PIN" = "PIN";
+"PLUGINS" = "PLUGINOVI";
 "Password" = "Lozinka";
 "Pick the accent color used across the app" = "Odaberi naglasnu boju koja se koristi u aplikaciji";
 "Play" = "Reproduciraj";
@@ -137,6 +151,7 @@
 "Recap" = "Sažetak";
 "Refresh" = "Osvježi";
 "Refresh Addons" = "Osvježi dodatke";
+"Refreshing…" = "Osvježavanje…";
 "Remove from library" = "Ukloni iz biblioteke";
 "Removed from library" = "Uklonjeno iz biblioteke";
 "Reorder Home Catalogs" = "Promijeni redoslijed kataloga na početnom zaslonu";
@@ -157,6 +172,7 @@
 "Signed in" = "Prijava aktivna";
 "Signed in as" = "Prijava kao";
 "Skip" = "Preskoči";
+"Skip " = "Preskoči";
 "Skip Credits" = "Preskoči špicu";
 "Skip Ending" = "Preskoči kraj";
 "Skip Intro" = "Preskoči uvod";
@@ -181,6 +197,7 @@
 "Today" = "Danas";
 "Tomorrow" = "Sutra";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox API ključ";
 "Torrent" = "Torrent";
 "Trailer" = "Trailer";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Kandidati za trailer iz TMDB videa za odjeljak trailera na detaljima";
@@ -196,12 +213,17 @@
 "Use pure black for app backgrounds" = "Koristi čisto crnu za pozadine aplikacije";
 "Video" = "Video";
 "Violet" = "Ljubičasta";
+"WEB" = "Web";
 "Watched" = "Pogledano";
 "Watching" = "Gledam";
 "White" = "Bijela";
 "Writer" = "Scenarist";
+"Writer: " = "Scenarist";
+"Writer: ..." = "Scenarist...";
 "Yes" = "Da";
 "Your custom color" = "Tvoja prilagođena boja";
 "rating" = "ocjena";
 "source" = "izvor";
 "sources" = "izvora";
+"Failed to add repository: %@" = "Dodavanje repozitorija nije uspjelo: %1$@";
+"Failed to refresh: %@" = "Osvježavanje nije uspjelo: %1$@";

@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED režimas";
+"APPEARANCE" = "IŠVAIZDA";
 "About" = "Apie";
 "Account" = "Paskyra";
 "Active" = "Aktyvus";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Visi ankstesni sezonai jau žiūrėti";
 "Also make cards, panels, and containers pure black" = "Korteles, skydelius ir konteinerius taip pat rodyti visiškai juodus";
 "Amber" = "Gintaro";
+"App license" = "PROGRAMOS LICENCIJA";
 "Appearance" = "Išvaizda";
 "Are you sure you want to delete it?" = "Ar tikrai norite jį ištrinti?";
 "Artwork" = "Vaizdas";
@@ -28,6 +30,7 @@
 "Cached" = "Išsaugota (Cached)";
 "Cancel" = "Atšaukti";
 "Cast with photos, director, and writer from TMDB" = "Aktoriai su nuotraukomis, režisierius ir scenaristas iš TMDB";
+"Cast: " = "Aktoriai";
 "Change PIN" = "Pakeisti PIN kodą";
 "Channels" = "Kanalai";
 "Checking…" = "Tikrinama…";
@@ -44,15 +47,21 @@
 "Continue Watching" = "Tęsti žiūrėjimą";
 "Creator" = "Kūrėjas";
 "Creator and Cast" = "Kūrėjai ir aktoriai";
+"Creator: " = "Kūrėjas";
+"Creator: ..." = "Kūrėjas...";
 "Credits" = "Kūrėjai ir aktoriai";
 "Crimson" = "Tamsiai raudona";
 "Custom" = "Pasirinktinė";
+"DELETE" = "IŠTRINTI";
+"DEVICE" = "ĮRENGINYS";
 "Debug" = "Derinimas (Debug)";
 "Delete" = "Ištrinti";
 "Description, genres, and rating from TMDB" = "Aprašymas, žanrai ir įvertinimas iš TMDB";
 "Details" = "Išsami informacija";
 "Device" = "Įrenginys";
 "Director" = "Režisierius";
+"Director: " = "Režisierius";
+"Director: ..." = "Režisierius...";
 "Disabled on Home" = "Išjungta pradiniame ekrane";
 "Disconnect" = "Atjungti";
 "Done" = "Atlikta";
@@ -76,6 +85,7 @@
 "Follow addons order" = "Pagal priedų tvarką";
 "Gaming" = "Žaidimai";
 "Group plugin providers by repository" = "Grupuoti įskiepių teikėjus pagal repozitoriją";
+"HOME" = "PRADŽIA";
 "Hex color" = "Šešioliktainė spalva";
 "Hindi" = "Hindi";
 "History" = "Istorinis";
@@ -105,6 +115,7 @@
 "More like this" = "Panašūs";
 "Movie" = "Filmas";
 "Music" = "Muzika";
+"NO" = "Ne";
 "Name" = "Pavadinimas";
 "Network" = "Tinklas";
 "Networks" = "Tinklai";
@@ -115,15 +126,18 @@
 "No home catalogs available yet." = "Kol kas pradinio ekrano katalogų nėra.";
 "No repositories added yet.\nAdd a repository to get started." = "Repozitorijų dar nepridėta.\nPridėkite repozitoriją, kad pradėtumėte.";
 "No results found" = "Rezultatų nerasta";
+"No results." = "Rezultatų nėra.";
 "No watched episodes in this season" = "Šiame sezone nėra žiūrėtų serijų";
 "Normal" = "Įprastas";
 "Nuvio" = "Nuvio";
 "Ocean" = "Vandenyno";
 "Off" = "Išjungta";
+"On " = "Įjungta";
 "OneTube" = "YouTube";
 "Open" = "Atidaryta";
 "Outro / Ending" = "Pabaiga";
 "PIN" = "PIN";
+"PLUGINS" = "ĮSKIEPIAI";
 "Password" = "Slaptažodis";
 "Pick the accent color used across the app" = "Pasirinkite visoje programoje naudojamą akcento spalvą";
 "Play" = "Leisti";
@@ -141,6 +155,7 @@
 "Recap" = "Santrauka";
 "Refresh" = "Atnaujinti";
 "Refresh Addons" = "Atnaujinti priedus";
+"Refreshing…" = "Atnaujinama…";
 "Remove from library" = "Pašalinti iš bibliotekos";
 "Removed from library" = "Pašalinta iš bibliotekos";
 "Reorder Home Catalogs" = "Keisti pradinio ekrano katalogų tvarką";
@@ -161,6 +176,7 @@
 "Signed in" = "Prisijungta";
 "Signed in as" = "Prisijungta kaip";
 "Skip" = "Praleisti";
+"Skip " = "Praleisti";
 "Skip Credits" = "Praleisti titrus";
 "Skip Ending" = "Praleisti pabaigą";
 "Skip Intro" = "Praleisti Intro";
@@ -185,6 +201,7 @@
 "Today" = "Šiandien";
 "Tomorrow" = "Rytoj";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox API raktas";
 "Torrent" = "Torrent";
 "Trailer" = "Anonsas";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Galimi anonsai iš TMDB vaizdo įrašų informacijos puslapio anonsų skiltyje";
@@ -201,12 +218,18 @@
 "Use pure black for app backgrounds" = "Naudoti visiškai juodą programos foną";
 "Video" = "Vaizdas";
 "Violet" = "Violetinė";
+"WEB" = "Žiniatinklis";
 "Watched" = "Žiūrėta";
 "Watching" = "Žiūrima";
 "White" = "Balta";
 "Writer" = "Scenaristas";
+"Writer: " = "Scenaristas";
+"Writer: ..." = "Scenaristas...";
 "Yes" = "Taip";
 "Your custom color" = "Jūsų pasirinkta spalva";
 "rating" = "įvertinimas";
 "source" = "šalt.";
 "sources" = "šalt.";
+"Failed to add repository: %@" = "Nepavyko pridėti repozitorijos: %1$@";
+"Failed to refresh: %@" = "Nepavyko atnaujinti: %1$@";
+"Resume from %@" = "Tęsti nuo %1$@";

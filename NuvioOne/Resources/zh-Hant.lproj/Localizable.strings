@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLED 模式";
+"APPEARANCE" = "外觀";
 "About" = "關於";
 "Account" = "帳戶";
 "Active" = "啟用";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "前幾季均已觀看";
 "Also make cards, panels, and containers pure black" = "同時讓卡片、面板和容器使用純黑色";
 "Amber" = "琥珀";
+"App license" = "應用程式授權";
 "Appearance" = "外觀";
 "Are you sure you want to delete it?" = "您確定要刪除它嗎？";
 "Artwork" = "美術圖";
@@ -28,6 +30,7 @@
 "Cached" = "已快取";
 "Cancel" = "取消";
 "Cast with photos, director, and writer from TMDB" = "來自 TMDB 的演員 (含照片)、導演和編劇";
+"Cast: " = "演員";
 "Change PIN" = "變更 PIN";
 "Channels" = "聲道";
 "Checking…" = "檢查中…";
@@ -42,15 +45,21 @@
 "Continue Watching" = "繼續觀看";
 "Creator" = "創作者";
 "Creator and Cast" = "創作者與演員";
+"Creator: " = "創作者";
+"Creator: ..." = "創作者...";
 "Credits" = "演職人員";
 "Crimson" = "深紅";
 "Custom" = "自訂";
+"DELETE" = "刪除";
+"DEVICE" = "裝置";
 "Debug" = "除錯";
 "Delete" = "刪除";
 "Description, genres, and rating from TMDB" = "來自 TMDB 的描述、類型和評分";
 "Details" = "詳細資訊";
 "Device" = "裝置";
 "Director" = "導演";
+"Director: " = "導演";
+"Director: ..." = "導演...";
 "Disabled on Home" = "已在首頁停用";
 "Disconnect" = "中斷連線";
 "Done" = "完成";
@@ -99,6 +108,7 @@
 "More like this" = "更多類似內容";
 "Movie" = "電影";
 "Music" = "音樂";
+"NO" = "否";
 "Name" = "名稱";
 "Network" = "頻道";
 "Networks" = "頻道";
@@ -109,15 +119,18 @@
 "No home catalogs available yet." = "尚無可用的首頁目錄。";
 "No repositories added yet.\nAdd a repository to get started." = "尚未新增倉庫。\n新增倉庫以開始使用。";
 "No results found" = "找不到結果";
+"No results." = "無結果.";
 "No watched episodes in this season" = "本季沒有已觀看的集數";
 "Normal" = "一般";
 "Nuvio" = "Nuvio";
 "Ocean" = "海洋藍";
 "Off" = "關閉";
+"On " = "開啟";
 "OneTube" = "YouTube";
 "Open" = "開啟";
 "Outro / Ending" = "片尾／結尾";
 "PIN" = "PIN";
+"PLUGINS" = "外掛";
 "Password" = "密碼";
 "Pick the accent color used across the app" = "選擇應用程式的主要強調色";
 "Play" = "播放";
@@ -134,6 +147,7 @@
 "Recap" = "前情提要";
 "Refresh" = "重新整理";
 "Refresh Addons" = "重新整理擴充套件";
+"Refreshing…" = "重新整理中…";
 "Remove from library" = "從媒體庫移除";
 "Removed from library" = "已從媒體庫移除";
 "Reorder Home Catalogs" = "重新排序首頁目錄";
@@ -152,6 +166,7 @@
 "Signed in" = "已登入";
 "Signed in as" = "已登入為";
 "Skip" = "跳過";
+"Skip " = "跳過";
 "Skip Credits" = "跳過片尾字幕";
 "Skip Ending" = "跳過片尾";
 "Skip Intro" = "跳過片頭";
@@ -175,6 +190,7 @@
 "Today" = "今天";
 "Tomorrow" = "明天";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox API 金鑰";
 "Torrent" = "Torrent";
 "Trailer" = "預告片";
 "Trailer candidates from TMDB videos for the detail trailer section" = "來自 TMDB 影片的預告片候選，用於詳情預告片區塊";
@@ -189,12 +205,17 @@
 "Use pure black for app backgrounds" = "應用程式背景使用純黑色";
 "Video" = "影片";
 "Violet" = "紫羅蘭";
+"WEB" = "網頁";
 "Watched" = "已觀看";
 "Watching" = "觀看中";
 "White" = "白色";
 "Writer" = "編劇";
+"Writer: " = "編劇";
+"Writer: ..." = "編劇...";
 "Yes" = "是";
 "Your custom color" = "您的自訂顏色";
 "rating" = "評分";
 "source" = "來源";
 "sources" = "來源";
+"Failed to add repository: %@" = "新增倉庫失敗：%1$@";
+"Failed to refresh: %@" = "重新整理失敗：%1$@";

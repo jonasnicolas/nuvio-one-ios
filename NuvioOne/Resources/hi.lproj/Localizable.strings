@@ -1,4 +1,5 @@
 /* Generated from the Android Nuvio One translations. */
+"APPEARANCE" = "दिखावट";
 "About" = "ऐप के बारे में";
 "Account" = "अकाउंट";
 "Add to library" = "लाइब्रेरी में जोड़ें";
@@ -19,11 +20,15 @@
 "Color" = "रंग";
 "Creator" = "क्रिएटर";
 "Creator and Cast" = "क्रिएटर और कास्ट";
+"Creator: " = "क्रिएटर";
+"Creator: ..." = "क्रिएटर...";
 "Credits" = "क्रेडिट्स";
 "Debug" = "डीबग";
 "Description, genres, and rating from TMDB" = "TMDB से विवरण, जॉनर और रेटिंग";
 "Details" = "डिटेल्स";
 "Director" = "डायरेक्टर";
+"Director: " = "डायरेक्टर";
+"Director: ..." = "डायरेक्टर...";
 "Disabled on Home" = "होम पर अक्षम";
 "Done" = "पूरा";
 "Email" = "ईमेल";
@@ -60,6 +65,7 @@
 "OneTube" = "YouTube";
 "Open" = "खुला";
 "PIN" = "PIN";
+"PLUGINS" = "प्लगइन्स";
 "Password" = "पासवर्ड";
 "Play" = "चलाएँ";
 "Playback" = "प्लेबैक";
@@ -80,6 +86,7 @@
 "Sign Out" = "साइन आउट";
 "Signed in" = "साइन इन";
 "Skip" = "स्किप करें";
+"Skip " = "स्किप करें";
 "Skip Ending" = "एंडिंग स्किप करें";
 "Skip Intro" = "इंट्रो स्किप करें";
 "Skip Recap" = "रिकैप स्किप करें";
@@ -100,3 +107,5 @@
 "Use TMDB as a metadata source to enhance addon data" = "ऐडऑन डेटा को बेहतर बनाने के लिए TMDB को मेटाडेटा स्रोत के रूप में उपयोग करें";
 "Watched" = "देखा गया";
 "Writer" = "राइटर";
+"Writer: " = "राइटर";
+"Writer: ..." = "राइटर...";

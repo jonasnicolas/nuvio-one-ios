@@ -80,7 +80,7 @@ struct WebDavView: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(label).font(Aurora.font(18, .bold)).foregroundStyle(Aurora.text).lineLimit(1)
+                    Text(label.localized).font(Aurora.font(18, .bold)).foregroundStyle(Aurora.text).lineLimit(1)
                     Text("\(folders) folders · \(audio.count) tracks")
                         .font(Aurora.font(11)).foregroundStyle(Aurora.textMuted)
                 }
@@ -286,7 +286,7 @@ private struct WebDavConnectForm: View {
     }
 
     private func fieldLabel(_ text: String) -> some View {
-        Text(text).font(Aurora.font(12, .semibold)).foregroundStyle(Aurora.textSecondary)
+        Text(text.localized).font(Aurora.font(12, .semibold)).foregroundStyle(Aurora.textSecondary)
     }
 
     @ViewBuilder
@@ -318,7 +318,7 @@ struct MusicSourcePill: View {
         Button(action: action) {
             HStack(spacing: 7) {
                 Image(systemName: icon).font(.system(size: 14, weight: .semibold))
-                Text(title).font(Aurora.font(12, .semibold))
+                Text(title.localized).font(Aurora.font(12, .semibold))
             }
             .foregroundStyle(primary ? Aurora.background : Aurora.text)
             .padding(.horizontal, 15)

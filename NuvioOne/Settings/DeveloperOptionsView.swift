@@ -126,9 +126,9 @@ struct DeveloperOptionsView: View {
 
     private func row(_ title: String, _ subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
+            Text(title.localized)
             if !subtitle.isEmpty {
-                Text(subtitle)
+                Text(subtitle.localized)
                     .font(.footnote)
                     .foregroundStyle(NuvioTheme.textSecondary)
             }
@@ -155,7 +155,7 @@ struct DebugReportView: View {
                         .font(.headline)
                         .foregroundStyle(NuvioTheme.textPrimary)
                 }
-                Text(text)
+                Text(text.localized)
                     .font(.system(.caption, design: .monospaced))
                     .foregroundStyle(NuvioTheme.textSecondary)
                     .textSelection(.enabled)

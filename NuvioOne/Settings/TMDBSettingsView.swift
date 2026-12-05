@@ -93,8 +93,8 @@ struct TMDBSettingsView: View {
 
     private func row(_ title: String, _ subtitle: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            Text(subtitle)
+            Text(title.localized)
+            Text(subtitle.localized)
                 .font(.footnote)
                 .foregroundStyle(NuvioTheme.textSecondary)
         }

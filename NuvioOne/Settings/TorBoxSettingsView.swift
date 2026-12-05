@@ -74,7 +74,7 @@ struct TorBoxSettingsView: View {
                 }
             }
             if let message {
-                Section { Text(message).foregroundStyle(NuvioTheme.error) }
+                Section { Text(message.localized).foregroundStyle(NuvioTheme.error) }
             }
         }
         .foregroundStyle(NuvioTheme.textPrimary)

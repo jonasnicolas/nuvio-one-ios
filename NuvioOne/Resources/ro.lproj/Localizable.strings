@@ -1,4 +1,5 @@
 /* Generated from the Android Nuvio One translations. */
+"APPEARANCE" = "ASPECT";
 "About" = "Despre";
 "Account" = "Cont";
 "Add to library" = "Adaugă în bibliotecă";
@@ -16,11 +17,15 @@
 "Color" = "Culoare";
 "Creator" = "Creator";
 "Creator and Cast" = "Creator și Distribuție";
+"Creator: " = "Creator";
+"Creator: ..." = "Creator...";
 "Credits" = "Acreditări";
 "Debug" = "Depanare";
 "Description, genres, and rating from TMDB" = "Descriere, genuri și rating de la TMDB";
 "Details" = "Detalii";
 "Director" = "Regizor";
+"Director: " = "Regizor";
+"Director: ..." = "Regizor...";
 "Disabled on Home" = "Dezactivat pe Acasă";
 "Done" = "Gata";
 "Email" = "E-mail";
@@ -55,6 +60,7 @@
 "OneTube" = "YouTube";
 "Open" = "Deschis";
 "PIN" = "PIN";
+"PLUGINS" = "PLUGIN-URI";
 "Password" = "Parolă";
 "Play" = "Redă";
 "Playback" = "Redare";
@@ -75,6 +81,7 @@
 "Sign Out" = "Deconectare";
 "Signed in" = "Autentificat";
 "Skip" = "Omite";
+"Skip " = "Omite";
 "Skip Ending" = "Omite finalul";
 "Skip Intro" = "Sari peste introducere";
 "Skip Recap" = "Omite recapitularea";
@@ -89,3 +96,5 @@
 "Use TMDB as a metadata source to enhance addon data" = "Folosiți TMDB ca sursă de metadate pentru a îmbunătăți datele addon-ului";
 "Watched" = "Vizionat";
 "Writer" = "Scenarist";
+"Writer: " = "Scenarist";
+"Writer: ..." = "Scenarist...";

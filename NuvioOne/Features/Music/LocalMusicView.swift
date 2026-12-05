@@ -187,9 +187,9 @@ struct LocalMusicView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
                 Image(systemName: icon).font(.system(size: 22)).foregroundStyle(Aurora.textSecondary)
-                Text(title).font(Aurora.font(20, .bold)).foregroundStyle(Aurora.text)
+                Text(title.localized).font(Aurora.font(20, .bold)).foregroundStyle(Aurora.text)
             }
-            Text(message).font(Aurora.font(14)).foregroundStyle(Aurora.textSecondary)
+            Text(message.localized).font(Aurora.font(14)).foregroundStyle(Aurora.textSecondary)
             MusicSourcePill(title: action, icon: "folder", primary: true, action: perform)
         }
         .padding(24)

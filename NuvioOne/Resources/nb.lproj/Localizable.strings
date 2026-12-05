@@ -1,4 +1,5 @@
 /* Generated from the Android Nuvio One translations. */
+"APPEARANCE" = "UTSEENDE";
 "About" = "Om";
 "Account" = "Konto";
 "Add to library" = "Legg til i biblioteket";
@@ -20,11 +21,15 @@
 "Color" = "Farge";
 "Creator" = "Forfatter";
 "Creator and Cast" = "Forfatter og skuespillere";
+"Creator: " = "Forfatter";
+"Creator: ..." = "Forfatter...";
 "Credits" = "Kreditter";
 "Debug" = "Feilsøking";
 "Description, genres, and rating from TMDB" = "Beskrivelse, sjangre og vurdering fra TMDB";
 "Details" = "Detaljer";
 "Director" = "Regissør";
+"Director: " = "Regissør";
+"Director: ..." = "Regissør...";
 "Disabled on Home" = "Deaktivert på hjemmet";
 "Done" = "Ferdig";
 "Download" = "Nedlasting";
@@ -60,9 +65,11 @@
 "No repositories added yet.\nAdd a repository to get started." = "Ingen depoter lagt til ennå.\nLegg til et depot for å komme i gang.";
 "No watched episodes in this season" = "Ingen sette episoder i denne sesongen";
 "Off" = "Av";
+"On " = "På";
 "OneTube" = "YouTube";
 "Open" = "Åpne";
 "PIN" = "PIN";
+"PLUGINS" = "PROGRAMTILLEGG";
 "Password" = "Passord";
 "Play" = "Spill av";
 "Playback" = "Avspilling";
@@ -83,6 +90,7 @@
 "Sign Out" = "Logg ut";
 "Signed in" = "Logget inn";
 "Skip" = "Hopp";
+"Skip " = "Hopp";
 "Skip Ending" = "Hopp over ending";
 "Skip Intro" = "Hopp over intro";
 "Skip Recap" = "Hopp over recap";
@@ -104,3 +112,5 @@
 "Use TMDB as a metadata source to enhance addon data" = "Bruk TMDB som en metadatakilde for å forbedre tileggsdata";
 "Watched" = "Sett";
 "Writer" = "Skribent";
+"Writer: " = "Skribent";
+"Writer: ..." = "Skribent...";

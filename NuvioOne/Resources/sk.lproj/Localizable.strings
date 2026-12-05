@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Režim AMOLED";
+"APPEARANCE" = "VZHĽAD";
 "About" = "O aplikácii";
 "Account" = "Účet";
 "Active" = "Aktívne";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Všetky predchádzajúce série sú už videné";
 "Also make cards, panels, and containers pure black" = "Tiež nastaviť karty, panely a kontajnery na čistú čiernu";
 "Amber" = "Jantárová";
+"App license" = "LICENCIA APLIKÁCIE";
 "Appearance" = "Vzhľad";
 "Are you sure you want to delete it?" = "Naozaj ho chcete odstrániť?";
 "Artwork" = "Obrázok";
@@ -28,6 +30,7 @@
 "Cached" = "V cache";
 "Cancel" = "Zrušiť";
 "Cast with photos, director, and writer from TMDB" = "Obsadenie s fotkami, režisér a scenárista z TMDB";
+"Cast: " = "Obsadenie";
 "Change PIN" = "Zmeniť PIN";
 "Change your filters or start saving your favorites to see them here" = "Zmeňte filtre alebo si začnite ukladať obľúbené položky, aby sa tu zobrazili";
 "Channels" = "Kanály";
@@ -45,15 +48,21 @@
 "Continue Watching" = "Pokračovať v sledovaní";
 "Creator" = "Tvorca";
 "Creator and Cast" = "Tvorcovia a herci";
+"Creator: " = "Tvorca";
+"Creator: ..." = "Tvorca...";
 "Credits" = "Obsadenie a tvorcovia";
 "Crimson" = "Karmínová";
 "Custom" = "Vlastná";
+"DELETE" = "ODSTRÁNIŤ";
+"DEVICE" = "ZARIADENIE";
 "Debug" = "Debug";
 "Delete" = "Odstrániť";
 "Description, genres, and rating from TMDB" = "Popis, žánre a hodnotenie z TMDB";
 "Details" = "Detaily";
 "Device" = "Zariadenie";
 "Director" = "Režisér";
+"Director: " = "Režisér";
+"Director: ..." = "Režisér...";
 "Disabled on Home" = "Vypnuté na domovskej obrazovke";
 "Disconnect" = "Odpojiť";
 "Done" = "Hotovo";
@@ -77,6 +86,7 @@
 "Follow addons order" = "Sledovať poradie doplnkov";
 "Gaming" = "Herné";
 "Group plugin providers by repository" = "Zoskupiť poskytovateľov pluginov podľa repozitára";
+"HOME" = "DOMOV";
 "Hex color" = "Farba Hex";
 "Hindi" = "Hindčina";
 "History" = "Historický";
@@ -106,6 +116,7 @@
 "More like this" = "Podobné tituly";
 "Movie" = "Film";
 "Music" = "Hudobný";
+"NO" = "Nie";
 "Name" = "Názov";
 "Network" = "Stanica";
 "Networks" = "Stanice";
@@ -117,15 +128,18 @@
 "No items to display" = "Žiadne položky na zobrazenie";
 "No repositories added yet.\nAdd a repository to get started." = "Zatiaľ neboli pridané žiadne repozitáre.\nPridajte repozitár pre začiatok.";
 "No results found" = "Nenašli sa žiadne výsledky";
+"No results." = "Žiadne výsledky.";
 "No watched episodes in this season" = "Žiadne videné epizódy v tejto sérii";
 "Normal" = "Normálne";
 "Nuvio" = "Nuvio";
 "Ocean" = "Oceán";
 "Off" = "Vypnuté";
+"On " = "Zapnuté";
 "OneTube" = "YouTube";
 "Open" = "Otvorené";
 "Outro / Ending" = "Outro / Záver";
 "PIN" = "PIN";
+"PLUGINS" = "PLUGINY";
 "Password" = "Heslo";
 "Pick the accent color used across the app" = "Vyberte akcentovú farbu používanú v celej aplikácii";
 "Play" = "Prehrať";
@@ -144,6 +158,7 @@
 "Recap" = "Rekapitulácia";
 "Refresh" = "Obnoviť";
 "Refresh Addons" = "Obnoviť doplnky";
+"Refreshing…" = "Obnovuje sa…";
 "Remove from library" = "Odstrániť z knižnice";
 "Removed from library" = "Odstránené z knižnice";
 "Reorder Home Catalogs" = "Zmeniť poradie katalógov";
@@ -164,6 +179,7 @@
 "Signed in" = "Prihlásený";
 "Signed in as" = "Prihlásený ako";
 "Skip" = "Preskočiť";
+"Skip " = "Preskočiť";
 "Skip Credits" = "Preskočiť titulky";
 "Skip Ending" = "Preskočiť záver";
 "Skip Intro" = "Preskočiť intro";
@@ -188,6 +204,7 @@
 "Today" = "Dnes";
 "Tomorrow" = "Zajtra";
 "TorBox" = "TorBox";
+"TorBox API key" = "API kľúč Torbox";
 "Torrent" = "Torrent";
 "Trailer" = "Trailer";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Kandidáti na trailer z TMDB videí pre trailer sekciu v detaile";
@@ -204,12 +221,18 @@
 "Use pure black for app backgrounds" = "Použiť čistú čiernu pre pozadie aplikácie";
 "Video" = "Video";
 "Violet" = "Fialová";
+"WEB" = "Web";
 "Watched" = "Videné";
 "Watching" = "Sledujem";
 "White" = "Biela";
 "Writer" = "Scenárista";
+"Writer: " = "Scenárista";
+"Writer: ..." = "Scenárista...";
 "Yes" = "Áno";
 "Your custom color" = "Vaša vlastná farba";
 "rating" = "hodnotenie";
 "source" = "zdroj";
 "sources" = "zdroje";
+"Failed to add repository: %@" = "Nepodarilo sa pridať repozitár: %1$@";
+"Failed to refresh: %@" = "Nepodarilo sa obnoviť: %1$@";
+"Resume from %@" = "Pokračovať od %1$@";

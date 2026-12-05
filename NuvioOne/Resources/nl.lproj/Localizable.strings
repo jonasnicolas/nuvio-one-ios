@@ -1,7 +1,10 @@
 /* Generated from the Android Nuvio One translations. */
 "1 screen" = "1 scherm";
 "2 screens" = "2 schermen";
+"ALBUM" = "ALBUM";
 "AMOLED Mode" = "AMOLED-modus";
+"APPEARANCE" = "WEERGAVE";
+"ARTIST" = "ARTIEST";
 "About" = "Over";
 "Account" = "Account";
 "Active" = "Actief";
@@ -15,6 +18,7 @@
 "Add a channel" = "Voeg een kanaal toe";
 "Add a playlist in Live TV settings to watch games from here. Scores and times still show." = "Voeg een afspeellijst toe in de Live TV-instellingen om hier wedstrijden te kijken. Scores en tijden blijven zichtbaar.";
 "Add an addon" = "Addon toevoegen";
+"Add to Favorites" = "Aan favorieten toevoegen";
 "Add to Multiview" = "Toevoegen aan Multiview";
 "Add to library" = "Toevoegen aan bibliotheek";
 "Added to library" = "Toegevoegd aan bibliotheek";
@@ -33,6 +37,7 @@
 "All previous seasons already watched" = "Alle vorige seizoenen zijn al bekeken";
 "Also make cards, panels, and containers pure black" = "Maak ook kaarten, panelen en containers puur zwart";
 "Amber" = "Amber";
+"App license" = "APP-LICENTIE";
 "Appearance" = "Weergave";
 "Are you sure you want to delete it?" = "Weet je zeker dat je deze wilt verwijderen?";
 "Artist" = "Artiest";
@@ -45,6 +50,7 @@
 "Back" = "Terug";
 "Back to live" = "Terug naar live";
 "Basic Info" = "Basisinformatie";
+"Best match" = "BESTE OVER EENKOMST";
 "Buffering…" = "Bufferen…";
 "COMING UP" = "BINNENKORT";
 "CURRENT" = "HUIDIG";
@@ -52,6 +58,7 @@
 "Cancel" = "Annuleren";
 "Captions" = "Ondertitels";
 "Cast with photos, director, and writer from TMDB" = "Cast met foto's, regisseur en schrijver van TMDB";
+"Cast: " = "Cast";
 "Catch-up" = "Terugkijken";
 "Change PIN" = "Pincode wijzigen";
 "Change your filters or start saving your favorites to see them here" = "Wijzig uw filters of begin met het opslaan van uw favorieten om ze hier te bekijken";
@@ -72,10 +79,14 @@
 "Couldn't load this page." = "Kan deze pagina niet laden.";
 "Creator" = "Maker";
 "Creator and Cast" = "Maker en cast";
+"Creator: " = "Maker";
+"Creator: ..." = "Maker...";
 "Credits" = "Credits";
 "Crimson" = "Karmozijn";
 "Current PIN" = "Huidige pincode";
 "Custom" = "Aangepast";
+"DELETE" = "VERWIJDEREN";
+"DEVICE" = "APPARAAT";
 "DIDN'T START" = "NIET GESTART";
 "Debug" = "Debug";
 "Delete" = "Verwijderen";
@@ -85,6 +96,8 @@
 "Device ID (optional)" = "Apparaat-ID (optioneel)";
 "Device ID 2 (optional)" = "Apparaat-ID 2 (optioneel)";
 "Director" = "Regisseur";
+"Director: " = "Regisseur";
+"Director: ..." = "Regisseur...";
 "Disabled on Home" = "Uitgeschakeld op het startscherm";
 "Disconnect" = "Loskoppelen";
 "Done" = "Klaar";
@@ -117,6 +130,7 @@
 "Episodes" = "Afleveringen";
 "FINAL" = "EIND";
 "Favorites" = "Favorieten";
+"Final" = "EIND";
 "Finding highlights…" = "Hoogtepunten zoeken?";
 "Fit (Original)" = "Passend (origineel)";
 "Focused Item" = "Item met focus";
@@ -129,6 +143,7 @@
 "Group plugin providers by repository" = "Plug-inproviders groeperen per repository";
 "Guide" = "Gids";
 "Guide (EPG) link (optional)" = "Gids (EPG)-link (optioneel)";
+"HOME" = "STARTSCHERM";
 "Hex color" = "Hexkleur";
 "Hindi" = "Hindi";
 "History" = "Geschiedenis";
@@ -141,12 +156,14 @@
 "Japanese" = "Japans";
 "Korean" = "Koreaans";
 "LIVE" = "LIVE";
+"LIVE TV" = "LIVE TV";
 "Language" = "Taal";
 "Layout" = "Indeling";
 "Library" = "Bibliotheek";
 "Licenses & Attribution" = "Licenties & naamsvermelding";
 "Like" = "Vind ik leuk";
 "Liked" = "Vind ik leuk";
+"Liked songs" = "Vond liedjes leuk";
 "Link with phone" = "Koppelen met telefoon";
 "List" = "Lijst";
 "Live" = "Live";
@@ -159,6 +176,7 @@
 "Logo and backdrop images from TMDB" = "Logo- en backdropafbeeldingen van TMDB";
 "Lost the connection to this stream. Retry or choose another channel." = "De verbinding met deze stream is verbroken. Probeer het opnieuw of kies een ander kanaal.";
 "Lyrics" = "Songtekst";
+"MULTIVIEW" = "MULTIVIEW";
 "Mark as unwatched" = "Markeren als onbekeken";
 "Mark as watched" = "Markeren als bekeken";
 "Mark previous in this season as watched" = "Eerdere afleveringen van dit seizoen als bekeken markeren";
@@ -174,6 +192,7 @@
 "Music" = "Muziek";
 "My Sports" = "Mijn sport";
 "My provider" = "Mijn provider";
+"NO" = "Nee";
 "NOW" = "NU";
 "NOW PLAYING" = "NU AAN HET SPELEN";
 "Name" = "Naam";
@@ -194,7 +213,9 @@
 "No official highlights for this game yet." = "Nog geen offici?le hoogtepunten voor deze wedstrijd.";
 "No repositories added yet.\nAdd a repository to get started." = "Nog geen repositories toegevoegd.\nVoeg een repository toe om te beginnen.";
 "No results found" = "Geen resultaten gevonden";
+"No results." = "Geen resultaten.";
 "No scoring yet" = "Nog geen score";
+"No sources yet." = "Nog geen bronnen.";
 "No watched episodes in this season" = "Geen bekeken afleveringen in dit seizoen";
 "Normal" = "Normaal";
 "Not signed in" = "Niet aangemeld";
@@ -206,16 +227,19 @@
 "OFFICIAL & YOUTUBE" = "OFFICIEEL & YOUTUBE";
 "Ocean" = "Oceaan";
 "Off" = "Uit";
+"On " = "Aan";
 "OneTube" = "YouTube";
 "Only enter values supplied by your provider" = "Vul alleen waarden in die je van je provider hebt gekregen";
 "Open" = "Open";
 "Outro / Ending" = "Outro / einde";
 "PIN" = "Pincode";
 "PLAYLIST" = "AFSPEELLIJST";
+"PLUGINS" = "PLUG-INS";
 "Parental Controls" = "Ouderlijk toezicht";
 "Parental controls are on" = "Ouderlijk toezicht staat aan";
 "Password" = "Wachtwoord";
 "Password (optional)" = "Wachtwoord (optioneel)";
+"Paused" = "GEPAUZED";
 "Pick a channel" = "Kies een zender";
 "Pick the accent color used across the app" = "Kies de accentkleur die in de hele app wordt gebruikt";
 "Play" = "Afspelen";
@@ -243,14 +267,17 @@
 "Recap" = "Samenvatting";
 "Recently played" = "Onlangs afgespeeld";
 "Recently watched" = "Onlangs bekeken";
+"Reconnecting..." = "Opnieuw verbinden...";
 "Reconnecting…" = "Opnieuw verbinden…";
 "Refresh" = "Vernieuwen";
 "Refresh Addons" = "Add-ons vernieuwen";
+"Refreshing…" = "Vernieuwen…";
 "Remind me" = "Herinner mij";
 "Reminder cancelled" = "Herinnering geannuleerd";
 "Reminder set" = "Herinnering ingesteld";
 "Reminders" = "Herinneringen";
 "Remove download" = "Download verwijderen";
+"Remove from Favorites" = "Uit favorieten verwijderen";
 "Remove from library" = "Verwijderen uit bibliotheek";
 "Remove parental lock" = "Ouderlijk slot verwijderen";
 "Removed from library" = "Verwijderd uit bibliotheek";
@@ -300,6 +327,7 @@
 "Signed in as" = "Aangemeld als";
 "Single" = "Single";
 "Skip" = "Overslaan";
+"Skip " = "Overslaan";
 "Skip Credits" = "Aftiteling overslaan";
 "Skip Ending" = "Einde overslaan";
 "Skip Intro" = "Intro overslaan";
@@ -316,6 +344,7 @@
 "Specials" = "Specials";
 "SponsorBlock" = "SponsorBlok";
 "Sports" = "Sport";
+"Starting" = "Starten";
 "Starting…" = "Starten…";
 "Stream music from your own server." = "Stream muziek vanaf je eigen server.";
 "Stream unavailable" = "Stream niet beschikbaar";
@@ -330,6 +359,7 @@
 "The Movie Database (TMDB)" = "The Movie Database (TMDB)";
 "The provider couldn't open this stream. Try again." = "De provider kan deze stream niet openen. Probeer het opnieuw.";
 "The server URL must start with http:// or https://." = "De server-URL moet beginnen met http:// of https://.";
+"This Week" = "DEZE WEEK";
 "This stream couldn't play. Retry or choose another channel." = "Deze stream kan niet worden afgespeeld. Probeer het opnieuw of kies een ander kanaal.";
 "This stream format is unavailable in Multiview" = "Dit streamformaat is niet beschikbaar in Multiview";
 "This stream is unavailable. Try another channel." = "Deze stream is niet beschikbaar. Probeer een ander kanaal.";
@@ -338,6 +368,7 @@
 "Today" = "Vandaag";
 "Tomorrow" = "Morgen";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox-API-sleutel";
 "Torrent" = "Torrent";
 "Trailer" = "Trailer";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Mogelijke trailers uit TMDB-video's voor het trailergedeelte op de detailpagina";
@@ -346,6 +377,7 @@
 "Turn Off Parental Controls" = "Ouderlijk toezicht uitzetten";
 "URL or short code" = "URL of korte code";
 "Unknown" = "Onbekend";
+"Unknown Artist" = "Onbekende artiest";
 "Unknown Stream" = "Onbekende stream";
 "Unlock" = "Ontgrendelen";
 "Untitled" = "Naamloos";
@@ -361,7 +393,9 @@
 "Username (optional)" = "Gebruikersnaam (optioneel)";
 "Video" = "Video";
 "Violet" = "Violet";
+"WATCH" = "KIJKEN";
 "WATCH ON YOUR CHANNELS" = "OP JE ZENDERS";
+"WEB" = "Web";
 "Watch" = "Kijken";
 "Watched" = "Bekeken";
 "Watching" = "Aan het kijken";
@@ -369,6 +403,8 @@
 "WebDAV" = "WebDAV";
 "White" = "Wit";
 "Writer" = "Schrijver";
+"Writer: " = "Schrijver";
+"Writer: ..." = "Schrijver...";
 "Wrong PIN, try again" = "Verkeerde pincode, probeer het opnieuw";
 "Yes" = "Ja";
 "Yesterday" = "Gisteren";
@@ -380,3 +416,10 @@
 "sources" = "bronnen";
 "today" = "vandaag";
 "yesterday" = "gisteren";
+"%@ is locked. Enter your PIN" = "%1$@ is vergrendeld. Voer je pincode in";
+"%@ seconds" = "%1$@ seconden";
+"Failed to add repository: %@" = "Kon de repository niet toevoegen: %1$@";
+"Failed to refresh: %@" = "Vernieuwen mislukt: %1$@";
+"On · %@ locked" = "Aan · %1$@ vergrendeld";
+"PLAYING FROM %@" = "SPELEN VANAF %1$@";
+"Resume from %@" = "Hervatten vanaf %1$@";

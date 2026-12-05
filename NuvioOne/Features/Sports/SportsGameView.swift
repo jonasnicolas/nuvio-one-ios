@@ -127,7 +127,7 @@ struct SportsNotice: View {
 
     var body: some View {
         if let text {
-            Text(text)
+            Text(text.localized)
                 .font(NuvioFont.inter(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
@@ -874,7 +874,7 @@ struct SportsPanelTitle: View {
     let text: String
 
     var body: some View {
-        Text(text).font(NuvioFont.inter(size: 10, weight: .black)).tracking(0.8).foregroundStyle(SportsLook.dim)
+        Text(text.localized).font(NuvioFont.inter(size: 10, weight: .black)).tracking(0.8).foregroundStyle(SportsLook.dim)
     }
 }
 

@@ -295,7 +295,7 @@ struct StreamsView: View {
 
     private func chip(_ text: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(text)
+            Text(text.localized)
                 .nuvioText(.button)
                 .foregroundStyle(selected ? NuvioTheme.onAccent : NuvioTheme.textPrimary)
                 .padding(.horizontal, NuvioSpacing.lg)
@@ -313,7 +313,7 @@ struct StreamsView: View {
                     .foregroundStyle(NuvioTheme.textPrimary)
                     .lineLimit(3)
                 if let subtitle = stream.displaySubtitle {
-                    Text(subtitle)
+                    Text(subtitle.localized)
                         .nuvioText(.metadata)
                         .foregroundStyle(NuvioTheme.textSecondary)
                         .lineLimit(6)
@@ -345,7 +345,7 @@ struct StreamsView: View {
     }
 
     private func badge(_ text: String) -> some View {
-        Text(text)
+        Text(text.localized)
             .font(NuvioFont.inter(size: 11, weight: .semibold))
             .foregroundStyle(NuvioTheme.textPrimary)
             .padding(.horizontal, 6)

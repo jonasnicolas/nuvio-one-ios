@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Modo AMOLED";
+"APPEARANCE" = "APARIENCIA";
 "About" = "Acerca de";
 "Account" = "Cuenta";
 "Active" = "Activa";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Todas las temporadas anteriores ya fueron vistas";
 "Also make cards, panels, and containers pure black" = "También aplica negro puro a tarjetas, paneles y contenedores";
 "Amber" = "Ámbar";
+"App license" = "LICENCIA DE LA APP";
 "Appearance" = "Apariencia";
 "Are you sure you want to delete it?" = "¿Estás seguro de que quieres eliminarlo?";
 "Artwork" = "Imagen";
@@ -28,6 +30,7 @@
 "Cached" = "En caché";
 "Cancel" = "Cancelar";
 "Cast with photos, director, and writer from TMDB" = "Elenco con fotos, director y escritor desde TMDB";
+"Cast: " = "Reparto";
 "Change PIN" = "Cambiar PIN";
 "Channels" = "Canales";
 "Checking…" = "Comprobando…";
@@ -44,15 +47,21 @@
 "Continue Watching" = "Seguir viendo";
 "Creator" = "Creador";
 "Creator and Cast" = "Creador y reparto";
+"Creator: " = "Creador";
+"Creator: ..." = "Creador...";
 "Credits" = "Créditos";
 "Crimson" = "Carmesí";
 "Custom" = "Personalizado";
+"DELETE" = "ELIMINAR";
+"DEVICE" = "DISPOSITIVO";
 "Debug" = "Depuración";
 "Delete" = "Eliminar";
 "Description, genres, and rating from TMDB" = "Descripción, géneros y calificación desde TMDB";
 "Details" = "Detalles";
 "Device" = "Dispositivo";
 "Director" = "Director";
+"Director: " = "Director";
+"Director: ..." = "Director...";
 "Disabled on Home" = "Deshabilitados en Inicio";
 "Disconnect" = "Desconectar";
 "Done" = "Listo";
@@ -76,6 +85,7 @@
 "Follow addons order" = "Seguir el orden de los addons";
 "Gaming" = "Videojuegos";
 "Group plugin providers by repository" = "Agrupar proveedores de plugins por repositorio";
+"HOME" = "INICIO";
 "Hex color" = "Color hexadecimal";
 "Hindi" = "Hindi";
 "History" = "Historia";
@@ -105,6 +115,7 @@
 "More like this" = "Más como esto";
 "Movie" = "Película";
 "Music" = "Música";
+"NO" = "No";
 "Name" = "Nombre";
 "Network" = "Cadena";
 "Networks" = "Cadenas";
@@ -115,15 +126,18 @@
 "No home catalogs available yet." = "Aún no hay catálogos de inicio disponibles.";
 "No repositories added yet.\nAdd a repository to get started." = "Aún no se han agregado repositorios.\nAgrega un repositorio para comenzar.";
 "No results found" = "No se encontraron resultados";
+"No results." = "Sin resultados.";
 "No watched episodes in this season" = "No hay episodios vistos en esta temporada";
 "Normal" = "Normal";
 "Nuvio" = "Nuvio";
 "Ocean" = "Océano";
 "Off" = "Apagado";
+"On " = "Activado";
 "OneTube" = "YouTube";
 "Open" = "Abierto";
 "Outro / Ending" = "Outro / Ending";
 "PIN" = "PIN";
+"PLUGINS" = "PLUGINS";
 "Password" = "Contraseña";
 "Pick the accent color used across the app" = "Elige el color de acento usado en toda la app";
 "Play" = "Reproducir";
@@ -141,6 +155,7 @@
 "Recap" = "Resumen";
 "Refresh" = "Actualizar";
 "Refresh Addons" = "Actualizar addons";
+"Refreshing…" = "Actualizando…";
 "Remove from library" = "Eliminar de la biblioteca";
 "Removed from library" = "Eliminado de la biblioteca";
 "Reorder Home Catalogs" = "Reordenar Catálogos de Inicio";
@@ -161,6 +176,7 @@
 "Signed in" = "Sesión iniciada";
 "Signed in as" = "Sesión iniciada como";
 "Skip" = "Omitir";
+"Skip " = "Omitir";
 "Skip Credits" = "Omitir créditos";
 "Skip Ending" = "Omitir Final";
 "Skip Intro" = "Omitir Intro";
@@ -185,6 +201,7 @@
 "Today" = "Hoy";
 "Tomorrow" = "Mañana";
 "TorBox" = "TorBox";
+"TorBox API key" = "Clave API de Torbox";
 "Torrent" = "Torrent";
 "Trailer" = "Tráiler";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Candidatos de tráiler desde los videos de TMDB para la sección de tráiler en detalles";
@@ -201,12 +218,18 @@
 "Use pure black for app backgrounds" = "Usa negro puro para los fondos de la app";
 "Video" = "Video";
 "Violet" = "Violeta";
+"WEB" = "Web";
 "Watched" = "Visto";
 "Watching" = "Viendo";
 "White" = "Blanco";
 "Writer" = "Guionista";
+"Writer: " = "Guionista";
+"Writer: ..." = "Guionista...";
 "Yes" = "Sí";
 "Your custom color" = "Tu color personalizado";
 "rating" = "calificación";
 "source" = "fuente";
 "sources" = "fuentes";
+"Failed to add repository: %@" = "Error al agregar el repositorio: %1$@";
+"Failed to refresh: %@" = "Error al actualizar: %1$@";
+"Resume from %@" = "Reanudar desde %1$@";

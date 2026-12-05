@@ -41,7 +41,7 @@ struct LicensesView: View {
     }
 
     private func section(_ title: String, _ entries: [LicenseEntry]) -> some View {
-        Section(title) {
+        Section(title.localized) {
             ForEach(entries) { entry in
                 NavigationLink {
                     LicenseDetailView(entry: entry)

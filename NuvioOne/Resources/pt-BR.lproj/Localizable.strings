@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Modo AMOLED";
+"APPEARANCE" = "APARÊNCIA";
 "About" = "Sobre";
 "Account" = "Conta";
 "Active" = "Ativo";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Todas as temporadas anteriores já assistidas";
 "Also make cards, panels, and containers pure black" = "Também aplica preto puro em cartões, painéis e menus";
 "Amber" = "Âmbar";
+"App license" = "LICENÇA DO APP";
 "Appearance" = "Aparência";
 "Are you sure you want to delete it?" = "Tem certeza de que deseja excluí-lo?";
 "Artwork" = "Arte";
@@ -28,6 +30,7 @@
 "Cached" = "Em cache";
 "Cancel" = "Cancelar";
 "Cast with photos, director, and writer from TMDB" = "Elenco com fotos, direção e roteiro do TMDB";
+"Cast: " = "Elenco";
 "Change PIN" = "Alterar PIN";
 "Channels" = "Canais";
 "Checking…" = "Verificando…";
@@ -44,15 +47,21 @@
 "Continue Watching" = "Continuar Assistindo";
 "Creator" = "Criador";
 "Creator and Cast" = "Criação e Elenco";
+"Creator: " = "Criador";
+"Creator: ..." = "Criador...";
 "Credits" = "Créditos";
 "Crimson" = "Carmesim";
 "Custom" = "Personalizado";
+"DELETE" = "APAGAR";
+"DEVICE" = "DISPOSITIVO";
 "Debug" = "Depuração";
 "Delete" = "Apagar";
 "Description, genres, and rating from TMDB" = "Sinopse, gêneros e nota do TMDB";
 "Details" = "Detalhes";
 "Device" = "Dispositivo";
 "Director" = "Diretor";
+"Director: " = "Diretor";
+"Director: ..." = "Diretor...";
 "Disabled on Home" = "Oculto na Tela inicial";
 "Disconnect" = "Desconectar";
 "Done" = "Concluído";
@@ -76,6 +85,7 @@
 "Follow addons order" = "Seguir ordem das Addons";
 "Gaming" = "Jogos";
 "Group plugin providers by repository" = "Agrupar provedores por repositório";
+"HOME" = "TELA INICIAL";
 "Hex color" = "Cor em hex";
 "Hindi" = "Hindi";
 "History" = "História";
@@ -105,6 +115,7 @@
 "More like this" = "Recomendações";
 "Movie" = "Filme";
 "Music" = "Música";
+"NO" = "Não";
 "Name" = "Nome";
 "Network" = "Emissora";
 "Networks" = "Emissora";
@@ -115,15 +126,18 @@
 "No home catalogs available yet." = "Nenhum catálogo disponível no momento.";
 "No repositories added yet.\nAdd a repository to get started." = "Nenhum repositório adicionado.\nAdicione um repositório para começar.";
 "No results found" = "Nenhum resultado encontrado";
+"No results." = "Nenhum resultado.";
 "No watched episodes in this season" = "Nenhum episódio assistido nesta temporada";
 "Normal" = "Normal";
 "Nuvio" = "Nuvio";
 "Ocean" = "Oceano";
 "Off" = "Desativado";
+"On " = "Ativado";
 "OneTube" = "YouTube";
 "Open" = "Exibir";
 "Outro / Ending" = "Créditos";
 "PIN" = "PIN";
+"PLUGINS" = "PLUGINS";
 "Password" = "Senha";
 "Pick the accent color used across the app" = "Escolha a cor de destaque usada no aplicativo";
 "Play" = "Assistir";
@@ -141,6 +155,7 @@
 "Recap" = "Resumo anterior";
 "Refresh" = "Atualizar";
 "Refresh Addons" = "Atualizar addons";
+"Refreshing…" = "Atualizando…";
 "Remove from library" = "Remover da biblioteca";
 "Removed from library" = "Removido da biblioteca";
 "Reorder Home Catalogs" = "Reordenar Catálogos";
@@ -161,6 +176,7 @@
 "Signed in" = "Conectado";
 "Signed in as" = "Conectado como";
 "Skip" = "Pular";
+"Skip " = "Pular";
 "Skip Credits" = "Pular créditos";
 "Skip Ending" = "Pular Créditos";
 "Skip Intro" = "Pular introduções";
@@ -185,6 +201,7 @@
 "Today" = "Hoje";
 "Tomorrow" = "Amanhã";
 "TorBox" = "TorBox";
+"TorBox API key" = "Chave API Torbox";
 "Torrent" = "Torrent";
 "Trailer" = "Trailer";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Opções de trailers do TMDB para a seção de detalhes";
@@ -201,12 +218,18 @@
 "Use pure black for app backgrounds" = "Usar preto puro no plano de fundo do aplicativo";
 "Video" = "Vídeo";
 "Violet" = "Violeta";
+"WEB" = "Web";
 "Watched" = "Assistido";
 "Watching" = "Assistindo";
 "White" = "Branco";
 "Writer" = "Roteirista";
+"Writer: " = "Roteirista";
+"Writer: ..." = "Roteirista...";
 "Yes" = "Sim";
 "Your custom color" = "Sua cor personalizada";
 "rating" = "avaliação";
 "source" = "fonte";
 "sources" = "fontes";
+"Failed to add repository: %@" = "Falha ao adicionar repositório: %1$@";
+"Failed to refresh: %@" = "Falha ao atualizar: %1$@";
+"Resume from %@" = "Continuar a partir de %1$@";

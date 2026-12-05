@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "Λειτουργία AMOLED";
+"APPEARANCE" = "ΕΜΦΆΝΙΣΗ";
 "About" = "Σχετικά";
 "Account" = "Λογαριασμός";
 "Active" = "Ενεργό";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "Όλες οι προηγούμενες σεζόν έχουν ήδη παρακολουθηθεί";
 "Also make cards, panels, and containers pure black" = "Κάνει επίσης κάρτες, πάνελ και κοντέινερ καθαρά μαύρα";
 "Amber" = "Κεχριμπάρι";
+"App license" = "ΑΔΕΙΑ ΕΦΑΡΜΟΓΗΣ";
 "Appearance" = "Εμφάνιση";
 "Are you sure you want to delete it?" = "Είστε σίγουροι ότι θέλετε να το διαγράψετε;";
 "Artwork" = "Εικόνα";
@@ -28,6 +30,7 @@
 "Cached" = "Αποθηκευμένο";
 "Cancel" = "Ακύρωση";
 "Cast with photos, director, and writer from TMDB" = "Ηθοποιοί με φωτογραφίες, σκηνοθέτης και σεναριογράφος από το TMDB";
+"Cast: " = "Ηθοποιοί";
 "Change PIN" = "Αλλαγή PIN";
 "Channels" = "Κανάλια";
 "Checking…" = "Έλεγχος…";
@@ -44,15 +47,21 @@
 "Continue Watching" = "Συνέχεια παρακολούθησης";
 "Creator" = "Δημιουργός";
 "Creator and Cast" = "Δημιουργοί και ηθοποιοί";
+"Creator: " = "Δημιουργός";
+"Creator: ..." = "Δημιουργός...";
 "Credits" = "Συντελεστές";
 "Crimson" = "Βυσσινί";
 "Custom" = "Προσαρμ.";
+"DELETE" = "ΔΙΑΓΡΑΦΉ";
+"DEVICE" = "ΣΥΣΚΕΥΉ";
 "Debug" = "Αποσφαλμάτωση";
 "Delete" = "Διαγραφή";
 "Description, genres, and rating from TMDB" = "Περιγραφή, είδη και βαθμολογία από το TMDB";
 "Details" = "Λεπτομέρειες";
 "Device" = "Συσκευή";
 "Director" = "Σκηνοθέτης";
+"Director: " = "Σκηνοθέτης";
+"Director: ..." = "Σκηνοθέτης...";
 "Disabled on Home" = "Απενεργοποιημένο στην Αρχική";
 "Disconnect" = "Αποσύνδεση";
 "Done" = "Έτοιμο";
@@ -76,6 +85,7 @@
 "Follow addons order" = "Ακολουθεί τη σειρά πρόσθετων";
 "Gaming" = "Παιχνίδια";
 "Group plugin providers by repository" = "Ομαδοποίηση παρόχων πρόσθετων ανά αποθετήριο";
+"HOME" = "ΑΡΧΙΚΉ";
 "Hex color" = "Χρώμα hex";
 "Hindi" = "Χίντι";
 "History" = "Ιστορία";
@@ -105,6 +115,7 @@
 "More like this" = "Παρόμοια";
 "Movie" = "Ταινία";
 "Music" = "Μουσική";
+"NO" = "Όχι";
 "Name" = "Όνομα";
 "Network" = "Δίκτυο";
 "Networks" = "Δίκτυα";
@@ -115,15 +126,18 @@
 "No home catalogs available yet." = "Δεν υπάρχουν ακόμα διαθέσιμοι κατάλογοι αρχικής οθόνης.";
 "No repositories added yet.\nAdd a repository to get started." = "Δεν έχουν προστεθεί ακόμα αποθετήρια.\nΠροσθέστε ένα αποθετήριο για να ξεκινήσετε.";
 "No results found" = "Δεν βρέθηκαν αποτελέσματα";
+"No results." = "Δεν υπάρχουν αποτελέσματα.";
 "No watched episodes in this season" = "Δεν υπάρχουν προβληθέντα επεισόδια σε αυτή τη σεζόν";
 "Normal" = "Κανονικό";
 "Nuvio" = "Nuvio";
 "Ocean" = "Ωκεανός";
 "Off" = "Απενεργοποιημένο";
+"On " = "Ενεργό";
 "OneTube" = "YouTube";
 "Open" = "Ανοιχτό";
 "Outro / Ending" = "Επίλογος / Τέλος";
 "PIN" = "PIN";
+"PLUGINS" = "ΠΡΌΣΘΕΤΑ";
 "Password" = "Κωδικός πρόσβασης";
 "Pick the accent color used across the app" = "Επιλέξτε το χρώμα έμφασης που χρησιμοποιείται στην εφαρμογή";
 "Play" = "Αναπαραγωγή";
@@ -141,6 +155,7 @@
 "Recap" = "Ανασκόπηση";
 "Refresh" = "Ανανέωση";
 "Refresh Addons" = "Ανανέωση πρόσθετων";
+"Refreshing…" = "Ανανέωση…";
 "Remove from library" = "Αφαίρεση από τη βιβλιοθήκη";
 "Removed from library" = "Αφαιρέθηκε από τη βιβλιοθήκη";
 "Reorder Home Catalogs" = "Αναδιάταξη καταλόγων αρχικής οθόνης";
@@ -161,6 +176,7 @@
 "Signed in" = "Συνδεδεμένος";
 "Signed in as" = "Συνδεδεμένος ως";
 "Skip" = "Παράλειψη";
+"Skip " = "Παράλειψη";
 "Skip Credits" = "Παράλειψη τίτλων";
 "Skip Ending" = "Παράλειψη τέλους";
 "Skip Intro" = "Παράλειψη εισαγωγής";
@@ -185,6 +201,7 @@
 "Today" = "Σήμερα";
 "Tomorrow" = "Αύριο";
 "TorBox" = "TorBox";
+"TorBox API key" = "Κλειδί API Torbox";
 "Torrent" = "Torrent";
 "Trailer" = "Τρέιλερ";
 "Trailer candidates from TMDB videos for the detail trailer section" = "Υποψήφια τρέιλερ από βίντεο TMDB για την ενότητα τρέιλερ λεπτομερειών";
@@ -201,12 +218,18 @@
 "Use pure black for app backgrounds" = "Χρήση καθαρού μαύρου στα φόντα της εφαρμογής";
 "Video" = "Βίντεο";
 "Violet" = "Βιολετί";
+"WEB" = "Web";
 "Watched" = "Προβλήθηκε";
 "Watching" = "Παρακολουθώ";
 "White" = "Λευκό";
 "Writer" = "Σεναριογράφος";
+"Writer: " = "Σεναριογράφος";
+"Writer: ..." = "Σεναριογράφος...";
 "Yes" = "Ναι";
 "Your custom color" = "Το προσαρμοσμένο χρώμα σας";
 "rating" = "βαθμολογία";
 "source" = "πηγή";
 "sources" = "πηγές";
+"Failed to add repository: %@" = "Αποτυχία προσθήκης αποθετηρίου: %1$@";
+"Failed to refresh: %@" = "Αποτυχία ανανέωσης: %1$@";
+"Resume from %@" = "Συνέχεια από %1$@";

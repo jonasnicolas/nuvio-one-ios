@@ -1,5 +1,6 @@
 /* Generated from the Android Nuvio One translations. */
 "AMOLED Mode" = "AMOLEDモード";
+"APPEARANCE" = "外観";
 "About" = "このアプリについて";
 "Account" = "アカウント";
 "Active" = "有効";
@@ -16,6 +17,7 @@
 "All previous seasons already watched" = "前のシーズンはすべて視聴済みです";
 "Also make cards, panels, and containers pure black" = "カードやパネル、コンテナも純黒にする";
 "Amber" = "アンバー";
+"App license" = "アプリライセンス";
 "Appearance" = "外観";
 "Are you sure you want to delete it?" = "本当に削除してもよろしいですか？";
 "Artwork" = "アートワーク";
@@ -28,6 +30,7 @@
 "Cached" = "キャッシュ済み";
 "Cancel" = "キャンセル";
 "Cast with photos, director, and writer from TMDB" = "TMDBの写真付きキャスト、監督、脚本家";
+"Cast: " = "キャスト";
 "Change PIN" = "PINを変更";
 "Channels" = "Channels";
 "Checking…" = "確認中…";
@@ -42,15 +45,21 @@
 "Continue Watching" = "視聴を続ける";
 "Creator" = "制作者";
 "Creator and Cast" = "キャストとスタッフ";
+"Creator: " = "制作者";
+"Creator: ..." = "制作者...";
 "Credits" = "クレジット";
 "Crimson" = "クリムゾン";
 "Custom" = "カスタム";
+"DELETE" = "削除";
+"DEVICE" = "デバイス";
 "Debug" = "デバッグ";
 "Delete" = "削除";
 "Description, genres, and rating from TMDB" = "TMDBの説明、ジャンル、評価";
 "Details" = "詳細";
 "Device" = "デバイス";
 "Director" = "監督";
+"Director: " = "監督";
+"Director: ..." = "監督...";
 "Disabled on Home" = "ホームで無効";
 "Disconnect" = "切断";
 "Done" = "完了";
@@ -74,6 +83,7 @@
 "Follow addons order" = "アドオン順に従う";
 "Gaming" = "ゲーム";
 "Group plugin providers by repository" = "プラグインプロバイダーをリポジトリ別にグループ化";
+"HOME" = "ホーム";
 "Hex color" = "16進カラー";
 "Hindi" = "ヒンディー語";
 "History" = "歴史";
@@ -102,6 +112,7 @@
 "More like this" = "関連作品";
 "Movie" = "映画";
 "Music" = "音楽";
+"NO" = "いいえ";
 "Name" = "Name";
 "Network" = "放送局";
 "Networks" = "ネットワーク";
@@ -112,15 +123,18 @@
 "No home catalogs available yet." = "ホームカタログはまだありません";
 "No repositories added yet.\nAdd a repository to get started." = "リポジトリはまだ追加されていません。\nリポジトリを追加して始めましょう";
 "No results found" = "結果が見つかりません";
+"No results." = "結果なし.";
 "No watched episodes in this season" = "このシーズンに視聴済みエピソードはありません";
 "Normal" = "通常";
 "Nuvio" = "Nuvio";
 "Ocean" = "オーシャン";
 "Off" = "オフ";
+"On " = "オン";
 "OneTube" = "YouTube";
 "Open" = "閉じる";
 "Outro / Ending" = "アウトロ / エンディング";
 "PIN" = "PIN";
+"PLUGINS" = "プラグイン";
 "Password" = "パスワード";
 "Pick the accent color used across the app" = "アプリ全体で使用するアクセントカラーを選択";
 "Play" = "再生";
@@ -138,6 +152,7 @@
 "Recap" = "リキャップ";
 "Refresh" = "更新";
 "Refresh Addons" = "アドオンを更新";
+"Refreshing…" = "更新中…";
 "Remove from library" = "ライブラリから削除";
 "Removed from library" = "ライブラリから削除しました";
 "Reorder Home Catalogs" = "ホームカタログを並び替え";
@@ -158,6 +173,7 @@
 "Signed in" = "サインイン済み";
 "Signed in as" = "サインイン中のユーザー";
 "Skip" = "スキップ";
+"Skip " = "スキップ";
 "Skip Credits" = "クレジットをスキップ";
 "Skip Ending" = "エンディングをスキップ";
 "Skip Intro" = "イントロスキップ";
@@ -182,6 +198,7 @@
 "Today" = "今日";
 "Tomorrow" = "明日";
 "TorBox" = "TorBox";
+"TorBox API key" = "Torbox APIキー";
 "Torrent" = "トレント";
 "Trailer" = "予告編";
 "Trailer candidates from TMDB videos for the detail trailer section" = "詳細予告編セクション用のTMDBビデオから予告編候補";
@@ -198,12 +215,18 @@
 "Use pure black for app backgrounds" = "アプリの背景に純粋な黒を使用";
 "Video" = "映像";
 "Violet" = "バイオレット";
+"WEB" = "Web";
 "Watched" = "視聴済み";
 "Watching" = "視聴中";
 "White" = "ホワイト";
 "Writer" = "脚本";
+"Writer: " = "脚本";
+"Writer: ..." = "脚本...";
 "Yes" = "はい";
 "Your custom color" = "カスタムカラー";
 "rating" = "評価";
 "source" = "ソース";
 "sources" = "ソース";
+"Failed to add repository: %@" = "リポジトリの追加に失敗しました: %1$@";
+"Failed to refresh: %@" = "更新に失敗しました: %1$@";
+"Resume from %@" = "%1$@ から再開";

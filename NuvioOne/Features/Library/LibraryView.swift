@@ -149,7 +149,7 @@ struct LibraryView: View {
 
     private func chip(_ text: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(text)
+            Text(text.localized)
                 .nuvioText(.button)
                 .foregroundStyle(selected ? NuvioTheme.onAccent : NuvioTheme.textPrimary)
                 .padding(.horizontal, NuvioSpacing.lg)
@@ -161,7 +161,7 @@ struct LibraryView: View {
 
     private func menuLabel(_ text: String) -> some View {
         HStack(spacing: 4) {
-            Text(text)
+            Text(text.localized)
             Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold))
         }
         .nuvioText(.button)
