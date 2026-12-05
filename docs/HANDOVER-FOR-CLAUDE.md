@@ -383,6 +383,13 @@ Migrations are applied by lil Joos (runs Jonas's Supabase dashboard).
 - Supabase: plugins, library and watched migrations applied by lil Joos in the
   homeyo dashboard (plugin_repos, plugin_providers, library_items,
   watched_items, home_catalog_settings verified). No migrations outstanding.
+- Last.fm: PARKED by Jonas (Last.fm now needs a Pro subscription for API keys).
+  Treat like the VPN: do not build it unless he brings it up.
+- Spotify: Jonas created a Spotify app (client id in project.yml as
+  SPOTIFY_CLIENT_ID). The app uses PKCE only; the client secret is NOT used and
+  must never be committed. Redirect URI the app uses: homeyo://spotify-callback
+  (must be listed in the Spotify dashboard). The sp_dc / web-player scraping
+  path from the Android app is deliberately not ported.
 
 ## 5. Open defects (build 18, device-verified failures)
 
