@@ -581,3 +581,21 @@ it as a standing requirement, not a nice-to-have. Scope:
   password or the .p8.
 - Anything that changes `.github/workflows/` or needs a Run-workflow tap
   is his step; everything else, do yourself.
+
+
+## Inputs from Jonas (2026-12-21) — Trakt, IntroDB, community addons
+
+Trakt: app "Homeyo" exists (developer.trakt.tv/apps/283581, Development type). Client ID: _OQXopat8OVpLkfmk96bhhEZp3C4VhZEvpAAhWWXwsw
+There is NO client secret. Trakt now issues new apps as PKCE-only ("Not issued. This app signs users in with PKCE"), so implement Trakt sign-in as PKCE with the client ID alone. The Android client-ID-plus-secret / device-activation pattern does not map 1:1. Redirect URI on file: urn:ietf:wg:oauth:2.0:oob. No CORS origins configured.
+
+IntroDB: use https://introdb.app/ as the server address.
+
+Community addons: use a curated JSON list kept in this repo as the source.
+
+Still parked, do not build: Last.fm (needs a paid Pro subscription to issue API keys), Spotify import (built in build 55 but dead without Spotify Premium on Jonas's account), VPN (on hold by Jonas's decision).
+
+Backend unchanged since the Dec 5 note: all four Supabase migrations are applied, nothing outstanding. Account note: Jonas's live account is now jonasnicolas@gmail.com (the Dec 4 info@ account is dormant; its data was copied over on Dec 20). Nothing in the app needs to change for that.
+
+TorBox note: Jonas's TorBox is on the Free Plan, which has NO API key. Do not ask him for one. This is also why a MediaFusion config that needs a TorBox API key cannot be completed unless he upgrades TorBox.
+
+Build order with these inputs: Trakt first (the 9 checklist items), then IntroDB skip/submit, then community addon browse/install from the curated list. Keep shipping builds in chunks as sections land.
